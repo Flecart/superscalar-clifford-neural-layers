@@ -1,0 +1,18 @@
+[tool.poetry]
+name = "first-implementation"
+version = "0.1.0"
+description = ""
+authors = ["Xuanqiang Huang <hxuanqiang@student.ethz.ch>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+pybind11 = "^2.13.6"
+setuptools = "^77.0.3"
+cliffordlayers = {path = "baseline", develop = true}
+numpy = "<2.0.0"
+
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

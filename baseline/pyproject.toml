@@ -1,37 +1,33 @@
-[project]
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
 name = "cliffordlayers"
-dynamic = ["version"]
+version = "0.1.0"
 description = "A PyTorch library for Clifford layers"
 readme = "README.md"
-requires-python = ">=3.8"
-license = {text = "MIT"}
-authors = [{name = "Jayesh K. Gupta", email = "mail@rejuvyesh.com"}, {name="Johannes Brandstetter", email="johannesb@microsoft.com"}, {name="David Ruhe", email="d.ruhe@uva.nl"}]
-
-dependencies = ["torch"]
-
+authors = [
+    "Jayesh K. Gupta <mail@rejuvyesh.com>",
+    "Johannes Brandstetter <johannesb@microsoft.com>",
+    "David Ruhe <d.ruhe@uva.nl>"
+]
+license = "MIT"
+packages = [{include = "cliffordlayers"}]
 classifiers = [
-        "Programming Language :: Python :: 3",
-        "License :: OSI Approved :: MIT License",
-        "Operating System :: OS Independent",
-        "Development Status :: 4 - Beta",
-        "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Development Status :: 4 - Beta",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence"
 ]
 
-[project.optional-dependencies]
-dev = ["pytest"]
+[tool.poetry.dependencies]
+python = ">=3.11"
+torch = {url = "https://download.pytorch.org/whl/cpu/torch-2.1.0%2Bcpu-cp311-cp311-linux_x86_64.whl"}
 
-[project.urls]
-homepage = "https://microsoft.github.io/cliffordlayers"
-repository = "https://github.com/microsoft/cliffordlayers"
-
-[build-system]
-build-backend = "setuptools.build_meta"
-requires = ["setuptools>=61.0", "setuptools_scm[toml]>=6.2", "wheel"]
-
-[tool.setuptools]
-packages = ["cliffordlayers"]
-
-[tool.setuptools_scm]
+[tool.poetry.group.dev.dependencies]
+pytest = "*"
 
 [tool.ruff]
 ignore = ['E501', 'E741']
