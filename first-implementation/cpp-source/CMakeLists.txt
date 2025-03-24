@@ -14,47 +14,47 @@ set(Torch_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../.venv/lib/python3.11/site-packa
 
 # Find PyTorch
 find_package(Torch REQUIRED)
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TORCH_CXX_FLAGS}")
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${TORCH_CXX_FLAGS} -g")
 
 # Create the pybind11 module
-pybind11_add_module(clifford_linear clifford-linear.cpp)
+# pybind11_add_module(clifford_linear clifford-linear.cpp)
 
-# Link against PyTorch
-target_link_libraries(clifford_linear PRIVATE "${TORCH_LIBRARIES}")
+# # Link against PyTorch
+# target_link_libraries(clifford_linear PRIVATE "${TORCH_LIBRARIES}")
 
-# Set C++ standard
-set_property(TARGET clifford_linear PROPERTY CXX_STANDARD 17)
+# # Set C++ standard
+# set_property(TARGET clifford_linear PROPERTY CXX_STANDARD 17)
 
-# Include directories
-target_include_directories(clifford_linear PRIVATE
-    ${TORCH_INCLUDE_DIRS}
-    ${pybind11_INCLUDE_DIRS}
-)
+# # Include directories
+# target_include_directories(clifford_linear PRIVATE
+#     ${TORCH_INCLUDE_DIRS}
+#     ${pybind11_INCLUDE_DIRS}
+# )
 
-# The following code block is suggested to be used on Windows
-if (MSVC)
-  file(GLOB TORCH_DLLS "${TORCH_INSTALL_PREFIX}/lib/*.dll")
-  add_custom_command(TARGET clifford_linear
-                     POST_BUILD
-                     COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                     ${TORCH_DLLS}
-                     $<TARGET_FILE_DIR:clifford_linear>)
-endif (MSVC)
+# # The following code block is suggested to be used on Windows
+# if (MSVC)
+#   file(GLOB TORCH_DLLS "${TORCH_INSTALL_PREFIX}/lib/*.dll")
+#   add_custom_command(TARGET clifford_linear
+#                      POST_BUILD
+#                      COMMAND ${CMAKE_COMMAND} -E copy_if_different
+#                      ${TORCH_DLLS}
+#                      $<TARGET_FILE_DIR:clifford_linear>)
+# endif (MSVC)
 
-# Set output directory to be in the Python package directory
-set_target_properties(clifford_linear PROPERTIES
-    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../"
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../"
-)
+# # Set output directory to be in the Python package directory
+# set_target_properties(clifford_linear PROPERTIES
+#     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../tests"
+#     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../tests"
+# )
 
 # Note: below: somehow doesn't work with pybind, but if you remove this
 # then you can run torch on c++, which is quite fast and okey :D
 # Add executable target (just to test linkage)
-# add_executable(clifford_linear_exec clifford-linear.cpp)
-# target_link_libraries(clifford_linear_exec PRIVATE "${TORCH_LIBRARIES}")
-# set_property(TARGET clifford_linear_exec PROPERTY CXX_STANDARD 17)
-# target_include_directories(clifford_linear_exec PRIVATE
-#     ${TORCH_INCLUDE_DIRS}
-#     ${pybind11_INCLUDE_DIRS}
-# )
+add_executable(clifford_linear_exec clifford-linear.cpp)
+target_link_libraries(clifford_linear_exec PRIVATE "${TORCH_LIBRARIES}")
+set_property(TARGET clifford_linear_exec PROPERTY CXX_STANDARD 17)
+target_include_directories(clifford_linear_exec PRIVATE
+    ${TORCH_INCLUDE_DIRS}
+    ${pybind11_INCLUDE_DIRS}
+)
 

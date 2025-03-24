@@ -11,6 +11,7 @@ pybind11 = "^2.13.6"
 setuptools = "^77.0.3"
 cliffordlayers = {path = "baseline", develop = true}
 numpy = "<2.0.0"
+pytest = "^8.3.5"
 
 
 [build-system]

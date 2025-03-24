@@ -17,15 +17,15 @@ def main():
     print("- Is contiguous:", x.is_contiguous())
     print("- Tensor data:", x)
 
-    layer = CliffordLinear(3, 4, 1)
-    try:
-        x = x.unsqueeze(0)  # Ensure x is 2D: [1, 3]
-        output = layer.forward([1,2,3])
-        print("\nOutput tensor info:")
-        print("- Output:", output)
-    except Exception as e:
-        print("\nError during forward pass:", str(e))
-        raise
+    layer = CliffordLinear(3, 4, [-1], True)
+    # try:
+    #     x = x.unsqueeze(0)  # Ensure x is 2D: [1, 3]
+    #     output = layer.forward([1,2,3], 1)
+    #     print("\nOutput tensor info:")
+    #     print("- Output:", output)
+    # except Exception as e:
+    #     print("\nError during forward pass:", str(e))
+    #     raise
 
 if __name__ == "__main__":
     main()

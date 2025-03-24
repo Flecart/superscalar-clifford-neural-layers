@@ -1,3 +1,7 @@
+CMakeFiles
+*.cmake
+clifford_linear_exec
+CMakeCache.txt
 Makefile
 __pycache__/
 *.py[cod]
