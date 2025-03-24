@@ -1,10 +1,10 @@
-// #include <pybind11/pybind11.h>
-// #include <pybind11/stl.h>
+#include <pybind11/pybind11.h>
+#include <pybind11/stl.h>
 #include <torch/torch.h>
 #include <vector>
 #include <iostream>
 
-// .namespace py = pybind11;
+namespace py = pybind11;
 std::pair<int, torch::Tensor> get_1d_clifford_kernel(torch::Tensor w, torch::Tensor g) {
 
     // k0 = torch.cat([w[0], g[0] * w[1]], dim=1)
@@ -215,26 +215,26 @@ public:
     }
 };
 
-int main() {
-    int in_channels = 8;
-    int out_channels = 16;
-    CliffordLinearImpl model(in_channels, out_channels, {-1}, true);
+// int main() {
+//     int in_channels = 8;
+//     int out_channels = 16;
+//     CliffordLinearImpl model(in_channels, out_channels, {-1}, true);
 
-    torch::Tensor input = torch::randn({4, in_channels, 2});
-    auto output = model._forward(input);
-    std::cout << output.sizes() << std::endl;
-    std::cout << std::endl;
-    return 0;
-}
-
-// TORCH_MODULE(CliffordLinear);
-
-// PYBIND11_MODULE(clifford_linear, m) {
-//     m.doc() = "pybind11 clifford linear plugin";
-    
-//     py::class_<CliffordLinearImpl, std::shared_ptr<CliffordLinearImpl>>(m, "CliffordLinear")
-//         .def(py::init<int, int, std::vector<float>, bool>())
-//         .def("forward", &CliffordLinearImpl::forward)
-//         .def("get_weight", &CliffordLinearImpl::get_weight)
-//         .def("get_bias", &CliffordLinearImpl::get_bias);
+//     torch::Tensor input = torch::randn({4, in_channels, 2});
+//     auto output = model._forward(input);
+//     std::cout << output.sizes() << std::endl;
+//     std::cout << std::endl;
+//     return 0;
 // }
+
+TORCH_MODULE(CliffordLinear);
+
+PYBIND11_MODULE(clifford_linear, m) {
+    m.doc() = "pybind11 clifford linear plugin";
+    
+    py::class_<CliffordLinearImpl, std::shared_ptr<CliffordLinearImpl>>(m, "CliffordLinear")
+        .def(py::init<int, int, std::vector<float>, bool>())
+        .def("forward", &CliffordLinearImpl::forward)
+        .def("get_weight", &CliffordLinearImpl::get_weight)
+        .def("get_bias", &CliffordLinearImpl::get_bias);
+}
