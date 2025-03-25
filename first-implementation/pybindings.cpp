@@ -1,6 +1,8 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
+#include "./source/clifford-linear.hpp"
 
+namespace py = pybind11;
 
 
 PYBIND11_MODULE(clifford_linear, m) {
