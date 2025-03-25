@@ -1,5 +1,4 @@
-#include <pybind11/pybind11.h>
-#include <pybind11/stl.h>
+#pragma once
 #include <torch/torch.h>
 #include <vector>
 #include <iostream>
@@ -203,38 +202,34 @@ public:
     }
 
     // add weight and bias getters
-    std::vector<float> get_weight() {
-        return std::vector<float>(weight_.data_ptr<float>(), weight_.data_ptr<float>() + weight_.numel());
+    std::vector<std::vector<std::vector<float>>> get_weight() {
+        std::vector<std::vector<std::vector<float>>> weight;
+        for (int i = 0; i < n_blades_; i++) {
+            std::vector<std::vector<float>> blade;
+            for (int j = 0; j < out_channels_; j++) {
+                std::vector<float> channel(weight_[i][j].data_ptr<float>(), weight_[i][j].data_ptr<float>() + in_channels_);
+                blade.push_back(channel);
+            }
+            weight.push_back(blade);
+        }
+        return weight;
     }
 
-    std::vector<float> get_bias() {
+    std::vector<std::vector<float>> get_bias() {
         if (!has_bias_) {
-            return std::vector<float>();
+            return std::vector<std::vector<float>>();
         }
-        return std::vector<float>(bias_.data_ptr<float>(), bias_.data_ptr<float>() + bias_.numel());
+
+        std::vector<std::vector<float>> bias;
+
+        for (int i = 0; i < n_blades_; i++) {
+            std::vector<float> channel(bias_[i].data_ptr<float>(), bias_[i].data_ptr<float>() + out_channels_);
+            bias.push_back(channel);
+        }
+
+        return bias;
     }
 };
 
-// int main() {
-//     int in_channels = 8;
-//     int out_channels = 16;
-//     CliffordLinearImpl model(in_channels, out_channels, {-1}, true);
-
-//     torch::Tensor input = torch::randn({4, in_channels, 2});
-//     auto output = model._forward(input);
-//     std::cout << output.sizes() << std::endl;
-//     std::cout << std::endl;
-//     return 0;
-// }
-
 TORCH_MODULE(CliffordLinear);
 
-PYBIND11_MODULE(clifford_linear, m) {
-    m.doc() = "pybind11 clifford linear plugin";
-    
-    py::class_<CliffordLinearImpl, std::shared_ptr<CliffordLinearImpl>>(m, "CliffordLinear")
-        .def(py::init<int, int, std::vector<float>, bool>())
-        .def("forward", &CliffordLinearImpl::forward)
-        .def("get_weight", &CliffordLinearImpl::get_weight)
-        .def("get_bias", &CliffordLinearImpl::get_bias);
-}

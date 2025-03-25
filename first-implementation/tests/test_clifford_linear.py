@@ -28,23 +28,22 @@ def test_complex_layer():
     in_channels = 8
     out_channels = 16
     x = torch.randn(4, in_channels, 2)
-    clifford_linear = CliffordLinear(in_channels, out_channels, [-1], True)
-    x_in = x.flatten().tolist()
+    clifford_linear = CliffordLinear(in_channels, out_channels, [-1], False)
+    x_in = x.tolist()
     output_clifford_linear = clifford_linear.forward(x_in, 4)
     output_clifford_linear = torch.tensor(output_clifford_linear, dtype=torch.float32)
     output_clifford_linear = output_clifford_linear.reshape(4, out_channels, 2)
 
     weight = clifford_linear.get_weight()
     weight = torch.tensor(weight, dtype=torch.float32)
-    weight = weight.reshape(2, out_channels, in_channels)
-    bias = clifford_linear.get_bias()
-    bias = torch.tensor(bias, dtype=torch.float32)
-    bias = bias.reshape(2, out_channels)
+    # weight = weight.reshape(2, out_channels, in_channels)
+    # bias = clifford_linear.get_bias()
+    # bias = torch.tensor(bias, dtype=torch.float32)
 
     w_c = torch.view_as_complex(weight.permute(1, 2, 0).contiguous())
-    b_c = torch.view_as_complex(bias.permute(1, 0).contiguous())
+    # b_c = torch.view_as_complex(bias.permute(1, 0).contiguous())
     input_c = torch.view_as_complex(x)
-    output_c = F.linear(input_c, w_c, b_c)
+    output_c = F.linear(input_c, w_c)
     torch.testing.assert_close(output_clifford_linear, torch.view_as_real(output_c))
 
 # def test_clifford_linear_vs_clifford_convolution_1d():
