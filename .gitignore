@@ -1,6 +1,9 @@
 CMakeFiles
 *.cmake
 clifford_linear_exec
+*.o
+program
+*.out
 CMakeCache.txt
 Makefile
 __pycache__/
