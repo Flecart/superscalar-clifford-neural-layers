@@ -1,6 +1,4 @@
 #include <stdbool.h>
-
-
 #include <math.h>
 #include <cstddef>
 
