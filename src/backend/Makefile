@@ -1,3 +1,19 @@
+# =======================
+# Makefile for Clifford Linear Project
+# =======================
+#
+# This Makefile is used to compile and run the source code for the Clifford
+# Linear project. It handles the building of the project, running of tests,
+# and performance tests. The `Makefile` is designed to work with C++ and C
+# source files, including handling dependencies.
+#
+# Available Targets:
+# - `make`: Aliased to `make build`.
+# - `make build`: Builds all targets (tests and performance scripts).
+# - `make test`: Compiles and runs all tests (files starting with `test_`).
+# - `make perf`: Compiles and runs all performance tests (files starting with `perf_`).
+# - `make clean`: Cleans up the build directory.
+
 # Compiler and flags
 CC = g++
 CFLAGS = -Wall -g -fsanitize=address
@@ -23,7 +39,7 @@ PERF_TARGETS = $(patsubst $(TEST_DIR)/perf_%.cpp, $(BUILD_DIR)/perf_%, $(PERF_SC
 
 # Default target
 .PHONY: all
-all: build $(TEST_TARGETS)
+all: build $(TEST_TARGETS) $(PERF_TARGETS)
 
 # Just build, no run
 .PHONY: build
