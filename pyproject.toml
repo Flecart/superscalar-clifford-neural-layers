@@ -3,11 +3,11 @@ name = "cliffordlayers"
 dynamic = ["version"]
 description = "A PyTorch library for Clifford layers"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [{name = "Jayesh K. Gupta", email = "mail@rejuvyesh.com"}, {name="Johannes Brandstetter", email="johannesb@microsoft.com"}, {name="David Ruhe", email="d.ruhe@uva.nl"}]
 
-dependencies = ["torch"]
+dependencies = ["torch", "numpy"]
 
 classifiers = [
         "Programming Language :: Python :: 3",
@@ -25,11 +25,11 @@ homepage = "https://microsoft.github.io/cliffordlayers"
 repository = "https://github.com/microsoft/cliffordlayers"
 
 [build-system]
+requires = ["setuptools>=65.5", "wheel"]
 build-backend = "setuptools.build_meta"
-requires = ["setuptools>=61.0", "setuptools_scm[toml]>=6.2", "wheel"]
 
-[tool.setuptools]
-packages = ["cliffordlayers"]
+[tool.setuptools.packages]
+find = { where = ["src"] }
 
 [tool.setuptools_scm]
 
