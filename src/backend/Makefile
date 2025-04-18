@@ -5,7 +5,7 @@ CFLAGS = -Wall -g -fsanitize=address
 SOURCEDIR = source
 SRCS = $(SOURCEDIR)/clifford-linear.c $(SOURCEDIR)/tsc.h 
 
-TARGETDIR = bin
+TARGETDIR = build
 TARGET = $(TARGETDIR)/program.out
 
 .PHONY: all clean perf

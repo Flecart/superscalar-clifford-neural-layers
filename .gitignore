@@ -1,14 +1,7 @@
-CMakeFiles
-*.cmake
-clifford_linear_exec
-*.o
-program
-*.out
-CMakeCache.txt
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
-perf
 
 # C extensions
 *.so
@@ -147,5 +140,3 @@ dmypy.json
 cython_debug/
 
 .vscode
-build/
-*.so
