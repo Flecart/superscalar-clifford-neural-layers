@@ -11,7 +11,6 @@
 
 struct CliffordLinearLayer;
 typedef bool (*KernelGeneratorFunc)(const struct CliffordLinearLayer* layer, float* kernel);
-
 typedef struct CliffordLinearLayer {
     int in_channels;
     int out_channels;
@@ -25,16 +24,15 @@ typedef struct CliffordLinearLayer {
 } CliffordLinearLayer;
 
 float rand_float(float min_val, float max_val);
-void reset_parameters_c(CliffordLinearLayer* layer);
+void reset_parameters(CliffordLinearLayer* layer);
 
-bool generate_1d_kernel_c(const CliffordLinearLayer* layer, float* kernel);
-bool generate_2d_kernel_c(const CliffordLinearLayer* layer, float* kernel);
-bool generate_3d_kernel_c(const CliffordLinearLayer* layer, float* kernel);
+bool generate_1d_kernel(const CliffordLinearLayer* layer, float* kernel);
+bool generate_2d_kernel(const CliffordLinearLayer* layer, float* kernel);
+bool generate_3d_kernel(const CliffordLinearLayer* layer, float* kernel);
 
 CliffordLinearLayer* create_clifford_layer(int in_channels, int out_channels, const float* g_sig, int g_dim, bool use_bias);
 void destroy_clifford_layer(CliffordLinearLayer* layer);
-
-bool clifford_linear_forward_c(const CliffordLinearLayer* layer, const float* input, float* output, int batch_size);
-bool complex_linear_forward_c(const CliffordLinearLayer* layer, const float* input, float* output, int batch_size);
+bool clifford_real_linear_forward(const CliffordLinearLayer* layer, const float* input, float* output, int batch_size);
+bool clifford_complex_linear_forward(const CliffordLinearLayer* layer, const float* input, float* output, int batch_size);
 
 #endif // CLIFFORD_LINEAR_LAYER_H

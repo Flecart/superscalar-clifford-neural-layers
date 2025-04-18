@@ -1,7 +1,7 @@
 #include <iostream>
 #include <cmath>
 
-#include "clifford_linear.h"
+#include "cliffordlinear.h"
 #include "tsc.h"
 
 const int MAX_FLOPS = 1e10;
@@ -68,7 +68,7 @@ int test_clifford_1d() {
     printf("Output buffers allocated (%ld elements each).\n", output_size);
 
     printf("Performing forward pass using Clifford kernel...\n");
-    if (!clifford_linear_forward_c(layer, input_data, output_clifford, batch_size)) {
+    if (!clifford_real_linear_forward(layer, input_data, output_clifford, batch_size)) {
         fprintf(stderr, "Clifford forward pass failed.\n");
 
         free(input_data); free(output_clifford); free(output_complex); destroy_clifford_layer(layer);
@@ -77,7 +77,7 @@ int test_clifford_1d() {
     printf("Clifford forward pass successful.\n");
 
     printf("Performing forward pass using manual complex arithmetic...\n");
-    if (!complex_linear_forward_c(layer, input_data, output_complex, batch_size)) {
+    if (!clifford_complex_linear_forward(layer, input_data, output_complex, batch_size)) {
          fprintf(stderr, "Complex forward pass failed.\n");
 
         free(input_data); free(output_clifford); free(output_complex); destroy_clifford_layer(layer);

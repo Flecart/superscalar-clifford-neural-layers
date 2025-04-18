@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include "clifford_linear.h"
+#include "cliffordlinear.h"
 #include "tsc.h"
 
 const long long int MAX_FLOPS = 1e10;
@@ -46,7 +46,7 @@ int main(int argc, char* argv[]) {
         float* input_data = (float*)aligned_alloc(64, input_size * sizeof(float));  
         float* output_clifford = (float*)aligned_alloc(64, output_size * sizeof(float));
         start = start_tsc();
-        clifford_linear_forward_c(layer, input_data, output_clifford, batch_size);
+        clifford_real_linear_forward(layer, input_data, output_clifford, batch_size);
         cpu_time_used += stop_tsc(start);
 
         free(input_data);

@@ -5,13 +5,13 @@
 #include <string.h> // For memcpy if needed, but manual copy is used here
 #include <time.h>   // For srand
 
-#include "clifford_linear.h"
+#include "cliffordlinear.h"
 
 float rand_float(float min_val, float max_val) {
     return min_val + (float)rand() / ((float)RAND_MAX / (max_val - min_val));
 }
 
-void reset_parameters_c(CliffordLinearLayer* layer) {
+void reset_parameters(CliffordLinearLayer* layer) {
     if (!layer || !layer->weights) return;
 
     // Kaiming uniform for weights
@@ -44,7 +44,7 @@ void reset_parameters_c(CliffordLinearLayer* layer) {
  * @param kernel Output buffer for the kernel matrix
  * @return true on success, false on failure
  */
-bool generate_1d_kernel_c(const CliffordLinearLayer* layer, float* kernel) {
+bool generate_1d_kernel(const CliffordLinearLayer* layer, float* kernel) {
     if (!layer || !kernel || layer->dim != 1 || layer->n_blades != 2) return false;
 
     const int N = 2; // n_blades
@@ -82,7 +82,7 @@ bool generate_1d_kernel_c(const CliffordLinearLayer* layer, float* kernel) {
  * @param kernel Output buffer for the kernel matrix
  * @return true on success, false on failure
  */
-bool generate_2d_kernel_c(const CliffordLinearLayer* layer, float* kernel) {
+bool generate_2d_kernel(const CliffordLinearLayer* layer, float* kernel) {
     if (!layer || !kernel || layer->dim != 2 || layer->n_blades != 4) return false;
 
     const int N = 4; // n_blades
@@ -151,7 +151,7 @@ bool generate_2d_kernel_c(const CliffordLinearLayer* layer, float* kernel) {
  * @param kernel Output buffer for the kernel matrix
  * @return true on success, false on failure
  */
-bool generate_3d_kernel_c(const CliffordLinearLayer* layer, float* kernel) {
+bool generate_3d_kernel(const CliffordLinearLayer* layer, float* kernel) {
     if (!layer || !kernel || layer->dim != 3 || layer->n_blades != 8) return false;
 
     const int N = 8;
@@ -266,11 +266,6 @@ bool generate_3d_kernel_c(const CliffordLinearLayer* layer, float* kernel) {
     return true;
 }
 
-
-
-
-
-
 /**
  * @brief Creates and initializes a CliffordLinearLayer.
  * @param in_channels Number of input channels.
@@ -306,17 +301,17 @@ CliffordLinearLayer* create_clifford_layer(int in_channels, int out_channels, co
         case 1:
             printf("Using 1D Clifford algebra\n");
             layer->n_blades = 2;
-            generate_kernel = generate_1d_kernel_c;
+            generate_kernel = generate_1d_kernel;
             break;
         case 2:
             printf("Using 2D Clifford algebra\n");
             layer->n_blades = 4;
-            generate_kernel = generate_2d_kernel_c;
+            generate_kernel = generate_2d_kernel;
             break;
         case 3:
             printf("Using 3D Clifford algebra\n");
             layer->n_blades = 8;
-            generate_kernel = generate_3d_kernel_c;
+            generate_kernel = generate_3d_kernel;
             break;
         default:
             fprintf(stderr, "Error: Unsupported Clifford algebra dimension: %d\n", layer->dim);
@@ -358,10 +353,7 @@ CliffordLinearLayer* create_clifford_layer(int in_channels, int out_channels, co
         layer->bias = NULL;
     }
 
-
-
-
-    reset_parameters_c(layer);
+    reset_parameters(layer);
 
     const int N = layer->n_blades;
     const int I = layer->in_channels;
@@ -409,15 +401,13 @@ void destroy_clifford_layer(CliffordLinearLayer* layer) {
  * @param batch_size The number of samples in the batch.
  * @return true on success, false on failure.
  */
-bool clifford_linear_forward_c(const CliffordLinearLayer* layer, const float* input, float* output, int batch_size) {
+bool clifford_real_linear_forward(const CliffordLinearLayer* layer, const float* input, float* output, int batch_size) {
     const int N = layer->n_blades;
     const int I = layer->in_channels;
     const int O = layer->out_channels;
 
     const int FEATURES_IN = N * I;
     const int FEATURES_OUT = N * O;
-
-
 
     // 3. Perform the matrix multiplication: output_flat = input_flat @ kernel^T + bias_flat
     //    input_flat: (B, FEATURES_IN)  (conceptually, accessed directly)
@@ -474,7 +464,7 @@ bool clifford_linear_forward_c(const CliffordLinearLayer* layer, const float* in
  * @param batch_size Number of samples.
  * @return true on success, false on failure.
  */
-bool complex_linear_forward_c(const CliffordLinearLayer* layer, const float* input, float* output, int batch_size) {
+bool clifford_complex_linear_forward(const CliffordLinearLayer* layer, const float* input, float* output, int batch_size) {
 
     if (!layer || !input || !output || batch_size <= 0) {
         fprintf(stderr, "Error: Invalid arguments for complex forward pass.\n");

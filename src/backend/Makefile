@@ -25,7 +25,7 @@ TEST_DIR = tests
 BUILD_DIR = build
 
 # Sources and headers
-SRC_FILES = $(SRC_DIR)/clifford_linear.c $(SRC_DIR)/non_linearities.c
+SRC_FILES = $(wildcard src/*.c)
 HEADERS = $(wildcard include/*.h)
 
 # Detect all test_*.cpp and perf_*.cpp files
