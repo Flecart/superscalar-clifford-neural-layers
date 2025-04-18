@@ -1,5 +1,5 @@
 # =======================
-# Makefile for Clifford Linear Project
+# Makefile for Clifford Layers C Backend
 # =======================
 #
 # This Makefile is used to compile and run the source code for the Clifford
