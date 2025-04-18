@@ -5,7 +5,7 @@
 #include <string.h> // For memcpy if needed, but manual copy is used here
 #include <time.h>   // For srand
 
-#include "./clifford-linear.h"
+#include "./clifford_linear.h"
 
 float rand_float(float min_val, float max_val) {
     return min_val + (float)rand() / ((float)RAND_MAX / (max_val - min_val));

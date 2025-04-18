@@ -1,7 +1,7 @@
 #include <iostream>
 
-#include "./clifford-linear.h"
-#include "./tsc.h"
+#include "clifford_linear.h"
+#include "tsc.h"
 
 const long long int MAX_FLOPS = 1e10;
 

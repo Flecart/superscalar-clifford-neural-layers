@@ -1,8 +1,8 @@
 #include <iostream>
 #include <cmath>
 
-#include "./clifford-linear.h"
-#include "./tsc.h"
+#include "clifford_linear.h"
+#include "tsc.h"
 
 const int MAX_FLOPS = 1e10;
 
