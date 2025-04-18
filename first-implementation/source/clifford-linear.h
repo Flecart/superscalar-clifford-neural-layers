@@ -37,6 +37,4 @@ void destroy_clifford_layer(CliffordLinearLayer* layer);
 bool clifford_linear_forward_c(const CliffordLinearLayer* layer, const float* input, float* output, int batch_size);
 bool complex_linear_forward_c(const CliffordLinearLayer* layer, const float* input, float* output, int batch_size);
 
-int test_complex_layer();
-
 #endif // CLIFFORD_LINEAR_LAYER_H

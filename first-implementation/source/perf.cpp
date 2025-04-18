@@ -3,12 +3,9 @@
 #include "./clifford-linear.h"
 #include "./tsc.h"
 
-const int MAX_FLOPS = 1e10;
+const long long int MAX_FLOPS = 1e10;
 
 int main(int argc, char* argv[]) {
-    // if you want to test same as C function, just run
-    test_complex_layer();
-
     // The following is the performance stuff that we might need to get performance.
     int in_channels = 8;
     int out_channels = 16;
@@ -37,7 +34,7 @@ int main(int argc, char* argv[]) {
     long output_size = (long)batch_size * layer->out_channels * layer->n_blades;
 
     long long int flops = layer->n_blades* layer->n_blades * (long)batch_size * layer->out_channels * layer->in_channels * 2;
-    int iterations = MAX_FLOPS / flops;  // easier to compare with different flops, if the total number of flops is the same.
+    long long int iterations = MAX_FLOPS / flops;  // easier to compare with different flops, if the total number of flops is the same.
 
     #ifdef __linux__
 
@@ -57,7 +54,7 @@ int main(int argc, char* argv[]) {
     }
     double used_cycles = (double)cpu_time_used / (double)iterations;
     // number of flops is batch_size * features_out * features_in * 2
-    printf("Time taken for %d iterations: %f cycles, %f flops/cycle\n", iterations, used_cycles, (double)flops / used_cycles);
+    printf("Time taken for %lld iterations: %f cycles, %f flops/cycle\n", iterations, used_cycles, (double)flops / used_cycles);
 
     #else
     // TODO: MAC people job, 
