@@ -18,3 +18,6 @@ setuptools.setup(
         'build_ext': BuildExtension
     }
 )
+
+# Recompile the extension
+# os.system('python setup.py build_ext --inplace')

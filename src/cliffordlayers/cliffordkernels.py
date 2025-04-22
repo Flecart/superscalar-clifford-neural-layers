@@ -42,9 +42,11 @@ def get_1d_clifford_kernel(
     assert g.numel() == 1
     w = _w_assert(w)
     assert len(w) == 2
-    k_original = _get_1d_clifford_kernel_original(w, g)
+    # k_original = _get_1d_clifford_kernel_original(w, g)
+    # rint(k.shape, k_original.shape, w.shape, g.shape)
     k = _get_1d_clifford_kernel(w, g)
-    print(k, k_original)
+    # make kernel the same as the original one
+    # k = k.unsqueeze(2)
     return 2, k
 
 
