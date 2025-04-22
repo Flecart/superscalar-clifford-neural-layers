@@ -66,7 +66,7 @@ def _w_assert(w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.ParameterList
     elif isinstance(w, nn.Parameter):
         return w
     elif isinstance(w, nn.ParameterList):
-        return w
+        return torch.stack(list(w))
     else:
         raise ValueError("Unknown weight type.")
 
