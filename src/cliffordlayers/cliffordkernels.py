@@ -7,7 +7,7 @@ import torch
 import torch.nn as nn
 
 from cliffordlayers.nn.functional.utils import _w_assert
-from cliffordlayers._backend._cliffordkernels import _get_1d_clifford_kernel
+from cliffordlayers._backend._cliffordkernels import _get_1d_clifford_kernel, _get_2d_clifford_kernel
 
 
 def get_1d_clifford_kernel(
@@ -50,15 +50,10 @@ def get_2d_clifford_kernel(
     """
     assert isinstance(g, torch.Tensor)
     assert g.numel() == 2
-    w = _w_assert(w)
+    w = _w_assert(w).contiguous()
     assert len(w) == 4
 
-    k0 = torch.cat([w[0], g[0] * w[1], g[1] *
-                   w[2], -g[0] * g[1] * w[3]], dim=1)
-    k1 = torch.cat([w[1], w[0], -g[1] * w[3], g[1] * w[2]], dim=1)
-    k2 = torch.cat([w[2], g[0] * w[3], w[0], -g[0] * w[1]], dim=1)
-    k3 = torch.cat([w[3], w[2], -w[1], w[0]], dim=1)
-    k = torch.cat([k0, k1, k2, k3], dim=0)
+    k = _get_2d_clifford_kernel(w, g)
     return 4, k
 
 
