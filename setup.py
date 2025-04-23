@@ -3,7 +3,7 @@ import setuptools
 from torch.utils.cpp_extension import BuildExtension, CppExtension
 
 cliffordkernels_backend_path = os.path.join(
-    'src', 'backend', 'cliffordkernels.cpp')
+    'src', 'cliffordlayers-backend', 'cliffordkernels.cpp')
 
 if not os.path.exists(cliffordkernels_backend_path):
     raise FileNotFoundError(
