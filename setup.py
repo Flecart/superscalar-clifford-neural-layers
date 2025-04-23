@@ -2,22 +2,21 @@ import os
 import setuptools
 from torch.utils.cpp_extension import BuildExtension, CppExtension
 
-cpp_source_path = os.path.join('src', 'backend', 'src', 'cliffordkernels.cpp')
+cliffordkernels_backend_path = os.path.join(
+    'src', 'backend', 'cliffordkernels.cpp')
 
-if not os.path.exists(cpp_source_path):
-    raise FileNotFoundError(f"C++ source file not found at: {cpp_source_path}")
+if not os.path.exists(cliffordkernels_backend_path):
+    raise FileNotFoundError(
+        f"C++ source file not found at: {cliffordkernels_backend_path}")
 
 setuptools.setup(
     ext_modules=[
         CppExtension(
             name='cliffordlayers._backend._cliffordkernels',
-            sources=[cpp_source_path],
+            sources=[cliffordkernels_backend_path],
         ),
     ],
     cmdclass={
         'build_ext': BuildExtension
     }
 )
-
-# Recompile the extension
-# os.system('python setup.py build_ext --inplace')

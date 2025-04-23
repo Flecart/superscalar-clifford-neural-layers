@@ -4,15 +4,15 @@
 namespace py = pybind11;
 
 /**
- * @brief Computes the 1D Clifford kernel (manual implementation)
+ * @brief Computes the 1D Clifford kernel
  * Kernel dimensions: (N*O) x (N*I) where N=n_blades, O=out_channels, I=in_channels
  * Output `kernel` must be pre-allocated with size (2*O) * (2*I)
  * 
  * @param I input channels 
  * @param O output channels
- * @param g signature dimension
- * @param w layer->weights
- * @param kernel kernel buffer for the kernel matrix
+ * @param g signature array
+ * @param w weights array
+ * @param kernel kernel output array
  */
 void _get_1d_clifford_kernel(const int I, const int O, const float* g, const float* w, float* kernel) {
     const int N = 2;
@@ -36,11 +36,18 @@ void _get_1d_clifford_kernel(const int I, const int O, const float* g, const flo
     }
 }
 
+
+/**
+ * @brief Wrapper for _get_1d_clifford_kernel
+ * 
+ * @param w weight tensor 
+ * @param g signature tensor
+ * @param w weights array
+ * @return kernel tensor
+ */
 torch::Tensor get_1d_clifford_kernel(torch::Tensor w, torch::Tensor g) {
     int O = w.size(1);
     int I = w.size(2);
-    // TORCH_CHECK(w.dim() >= 2, "Input tensor w must be 2 or 3-dimensional");
-    // TORCH_CHECK(g.dim() == 1 && g.size(0) == 1, "Input tensor g must be 1-dimensional with size 1");
 
     // Get the dimensions of w
     int64_t dims[w.dim()];
@@ -49,7 +56,7 @@ torch::Tensor get_1d_clifford_kernel(torch::Tensor w, torch::Tensor g) {
     }
     dims[1] = 2 * O;
     dims[2] = 2 * I;
-    auto dim_ref = torch::IntArrayRef(dims + 1, w.dim() - 1);  // we ignore first element
+    auto dim_ref = torch::IntArrayRef(dims + 1, w.dim() - 1);  // ignore first element
 
     auto output = torch::empty(dim_ref, w.options());
     const float* w_ptr = w.data_ptr<float>();

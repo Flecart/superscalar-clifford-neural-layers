@@ -8,10 +8,10 @@ dynamic = ["version"]
 description = "A PyTorch library for Clifford layers"
 readme = "README.md"
 requires-python = ">=3.10"
-# license = "MIT"
+license = {text = "MIT"}
 authors = [{name = "Jayesh K. Gupta", email = "mail@rejuvyesh.com"}, {name="Johannes Brandstetter", email="johannesb@microsoft.com"}, {name="David Ruhe", email="d.ruhe@uva.nl"}]
 
-dependencies = ["torch", "numpy"]
+dependencies = ["torch"]
 
 classifiers = [
         "Programming Language :: Python :: 3",
