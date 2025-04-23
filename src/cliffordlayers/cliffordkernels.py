@@ -10,19 +10,6 @@ from cliffordlayers.nn.functional.utils import _w_assert
 from cliffordlayers._backend._cliffordkernels import _get_1d_clifford_kernel
 
 
-def _get_1d_clifford_kernel_original(
-    w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.ParameterList], g: torch.Tensor
-) -> Tuple[int, torch.Tensor]:
-    """
-    Original logic, temporarly here for bugfix.
-    TODO: Remove this function when the bug is fixed in the backend.
-    """
-    k0 = torch.cat([w[0], g[0] * w[1]], dim=1)
-    k1 = torch.cat([w[1], w[0]], dim=1)
-    k = torch.cat([k0, k1], dim=0)
-    return k
-
-
 def get_1d_clifford_kernel(
     w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.ParameterList], g: torch.Tensor
 ) -> Tuple[int, torch.Tensor]:
