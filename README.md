@@ -7,13 +7,13 @@ This is a CPU optimized version of [cliffordlayers](https://github.com/microsoft
 ```bash
 conda create -n cliffordlayers python=3.10
 conda activate cliffordlayers
-pip install -e[dev] . # run with -e flag (editable mode)!
+pip install -e .[dev] # run with -e flag (editable mode)!
 ```
 
 To recompile the backend:
 
 ```bash
-'python setup.py build_ext --inplace'
+python setup.py build_ext --inplace
 ```
 
 ## Run Tests
