@@ -46,17 +46,20 @@ void _get_1d_clifford_kernel(const int I, const int O, const float* g, const flo
  * @return kernel tensor
  */
 torch::Tensor get_1d_clifford_kernel(torch::Tensor w, torch::Tensor g) {
+    // Get the dimensions of w
+    int output_dim = w.dim() - 1;
+    int64_t dims[output_dim];
     int O = w.size(1);
     int I = w.size(2);
-
-    // Get the dimensions of w
-    int64_t dims[w.dim()];
-    for (int d = 0; d < w.dim(); ++d) {
-        dims[d] = w.size(d);
+    dims[0] = 2 * O;
+    dims[1] = 2 * I;
+    
+    for (int d = 2; d < output_dim; ++d) {
+        dims[d] = w.size(d + 1);
+        I *= dims[d];
     }
-    dims[1] = 2 * O;
-    dims[2] = 2 * I;
-    auto dim_ref = torch::IntArrayRef(dims + 1, w.dim() - 1);  // ignore first element
+    
+    auto dim_ref = torch::IntArrayRef(dims, output_dim);
 
     auto output = torch::empty(dim_ref, w.options());
     const float* w_ptr = w.data_ptr<float>();
