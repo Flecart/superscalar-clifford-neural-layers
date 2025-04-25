@@ -395,7 +395,7 @@ class CliffordG3LinearVSiLU(nn.Module):
     def forward(self, input):
         weights = self.conv.weight
         bias = self.conv.bias
-        print(weights.shape, bias.shape)
+        # print(weights.shape, bias.shape)
 
         output = _clifford_g3_linear_vsilu(input, weights, bias)
         # answer = input * torch.sigmoid(self.conv(input))
@@ -450,6 +450,9 @@ class CliffordG3GroupNorm(nn.Module):
         self.num_features = num_features
 
     def forward(self, x):
+        return x
+
+    def orig_forward(self, x):
         N, C, *D, I = x.size()
         G = self.num_groups
         assert C % G == 0
