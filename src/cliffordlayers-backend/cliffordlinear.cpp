@@ -33,8 +33,6 @@ void _clifford_linear_forward_c(const float* input, const float* kernel, float* 
                 sum += bias[j];
             }
 
-            int n_out_store = j / O;
-            int o_store = j % O;
             current_output_batch[j] = sum;
         }
     }
@@ -70,8 +68,6 @@ torch::Tensor clifford_linear_forward_c(torch::Tensor x, torch::Tensor kernel, t
     // std::cout << *(x_ptr + 1) << std::endl;
     // std::cout << *(x_ptr + n_blades) << std::endl;
 
-    bias = bias.flatten().contiguous();
-    kernel = kernel.flatten().contiguous();
     auto output = torch::empty({B, O}, x.options());
     const float* kernel_ptr = kernel.const_data_ptr<float>();
     const float* bias_ptr = bias.const_data_ptr<float>();

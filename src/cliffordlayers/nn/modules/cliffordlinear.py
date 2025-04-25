@@ -84,12 +84,4 @@ class CliffordLinear(nn.Module):
             raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
         _, weight = self._get_kernel(self.weight, self.g)
         answer = _clifford_linear_forward_c(x, weight, self.bias.view(-1))
-        x = x.permute(0, 2, 1)
-        x = x.reshape(B, -1)
-        # output = F.linear(x, weight, self.bias.view(-1))
-        # # Reshape back.
-        # output = output.view(B, I, -1)
-        # output = output.permute(0, 2, 1)
-        # print(x.shape, weight.shape, self.n_blades, self.bias.shape, output.shape, answer.shape)
-        # print(output[0][0][0], answer[0][0][0])
         return answer
