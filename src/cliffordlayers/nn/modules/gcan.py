@@ -9,7 +9,7 @@ from cliffordlayers.nn.functional.cliffordg3conv import clifford_g3convnd
 from cliffordlayers._backend._cliffordactivations import (
     _clifford_g3_sum_vsilu,
     _clifford_g3_mean_vsilu,
-    # _clifford_g3_linear_vsilu,
+    _clifford_g3_linear_vsilu,
 )
 
 
@@ -396,8 +396,13 @@ class CliffordG3LinearVSiLU(nn.Module):
         weights = self.conv.weight
         bias = self.conv.bias
         print(weights.shape, bias.shape)
-        # return _clifford_g3_linear_vsilu(input, weights, bias)
-        return input * torch.sigmoid(self.conv(input))
+
+        output = _clifford_g3_linear_vsilu(input, weights, bias)
+        # answer = input * torch.sigmoid(self.conv(input))
+        # print(output.shape, answer.shape)
+        # print(output[0,0,0,0])
+        # print(answer[0,0,0,0])
+        return output
 
 
 class CliffordG3SumVSiLU(nn.Module):

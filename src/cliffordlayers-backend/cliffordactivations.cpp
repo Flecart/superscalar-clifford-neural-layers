@@ -136,11 +136,11 @@ bool _clifford_g3_linear_vsilu(
 
     for (int i = 0; i < batch_size; ++i) {
         for (int j = 0; j < channel_size; ++j) {
-            float sum = 0.0f;
-
             for (int d = 0; d < D; ++d) {
                 for (int h = 0; h < H; ++h) {
-                    int idx = i * D * H * C + d * H * C + h * C;
+                    float sum = 0.0f;
+                    int idx = i * channel_size * D * H  * C +
+                        j * D * H * C + d *H * C + h * C;
                     for (int k = 0; k < C; ++k) {
                         int idx_k = idx + k;
                         sum += input[idx_k] * conv_weights[j * C + k];
@@ -148,7 +148,10 @@ bool _clifford_g3_linear_vsilu(
                     if (conv_bias != nullptr) {
                         sum += conv_bias[j];
                     }
-                    output[idx] = output[idx + 1] = output[idx + 2] = sum;
+
+                    for (int k = 0; k < C; ++k) {
+                        output[idx + k] = input[idx + k] * sigmoid(sum);
+                    }
                 }
             }
         }
@@ -164,11 +167,10 @@ torch::Tensor clifford_g3_linear_vsilu(torch::Tensor x, torch::Tensor conv_weigh
     const float* conv_bias_ptr = conv_bias.defined() ? conv_bias.const_data_ptr<float>() : nullptr;
     auto output = torch::empty_like(x);
     auto output_ptr = output.mutable_data_ptr<float>();
-    int channels = conv_weights.size(0);  // we also assume kernel is (1, 1, 3)
     int batch_size = x.size(0);
-    int D = x.size(1);
-    int H = x.size(2);
-
+    int channels = x.size(1);  // we also assume kernel is (1, 1, 3)
+    int D = x.size(2);
+    int H = x.size(3);
     _clifford_g3_linear_vsilu(
         x_ptr, conv_weights_ptr, conv_bias_ptr, output_ptr,
         batch_size, channels, D, H
