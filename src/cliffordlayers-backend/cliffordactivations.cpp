@@ -127,7 +127,58 @@ torch::Tensor clifford_g3_mean_vsilu(torch::Tensor x) {
     return output;
 }
 
+
+bool _clifford_g3_linear_vsilu(
+    const float *input, const float* conv_weights,
+    const float *conv_bias, float *output,
+    int batch_size, int channel_size, int D, int H) {
+    const int C = 3; // hardcoded in linear vsilu
+
+    for (int i = 0; i < batch_size; ++i) {
+        for (int j = 0; j < channel_size; ++j) {
+            float sum = 0.0f;
+
+            for (int d = 0; d < D; ++d) {
+                for (int h = 0; h < H; ++h) {
+                    int idx = i * D * H * C + d * H * C + h * C;
+                    for (int k = 0; k < C; ++k) {
+                        int idx_k = idx + k;
+                        sum += input[idx_k] * conv_weights[j * C + k];
+                    }
+                    if (conv_bias != nullptr) {
+                        sum += conv_bias[j];
+                    }
+                    output[idx] = output[idx + 1] = output[idx + 2] = sum;
+                }
+            }
+        }
+    }
+
+
+    return true;
+}
+
+torch::Tensor clifford_g3_linear_vsilu(torch::Tensor x, torch::Tensor conv_weights, torch::Tensor conv_bias) {
+    const float* x_ptr = x.const_data_ptr<float>();
+    const float* conv_weights_ptr = conv_weights.const_data_ptr<float>();
+    const float* conv_bias_ptr = conv_bias.defined() ? conv_bias.const_data_ptr<float>() : nullptr;
+    auto output = torch::empty_like(x);
+    auto output_ptr = output.mutable_data_ptr<float>();
+    int channels = conv_weights.size(0);  // we also assume kernel is (1, 1, 3)
+    int batch_size = x.size(0);
+    int D = x.size(1);
+    int H = x.size(2);
+
+    _clifford_g3_linear_vsilu(
+        x_ptr, conv_weights_ptr, conv_bias_ptr, output_ptr,
+        batch_size, channels, D, H
+    );
+
+    return output;
+}
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def("_clifford_g3_sum_vsilu", &clifford_g3_sum_vsilu, "Compute the g3 sum vsilu function");
     m.def("_clifford_g3_mean_vsilu", &clifford_g3_mean_vsilu, "Compute the g3 mean vsilu function");
+    m.def("_clifford_g3_linear_vsilu", &clifford_g3_linear_vsilu, "Compute the g3 linear vsilu function");
 }

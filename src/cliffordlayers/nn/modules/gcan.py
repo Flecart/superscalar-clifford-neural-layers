@@ -6,7 +6,11 @@ from torch.nn.modules.utils import _pair
 
 from cliffordlayers.nn.functional.cliffordg3conv import clifford_g3convnd
 
-from cliffordlayers._backend._cliffordactivations import _clifford_g3_sum_vsilu, _clifford_g3_mean_vsilu
+from cliffordlayers._backend._cliffordactivations import (
+    _clifford_g3_sum_vsilu,
+    _clifford_g3_mean_vsilu,
+    # _clifford_g3_linear_vsilu,
+)
 
 
 def get_clifford_left_kernel(M, w, flatten=True):
@@ -389,6 +393,10 @@ class CliffordG3LinearVSiLU(nn.Module):
         self.conv = nn.Conv3d(channels, channels, (1, 1, 3), groups=channels)
 
     def forward(self, input):
+        weights = self.conv.weight
+        bias = self.conv.bias
+        print(weights.shape, bias.shape)
+        # return _clifford_g3_linear_vsilu(input, weights, bias)
         return input * torch.sigmoid(self.conv(input))
 
 
