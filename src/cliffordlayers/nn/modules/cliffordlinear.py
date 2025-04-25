@@ -5,7 +5,6 @@ import math
 
 import torch
 from torch import nn
-import torch.nn.functional as F
 
 from ...cliffordkernels import (
     get_1d_clifford_kernel,
@@ -87,13 +86,10 @@ class CliffordLinear(nn.Module):
         answer = _clifford_linear_forward_c(x, weight, self.bias.view(-1))
         x = x.permute(0, 2, 1)
         x = x.reshape(B, -1)
-        output = F.linear(x, weight, self.bias.view(-1))
-        # Reshape back.
-        output = output.view(B, I, -1)
-        print(x.shape, weight.shape, self.n_blades, self.bias.shape, output.shape, answer.shape)
+        # output = F.linear(x, weight, self.bias.view(-1))
+        # # Reshape back.
+        # output = output.view(B, I, -1)
+        # output = output.permute(0, 2, 1)
+        # print(x.shape, weight.shape, self.n_blades, self.bias.shape, output.shape, answer.shape)
+        # print(output[0][0][0], answer[0][0][0])
         return answer
-        # B_dim, C_dim, I_dim = range(len(x.shape))
-        # # Get Clifford kernel, apply it.
-        # B_dim, I_dim, C_dim = range(len(output.shape))
-        # output = output.permute(B_dim, C_dim, I_dim)
-        # return output
