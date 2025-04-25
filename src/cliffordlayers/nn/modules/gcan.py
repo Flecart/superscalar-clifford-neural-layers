@@ -6,6 +6,8 @@ from torch.nn.modules.utils import _pair
 
 from cliffordlayers.nn.functional.cliffordg3conv import clifford_g3convnd
 
+from cliffordlayers._backend._cliffordactivations import _clifford_g3_sum_vsilu, _clifford_g3_mean_vsilu
+
 
 def get_clifford_left_kernel(M, w, flatten=True):
     """
@@ -399,7 +401,7 @@ class CliffordG3SumVSiLU(nn.Module):
         super().__init__()
 
     def forward(self, input):
-        return torch.sigmoid(input.sum(-1, keepdim=True)) * input
+        return _clifford_g3_sum_vsilu(input)
 
 
 class CliffordG3MeanVSiLU(nn.Module):
@@ -411,7 +413,7 @@ class CliffordG3MeanVSiLU(nn.Module):
         super().__init__()
 
     def forward(self, input):
-        return torch.sigmoid(input.mean(-1, keepdim=True)) * input
+        return _clifford_g3_mean_vsilu(input)
 
 
 class CliffordG3GroupNorm(nn.Module):

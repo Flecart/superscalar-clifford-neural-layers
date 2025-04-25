@@ -3,8 +3,9 @@ import setuptools
 from torch.utils.cpp_extension import BuildExtension, CppExtension
 
 cliffordkernels_backend_path = os.path.join("src", "cliffordlayers-backend", "cliffordkernels.cpp")
-
 cliffordlinear_backend_path = os.path.join("src", "cliffordlayers-backend", "cliffordlinear.cpp")
+cliffordactivations_backend_path = os.path.join("src", "cliffordlayers-backend", "cliffordactivations.cpp")
+
 debug_compile_args = ["-g", "-O0", "-fsanitize=address", "-fno-omit-frame-pointer"]
 debug_link_args = ["-fsanitize=address"]
 
@@ -22,6 +23,12 @@ setuptools.setup(
             # extra_compile_args=debug_compile_args,
             # extra_link_args=debug_link_args,
             sources=[cliffordlinear_backend_path],
+        ),
+        CppExtension(
+            name="cliffordlayers._backend._cliffordactivations",
+            # extra_compile_args=debug_compile_args,
+            # extra_link_args=debug_link_args,
+            sources=[cliffordactivations_backend_path],
         ),
     ],
     cmdclass={"build_ext": BuildExtension},

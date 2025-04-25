@@ -39,6 +39,26 @@ def test_g3vector_act():
     assert y.shape == (4, 8, 32, 32, 3)
 
 
+def test_g3vector_activations():
+    g3vectorlinear = CliffordG3LinearVSiLU(8)
+    g3vectorsum = CliffordG3SumVSiLU()
+    g3vectormean = CliffordG3MeanVSiLU()
+    x = torch.randn(4, 8, 32, 32, 3)
+
+    y = g3vectorlinear(x)
+    conv = g3vectorlinear.conv
+    y_true = x * torch.sigmoid(conv(x))
+    assert torch.allclose(y, y_true, atol=1e-6)
+
+    y = g3vectorsum(x)
+    y_true = torch.sigmoid(x.sum(-1, keepdim=True)) * x
+    assert torch.allclose(y, y_true, atol=1e-6)
+
+    y = g3vectormean(x)
+    y_true = torch.sigmoid(x.mean(-1, keepdim=True)) * x
+    assert torch.allclose(y, y_true, atol=1e-6)
+
+
 def test_g3conv2d():
     # We operate on the vectors of the G3 algebra.
     conv = CliffordG3Conv2d(

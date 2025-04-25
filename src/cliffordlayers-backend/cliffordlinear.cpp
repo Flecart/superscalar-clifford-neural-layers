@@ -5,7 +5,6 @@ namespace py = pybind11;
 void _clifford_linear_forward_c(const float* input, const float* kernel, float* output, int in_channels, int out_channels, int batch_size, int n_blades, const float *bias=nullptr) {
     const int N = n_blades;  // same as n_blades.
     const int I = in_channels;
-    const int O = out_channels / n_blades;
 
     const int FEATURES_IN = N * I;
     const int FEATURES_OUT = out_channels;
@@ -52,7 +51,6 @@ torch::Tensor clifford_linear_forward_c(torch::Tensor x, torch::Tensor kernel, t
     const int I = x.size(1);
     const int n_blades = x.size(2);
     const int O = kernel.size(0);
-    int B_dim = 0, I_dim = 2, C_dim = 1;
     const float* x_ptr = x.const_data_ptr<float>();
     // permute does not change the actual data disposition.
     // x = x.permute({0, 2, 1});
