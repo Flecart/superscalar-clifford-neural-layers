@@ -5,6 +5,7 @@ import math
 
 import torch
 from torch import nn
+import torch.nn.functional as F
 
 from ...cliffordkernels import (
     get_1d_clifford_kernel,
@@ -79,19 +80,20 @@ class CliffordLinear(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         # Reshape x such that the Clifford kernel can be applied.
+        B, _, I = x.shape
+        if not (I == self.n_blades):
+            raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
         _, weight = self._get_kernel(self.weight, self.g)
-        print(x.shape, weight.shape, self.n_blades)
-        return _clifford_linear_forward_c(x, weight, self.bias.view(-1), self.n_blades)
-        # B, _, I = x.shape
-        # if not (I == self.n_blades):
-        #     raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
+        answer = _clifford_linear_forward_c(x, weight, self.bias.view(-1))
+        x = x.permute(0, 2, 1)
+        x = x.reshape(B, -1)
+        output = F.linear(x, weight, self.bias.view(-1))
+        # Reshape back.
+        output = output.view(B, I, -1)
+        print(x.shape, weight.shape, self.n_blades, self.bias.shape, output.shape, answer.shape)
+        return answer
         # B_dim, C_dim, I_dim = range(len(x.shape))
-        # x = x.permute(B_dim, -1, C_dim)
-        # x = x.reshape(B, -1)
         # # Get Clifford kernel, apply it.
-        # output = F.linear(x, weight, self.bias.view(-1))
-        # # Reshape back.
-        # output = output.view(B, I, -1)
         # B_dim, I_dim, C_dim = range(len(output.shape))
         # output = output.permute(B_dim, C_dim, I_dim)
         # return output
