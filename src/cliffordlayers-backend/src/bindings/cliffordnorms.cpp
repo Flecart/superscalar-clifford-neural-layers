@@ -49,14 +49,14 @@ torch::Tensor whiten_data(torch::Tensor x, bool training = true,
     torch::Tensor running_cov = torch::Tensor();
 
     const float *x_ptr = x.const_data_ptr<float>();
-    const float *running_mean_ptr = nullptr;
-    const float *running_cov_ptr = nullptr;
+    float *running_mean_ptr = nullptr;
+    float *running_cov_ptr = nullptr;
     auto output = torch::empty_like(x);
     float *output_ptr = output.mutable_data_ptr<float>();
     if (!py_running_mean.is_none()) {
         try {
             running_mean = py_running_mean.cast<torch::Tensor>();
-            running_mean_ptr = running_mean.const_data_ptr<float>();
+            running_mean_ptr = running_mean.mutable_data_ptr<float>();
         } catch (const py::cast_error &e) {
             throw std::runtime_error("Argument 'running_mean' must be a torch.Tensor or None.");
         }
@@ -64,9 +64,65 @@ torch::Tensor whiten_data(torch::Tensor x, bool training = true,
     if (!py_running_cov.is_none()) {
         try {
             running_cov = py_running_cov.cast<torch::Tensor>();
-            running_cov_ptr = running_cov.const_data_ptr<float>();
+            running_cov_ptr = running_cov.mutable_data_ptr<float>();
         } catch (const py::cast_error &e) {
             throw std::runtime_error("Argument 'running_cov' must be a torch.Tensor or None.");
+        }
+    }
+
+    auto x_sizes = x.sizes();
+    auto B = x_sizes[0];
+    auto C = x_sizes[1];
+    auto D = 1;
+    for (int i = 2; i < x.dim() - 1; i++) {
+        D *= x_sizes[i];
+    }
+    auto I = x.size(-1);
+
+    // std::cout << "is defined " << running_mean.defined() << std::endl;
+
+    auto mean = torch::empty({C, I}, x.options());
+    float *mean_ptr = mean.mutable_data_ptr<float>();
+    if (training || running_mean_ptr == nullptr) {
+        const float num_elements = D * B;
+        for (int c = 0; c < C; c++) {
+            for (int i = 0; i < I; i++) {
+                float curr_mean = 0.0f;
+                for (int b = 0; b < B; b++) {
+                    for (int d = 0; d < D; d++) {
+                        int idx = b * C * D * I + c * D * I + d * I + i;
+                        curr_mean += x_ptr[idx];
+                    }
+                }
+                mean_ptr[c * I + i] = curr_mean / num_elements;
+            }
+        }
+        if (running_mean_ptr != nullptr) {
+            // running_mean += momentum * (mean.permute({1, 0}) - running_mean);
+            for (int i = 0; i < I; i++) {
+                for (int c = 0; c < C; c++) {
+                    float tmp = running_mean_ptr[i * C + c];
+                    running_mean_ptr[i * C + c] = tmp + momentum * (mean_ptr[c * I + i] - tmp);
+                }
+            }
+        }
+    } else {
+        // explicitly computing: mean = running_mean.permute({1, 0});
+        for (int c = 0; c < C; c++) {
+            for (int i = 0; i < I; i++) {
+                mean_ptr[c * I + i] = running_mean_ptr[i * C + c];
+            }
+        }
+    }
+
+    for (int c = 0; c < C; c++) {
+        for (int i = 0; i < I; i++) {
+            for (int b = 0; b < B; b++) {
+                for (int d = 0; d < D; d++) {
+                    int idx = b * C * D * I + c * D * I + d * I + i;
+                    output_ptr[idx] = x_ptr[idx] - mean_ptr[c * I + i];
+                }
+            }
         }
     }
 

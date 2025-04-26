@@ -40,17 +40,18 @@ def whiten_data(
     shape = 1, C, *([1] * (x.dim() - 3))
 
     # Get feature mean.
-    if not (running_mean is None or running_mean.shape == (I, C)):
-        raise ValueError(f"Running_mean expected to be none, or of shape ({I}, {C}).")
+    # if not (running_mean is None or running_mean.shape == (I, C)):
+    #     raise ValueError(f"Running_mean expected to be none, or of shape ({I}, {C}).")
     if training or running_mean is None:
         mean = x.mean(dim=(B_dim, *D_dims))
         if running_mean is not None:
             running_mean += momentum * (mean.data.permute(1, 0) - running_mean)
     else:
         mean = running_mean.permute(1, 0)
+    x = _whiten_data(x, training, running_mean, running_cov, momentum, eps)
 
     # Get feature covariance.
-    x = x - mean.reshape(*shape, I)
+    # x = x - mean.reshape(*shape, I)
     if not (running_cov is None or running_cov.shape == (I, I, C)):
         raise ValueError(f"Running_cov expected to be none, or of shape ({I}, {I}, {C}).")
     if training or running_cov is None:
@@ -184,15 +185,15 @@ def clifford_batch_norm(
         momentum=momentum,
         eps=eps,
     )
-    x_boh = _whiten_data(
-        x,
-        training,
-        running_mean,
-        running_cov,
-        momentum,
-        eps,
-    )
-    print(x_boh.shape)
+    # x_boh = _whiten_data(
+    #     x,
+    #     training,
+    #     running_mean,
+    #     running_cov,
+    #     momentum,
+    #     eps,
+    # )
+    # print(x_boh.shape)
     if weight is not None and bias is not None:
         # Check if weight and bias tensors are of correct shape.
         assert weight.shape == (I, I, C)
