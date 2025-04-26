@@ -18,9 +18,6 @@ def test_gca_resnet():
         norm=True,
     )
 
-    # if torch.cuda.is_available():
-    #     x = x.to("cuda:0")
-    #     model = model.to("cuda:0")
     out = model(x)
     assert out.shape == (2, out_channels, 128, 128, 3)
 
@@ -32,9 +29,6 @@ def test_gca_resnet():
         norm=False,
     )
 
-    # if torch.cuda.is_available():
-    #     x = x.to("cuda:0")
-    #     model = model.to("cuda:0")
     out = model(x)
     assert out.shape == (2, out_channels, 128, 128, 3)
 
@@ -51,9 +45,6 @@ def test_gca_unet():
         norm=True,
     )
 
-    if torch.cuda.is_available():
-        x = x.to("cuda")
-        model = model.to("cuda")
     out = model(x)
     assert out.shape == (1, out_channels, 128, 128, 3)
 
@@ -66,9 +57,6 @@ def test_gca_unet():
         norm=False,
     )
 
-    if torch.cuda.is_available():
-        x = x.to("cuda")
-        model = model.to("cuda")
     out = model(x)
     assert out.shape == (1, out_channels, 128, 128, 3)
 

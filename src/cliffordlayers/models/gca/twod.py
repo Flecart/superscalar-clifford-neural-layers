@@ -71,7 +71,8 @@ class CliffordG3BasicBlock2d(nn.Module):
             padding=padding,
             bias=True,
         )
-
+        # print(f"CliffordG3BasicBlock2d: {in_channels} -> {out_channels}")
+        # print(num_groups)
         self.norm1 = CliffordG3GroupNorm(num_groups, in_channels, 3) if norm else nn.Identity()
         self.norm2 = CliffordG3GroupNorm(num_groups, out_channels, 3) if norm else nn.Identity()
 
