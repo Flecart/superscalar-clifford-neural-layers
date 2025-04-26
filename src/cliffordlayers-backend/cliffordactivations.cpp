@@ -61,6 +61,8 @@ bool _clifford_g3_sum_vsilu(const float *input, float *output, int total_element
 }
 
 torch::Tensor clifford_g3_sum_vsilu(torch::Tensor x) {
+    TORCH_CHECK(!x.is_cuda(), "x must be a CPU tensor: the efficient computation should only be done for CPU tensors");
+
     const float* x_ptr = x.const_data_ptr<float>();
     auto output = torch::empty_like(x);
     float* output_ptr = output.mutable_data_ptr<float>();
@@ -114,6 +116,8 @@ bool _clifford_g3_mean_vsilu(const float *input, float *output, int total_elemen
 }
 
 torch::Tensor clifford_g3_mean_vsilu(torch::Tensor x) {
+    TORCH_CHECK(!x.is_cuda(), "x must be a CPU tensor: the efficient computation should only be done for CPU tensors");
+
     const float* x_ptr = x.const_data_ptr<float>();
     auto output = torch::empty_like(x);
     float* output_ptr = output.mutable_data_ptr<float>();
@@ -162,6 +166,8 @@ bool _clifford_g3_linear_vsilu(
 }
 
 torch::Tensor clifford_g3_linear_vsilu(torch::Tensor x, torch::Tensor conv_weights, torch::Tensor conv_bias) {
+    TORCH_CHECK(!x.is_cuda(), "x must be a CPU tensor: the efficient computation should only be done for CPU tensors");
+
     const float* x_ptr = x.const_data_ptr<float>();
     const float* conv_weights_ptr = conv_weights.const_data_ptr<float>();
     const float* conv_bias_ptr = conv_bias.defined() ? conv_bias.const_data_ptr<float>() : nullptr;

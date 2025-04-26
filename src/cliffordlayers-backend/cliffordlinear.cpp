@@ -51,6 +51,8 @@ torch::Tensor clifford_linear_forward_c(torch::Tensor x, torch::Tensor kernel, t
     const int I = x.size(1);
     const int n_blades = x.size(2);
     const int O = kernel.size(0);
+
+    TORCH_CHECK(!x.is_cuda(), "x must be a CPU tensor: clifford linear was called with cuda tensors, the efficient computation should only be done for CPU tensors");
     const float* x_ptr = x.const_data_ptr<float>();
     // permute does not change the actual data disposition.
     // x = x.permute({0, 2, 1});
