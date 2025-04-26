@@ -35,7 +35,8 @@ def test_clifford_resnet_norm():
     """Test shape compatibility of CliffordFluidNet2d ResNet model using normalization."""
     in_channels = 4
     out_channels = 1
-    x = torch.randn(2, in_channels, 128, 128, 3)  # original had 8, for mem purposes, lowered it
+    # original had 8, for mem purposes, lowered it
+    x = torch.randn(2, in_channels, 128, 128, 3)
     model = CliffordFluidNet2d(
         g=[1, 1],
         block=CliffordBasicBlock2d,
@@ -47,11 +48,8 @@ def test_clifford_resnet_norm():
         norm=True,
         rotation=False,
     )
-    
-    if torch.cuda.is_available():
-        x = x.to("cuda")
-        model = model.to("cuda")
-    out = model(x)          
+
+    out = model(x)
     assert out.shape == (2, out_channels, 128, 128, 3)
 
 
@@ -71,11 +69,8 @@ def test_clifford_rotational_resnet_norm():
         norm=True,
         rotation=True,
     )
-    
-    if torch.cuda.is_available():
-        x = x.to("cuda")
-        model = model.to("cuda")
-    out = model(x)        
+
+    out = model(x)
     assert out.shape == (2, out_channels, 128, 128, 3)
 
 
@@ -86,7 +81,8 @@ def test_clifford_fourier_net():
     x = torch.randn(2, in_channels, 128, 128, 3)
     model = CliffordFluidNet2d(
         g=[1, 1],
-        block=partialclass("CliffordFourierBasicBlock2d", CliffordFourierBasicBlock2d, modes1=32, modes2=32),
+        block=partialclass("CliffordFourierBasicBlock2d",
+                           CliffordFourierBasicBlock2d, modes1=32, modes2=32),
         num_blocks=[1, 1, 1, 1],
         in_channels=in_channels,
         out_channels=out_channels,
@@ -96,10 +92,7 @@ def test_clifford_fourier_net():
         rotation=False,
     )
 
-    if torch.cuda.is_available():
-        x = x.to("cuda")
-        model = model.to("cuda")
-    out = model(x)        
+    out = model(x)
     assert out.shape == (2, out_channels, 128, 128, 3)
 
 
@@ -110,7 +103,8 @@ def test_clifford_fourier_net_norm():
     x = torch.randn(2, in_channels, 128, 128, 3)
     model = CliffordFluidNet2d(
         g=[1, 1],
-        block=partialclass("CliffordFourierBasicBlock2d", CliffordFourierBasicBlock2d, modes1=32, modes2=32),
+        block=partialclass("CliffordFourierBasicBlock2d",
+                           CliffordFourierBasicBlock2d, modes1=32, modes2=32),
         num_blocks=[1, 1, 1, 1],
         in_channels=in_channels,
         out_channels=out_channels,
@@ -119,11 +113,8 @@ def test_clifford_fourier_net_norm():
         norm=True,
         rotation=False,
     )
-    
-    if torch.cuda.is_available():
-        x = x.to("cuda")
-        model = model.to("cuda")
-    out = model(x)          
+
+    out = model(x)
     assert out.shape == (2, out_channels, 128, 128, 3)
 
 
@@ -134,7 +125,8 @@ def test_clifford_fourier_rotational_net_norm():
     x = torch.randn(2, in_channels, 128, 128, 3)
     model = CliffordFluidNet2d(
         g=[-1, -1],
-        block=partialclass("CliffordFourierBasicBlock2d", CliffordFourierBasicBlock2d, modes1=32, modes2=32),
+        block=partialclass("CliffordFourierBasicBlock2d",
+                           CliffordFourierBasicBlock2d, modes1=32, modes2=32),
         num_blocks=[1, 1, 1, 1],
         in_channels=in_channels,
         out_channels=out_channels,
@@ -144,8 +136,5 @@ def test_clifford_fourier_rotational_net_norm():
         rotation=True,
     )
 
-    if torch.cuda.is_available():
-        x = x.to("cuda")
-        model = model.to("cuda")
     out = model(x)
     assert out.shape == (2, out_channels, 128, 128, 3)

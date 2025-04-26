@@ -22,9 +22,6 @@ def test_clifford_fourier_resnet():
         activation=F.gelu,
         norm=False,
     )
-    if torch.cuda.is_available():
-        x = x.to("cuda:0")
-        model = model.to("cuda:0")
     out = model(x)
     assert out.shape == (2, 1, 32, 32, 32, 6)
 
@@ -43,8 +40,5 @@ def test_clifford_fourier_net_norm():
         norm=True,
         num_groups=2,
     )
-    if torch.cuda.is_available():
-        x = x.to("cuda:0")
-        model = model.to("cuda:0")
     out = model(x)
     assert out.shape == (2, 6, 32, 32, 32, 6)
