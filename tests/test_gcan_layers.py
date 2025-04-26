@@ -29,6 +29,7 @@ def test_g3groupnorm():
     assert torch.allclose(y, y_true, atol=1e-6)
 
 
+# Scaling is never used, this test has been added by Angelo, but it is not needed.
 # def test_g3groupnorm_scale():
 #     g3groupnorm = CliffordG3GroupNorm(8, 8, 3, scale_norm=True)
 #     x = torch.randn(4, 8, 3)

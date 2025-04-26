@@ -454,7 +454,7 @@ class CliffordG3GroupNorm(nn.Module):
         self.num_features = num_features
 
     def forward(self, x):
-        assert not self.scale_norm, "Scaling not implemented yet, and not used in the whole codebase."
+        assert not self.scale_norm, "Scaling not implemented, it is not used in the whole codebase."
 
         N, C, *D, I = x.size()
         G = self.num_groups
@@ -464,10 +464,7 @@ class CliffordG3GroupNorm(nn.Module):
         x = x.view(N, G, -1, I)
 
         x = _clifford_g3_group_norm(x, self.weight, self.bias, self.num_features, self.num_blades)
-        return x
-        x = x.view(len(x), self.num_features, -1, self.num_blades)
-
-        return (x * self.weight[None, :, None, None] + self.bias[None, :, None]).view(N, C, *D, I)
+        return x.view(N, C, *D, I)
 
     def orig_forward(self, x):
         N, C, *D, I = x.size()
