@@ -29,6 +29,16 @@ def test_g3groupnorm():
     assert torch.allclose(y, y_true, atol=1e-6)
 
 
+# def test_g3groupnorm_scale():
+#     g3groupnorm = CliffordG3GroupNorm(8, 8, 3, scale_norm=True)
+#     x = torch.randn(4, 8, 3)
+#     y = g3groupnorm(x)
+#     assert y.shape == (4, 8, 3)
+
+#     y_true = g3groupnorm.orig_forward(x)
+#     assert torch.allclose(y, y_true, atol=1e-6)
+
+
 def test_g3vector_act():
     g3vectorlinear = CliffordG3LinearVSiLU(8)
     g3vectorsum = CliffordG3SumVSiLU()
