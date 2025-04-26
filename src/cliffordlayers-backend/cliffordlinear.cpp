@@ -2,7 +2,8 @@
 #include <torch/extension.h>
 
 namespace py = pybind11;
-void _clifford_linear_forward_c(const float *input, const float *kernel,
+
+void _clifford_linear_forward(const float *input, const float *kernel,
                                 float *output, int in_channels,
                                 int out_channels, int batch_size, int n_blades,
                                 const float *bias = nullptr) {
@@ -45,15 +46,7 @@ void _clifford_linear_forward_c(const float *input, const float *kernel,
     }
 }
 
-/**
- * @brief Wrapper for _get_1d_clifford_kernel
- *
- * @param w weight tensor
- * @param g signature tensor
- * @param w weights array
- * @return kernel tensor
- */
-torch::Tensor clifford_linear_forward_c(torch::Tensor x, torch::Tensor kernel,
+torch::Tensor clifford_linear_forward(torch::Tensor x, torch::Tensor kernel,
                                         torch::Tensor bias = {}) {
     const int B = x.size(0);
     const int I = x.size(1);
@@ -89,7 +82,7 @@ torch::Tensor clifford_linear_forward_c(torch::Tensor x, torch::Tensor kernel,
         bias_ptr = nullptr;
     float *out_ptr = output.mutable_data_ptr<float>();
 
-    _clifford_linear_forward_c(x_ptr, kernel_ptr, out_ptr, I, O, B, n_blades,
+    _clifford_linear_forward(x_ptr, kernel_ptr, out_ptr, I, O, B, n_blades,
                                bias_ptr);
 
     // std::cout << xout[0][0][0] << " " << *out_ptr << std::endl;
@@ -100,6 +93,6 @@ torch::Tensor clifford_linear_forward_c(torch::Tensor x, torch::Tensor kernel,
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
-    m.def("_clifford_linear_forward_c", &clifford_linear_forward_c,
-          "Compute the clifford forward function");
+    m.def("_clifford_linear_forward", &clifford_linear_forward,
+          "Clifford lienar layer forward function");
 }

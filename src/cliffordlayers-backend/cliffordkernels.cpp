@@ -3,17 +3,6 @@
 
 namespace py = pybind11;
 
-/**
- * @brief Computes the 1D Clifford kernel
- * Kernel dimensions: (N*O) x (N*I) where N=n_blades, O=out_channels,
- * I=in_channels Output `kernel` must be pre-allocated with size (2*O) * (2*I)
- *
- * @param I input channels
- * @param O output channels
- * @param g signature array
- * @param w weights array
- * @param kernel kernel output array
- */
 void _get_1d_clifford_kernel(const int I, const int O, const float *g,
                              const float *w, float *kernel) {
     const int N = 2;
@@ -37,14 +26,6 @@ void _get_1d_clifford_kernel(const int I, const int O, const float *g,
     }
 }
 
-/**
- * @brief Wrapper for _get_1d_clifford_kernel
- *
- * @param w weight tensor
- * @param g signature tensor
- * @param w weights array
- * @return kernel tensor
- */
 torch::Tensor get_1d_clifford_kernel(torch::Tensor w, torch::Tensor g) {
     // Get the dimensions of w
     TORCH_CHECK(
@@ -75,17 +56,6 @@ torch::Tensor get_1d_clifford_kernel(torch::Tensor w, torch::Tensor g) {
     return output;
 }
 
-/**
- * @brief Computes the 2D Clifford kernel
- * Kernel dimensions: (N*O*I)  where N=n_blades=4, O=out_channels, I=in_channels
- * Output `kernel` must be pre-allocated with size (N*O*I)
- *
- * @param I input channels
- * @param O output channels
- * @param g signature array
- * @param w weights array
- * @param kernel kernel output array
- */
 void _get_2d_clifford_kernel(const int I, const int O, const float *g,
                              const float *w, float *kernel) {
     const int N = 4; // n_blades
@@ -137,14 +107,6 @@ void _get_2d_clifford_kernel(const int I, const int O, const float *g,
     }
 }
 
-/**
- * @brief Wrapper for _get_2d_clifford_kernel
- *
- * @param w weight tensor
- * @param g signature tensor
- * @param w weights array
- * @return kernel tensor
- */
 torch::Tensor get_2d_clifford_kernel(torch::Tensor w, torch::Tensor g) {
     // Get the dimensions of w
     int output_dim = w.dim() - 1;
@@ -173,8 +135,8 @@ torch::Tensor get_2d_clifford_kernel(torch::Tensor w, torch::Tensor g) {
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def(
         "_get_1d_clifford_kernel", &get_1d_clifford_kernel,
-        "Generate the Clifford kernel for 1d Clifford algebras (C++ version)");
+        "Clifford kernel for 1d Clifford algebras");
     m.def(
         "_get_2d_clifford_kernel", &get_2d_clifford_kernel,
-        "Generate the Clifford kernel for 2d Clifford algebras (C++ version)");
+        "Clifford kernel for 2d Clifford algebras");
 }

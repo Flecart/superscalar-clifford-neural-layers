@@ -36,15 +36,6 @@ float *sum_last_dim_keepdim(const float *input, int total_elements,
     return output;
 }
 
-/**
- * @brief Computes clifford g3 sum vsilu of gcan.py 393
- *
- * @param input 1D array of dimension (batch_size, vector_dim)
- * @param output 1D array of dimension (batch_size, vector_dim)
- * @param batch_size Number of samples
- * @param vector_dim Dimension of the input vector
- * @return true on success, false on failure
- */
 bool _clifford_g3_sum_vsilu(const float *input, float *output,
                             int total_elements, int last_dim_size) {
 
@@ -195,9 +186,9 @@ torch::Tensor clifford_g3_linear_vsilu(torch::Tensor x,
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def("_clifford_g3_sum_vsilu", &clifford_g3_sum_vsilu,
-          "Compute the g3 sum vsilu function");
+          "Clifford g3 sum vsilu function");
     m.def("_clifford_g3_mean_vsilu", &clifford_g3_mean_vsilu,
-          "Compute the g3 mean vsilu function");
+          "Clifford g3 mean vsilu function");
     m.def("_clifford_g3_linear_vsilu", &clifford_g3_linear_vsilu,
-          "Compute the g3 linear vsilu function");
+          "Clifford g3 linear vsilu function");
 }

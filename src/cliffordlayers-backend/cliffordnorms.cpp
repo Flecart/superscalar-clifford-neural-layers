@@ -2,6 +2,7 @@
 #include <torch/extension.h>
 
 namespace py = pybind11;
+
 void _clifford_g3_group_norm(const float *x, const float *weight,
                              const float *bias, const int num_features,
                              const int N, const int G, const int D, const int I,
@@ -121,6 +122,6 @@ torch::Tensor whiten_data(
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def("_clifford_g3_group_norm", &clifford_g3_group_norm,
-          "Generate the Clifford g3 group norm (C++ version)");
-    m.def("_whiten_data", &whiten_data, "Whiten data (C++ version)");
+          "Clifford g3 group normalization");
+    m.def("_whiten_data", &whiten_data, "Data whitening utility");
 }

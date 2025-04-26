@@ -13,7 +13,7 @@ from ...cliffordkernels import (
 )
 from ...signature import CliffordSignature
 
-from cliffordlayers._backend._cliffordlinear import _clifford_linear_forward_c
+from cliffordlayers._backend._cliffordlinear import _clifford_linear_forward
 
 
 class CliffordLinear(nn.Module):
@@ -69,12 +69,14 @@ class CliffordLinear(nn.Module):
         # Initialization of the Clifford linear weight and bias tensors.
         # The number of blades is taken into account when calculated the bounds of Kaiming uniform.
         nn.init.kaiming_uniform_(
-            self.weight.view(self.out_channels, self.in_channels * self.n_blades),
+            self.weight.view(self.out_channels,
+                             self.in_channels * self.n_blades),
             a=math.sqrt(5),
         )
         if self.bias is not None:
             fan_in, _ = nn.init._calculate_fan_in_and_fan_out(
-                self.weight.view(self.out_channels, self.in_channels * self.n_blades)
+                self.weight.view(self.out_channels,
+                                 self.in_channels * self.n_blades)
             )
             bound = 1 / math.sqrt(fan_in)
             nn.init.uniform_(self.bias, -bound, bound)
@@ -87,5 +89,5 @@ class CliffordLinear(nn.Module):
                 f"Input has {I} blades, but Clifford layer expects {self.n_blades}."
             )
         _, weight = self._get_kernel(self.weight, self.g)
-        answer = _clifford_linear_forward_c(x, weight, self.bias.view(-1))
+        answer = _clifford_linear_forward(x, weight, self.bias.view(-1))
         return answer
