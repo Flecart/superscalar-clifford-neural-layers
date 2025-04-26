@@ -30,7 +30,8 @@ def test_clifford_fourier_layer_2d():
         (input[..., 1].unsqueeze(-1), input[..., 2].unsqueeze(-1)), dim=-1
     )
     output_old = old_cfno2d(
-        torch.view_as_complex(input_vector), torch.view_as_complex(input_spinor)
+        torch.view_as_complex(
+            input_vector), torch.view_as_complex(input_spinor)
     )
 
     new_cfn2d = CliffordSpectralConv2d(
@@ -93,7 +94,8 @@ def test_clifford_fourier_layer_3d():
         modes2=16,
         modes3=16,
     )
-    new_cfno3d.weights = nn.Parameter(old_cfno3d.weights.permute(0, 2, 1, 3, 4, 5))
+    new_cfno3d.weights = nn.Parameter(
+        old_cfno3d.weights.permute(0, 2, 1, 3, 4, 5))
     output_new = new_cfno3d(input)
     output_old_trans = torch.cat(
         (

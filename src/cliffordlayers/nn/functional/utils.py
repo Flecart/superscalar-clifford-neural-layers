@@ -62,15 +62,17 @@ def _w_assert(
     """
     if type(w) in (tuple, list):
         w = torch.stack(w)
-        return w
     elif isinstance(w, torch.Tensor):
-        return w
+        pass
     elif isinstance(w, nn.Parameter):
-        return w
+        pass
     elif isinstance(w, nn.ParameterList):
-        return torch.stack(list(w))
+        w = torch.stack(list(w))
     else:
         raise ValueError("Unknown weight type.")
+
+    w = w.contiguous()  # required for backend
+    return w
 
 
 def batchmul1d(x: torch.Tensor, weights: torch.Tensor) -> torch.Tensor:
