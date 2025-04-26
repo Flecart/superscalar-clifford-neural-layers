@@ -74,6 +74,47 @@ torch::Tensor clifford_g3_group_norm(torch::Tensor x, torch::Tensor weight, torc
     return output;
 }
 
+void _whiten_data();
+
+torch::Tensor whiten_data(
+    torch::Tensor x,
+    bool training = true,
+    // Use py::object to accept None, then convert to tensor or undefined
+    py::object py_running_mean = py::none(),
+    py::object py_running_cov = py::none(),
+    double momentum = 0.1,
+    double eps = 1e-5)
+{
+
+    torch::Tensor running_mean = torch::Tensor();
+    torch::Tensor running_cov = torch::Tensor();
+
+    const float* x_ptr = x.const_data_ptr<float>();
+    const float* running_mean_ptr = nullptr;
+    const float* running_cov_ptr = nullptr;
+    auto output = torch::empty_like(x);
+    float* output_ptr = output.mutable_data_ptr<float>();
+    if (!py_running_mean.is_none()) {
+        try {
+            running_mean = py_running_mean.cast<torch::Tensor>();
+            running_mean_ptr = running_mean.const_data_ptr<float>();
+        } catch (const py::cast_error& e) {
+            throw std::runtime_error("Argument 'running_mean' must be a torch.Tensor or None.");
+        }
+    }
+     if (!py_running_cov.is_none()) {
+        try {
+            running_cov = py_running_cov.cast<torch::Tensor>();
+            running_cov_ptr = running_cov.const_data_ptr<float>();
+        } catch (const py::cast_error& e) {
+            throw std::runtime_error("Argument 'running_cov' must be a torch.Tensor or None.");
+        }
+    }
+
+    return output;
+}
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def("_clifford_g3_group_norm", &clifford_g3_group_norm, "Generate the Clifford g3 group norm (C++ version)");
+    m.def("_whiten_data", &whiten_data, "Whiten data (C++ version)");
 }

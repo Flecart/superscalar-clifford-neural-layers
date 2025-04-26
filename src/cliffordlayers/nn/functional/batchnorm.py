@@ -6,6 +6,7 @@ from typing import Optional, Union
 
 import torch
 import torch.nn as nn
+from cliffordlayers._backend._cliffordnorms import _whiten_data
 
 
 def whiten_data(
@@ -69,7 +70,7 @@ def whiten_data(
     # 1e-5 may not fit the scale of matrices with large numbers
     max_values = torch.amax(cov, dim=(1, 2))
     A = torch.eye(cov.shape[-1], device=cov.device, dtype=cov.dtype)
-    eye = eps * torch.einsum('ij,k->kij', A, max_values)
+    eye = eps * torch.einsum("ij,k->kij", A, max_values)
     U = torch.linalg.cholesky(cov + eye).mH
     # Invert Cholesky decomposition, returns tensor of shape [B, C, *D, I]
     x_whiten = torch.linalg.solve_triangular(
@@ -183,6 +184,15 @@ def clifford_batch_norm(
         momentum=momentum,
         eps=eps,
     )
+    x_boh = _whiten_data(
+        x,
+        training,
+        running_mean,
+        running_cov,
+        momentum,
+        eps,
+    )
+    print(x_boh.shape)
     if weight is not None and bias is not None:
         # Check if weight and bias tensors are of correct shape.
         assert weight.shape == (I, I, C)
