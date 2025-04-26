@@ -40,5 +40,7 @@ def test_octonion_kernel():
     d_output = 24
     weights = torch.rand(8, d_input, d_output)
     octonion_kernel = get_octonion_kernel(weights)
-    _, clifford_kernel = get_3d_clifford_kernel(weights, CliffordSignature([-1, -1, -1]).g)
+    _, clifford_kernel = get_3d_clifford_kernel(
+        weights, CliffordSignature([-1, -1, -1]).g
+    )
     torch.testing.assert_close(octonion_kernel, clifford_kernel)

@@ -14,7 +14,10 @@ from torch.nn import functional as F
 from cliffordlayers.nn.modules.cliffordconv import CliffordConv3d
 from cliffordlayers.nn.modules.cliffordfourier import CliffordSpectralConv3d
 from cliffordlayers.nn.modules.groupnorm import CliffordGroupNorm3d
-from cliffordlayers.models.basic.custom_layers import CliffordConv3dMaxwellEncoder, CliffordConv3dMaxwellDecoder
+from cliffordlayers.models.basic.custom_layers import (
+    CliffordConv3dMaxwellEncoder,
+    CliffordConv3dMaxwellDecoder,
+)
 
 
 class CliffordFourierBasicBlock3d(nn.Module):
@@ -70,7 +73,9 @@ class CliffordFourierBasicBlock3d(nn.Module):
             padding=padding,
             bias=True,
         )
-        self.norm = CliffordGroupNorm3d(g, num_groups, in_channels) if norm else nn.Identity()
+        self.norm = (
+            CliffordGroupNorm3d(g, num_groups, in_channels) if norm else nn.Identity()
+        )
         self.activation = activation
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:

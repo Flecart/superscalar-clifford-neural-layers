@@ -7,7 +7,10 @@ import torch
 import torch.nn as nn
 
 from cliffordlayers.nn.functional.utils import _w_assert
-from cliffordlayers._backend._cliffordkernels import _get_1d_clifford_kernel, _get_2d_clifford_kernel
+from cliffordlayers._backend._cliffordkernels import (
+    _get_1d_clifford_kernel,
+    _get_2d_clifford_kernel,
+)
 
 
 def get_1d_clifford_kernel(
@@ -77,8 +80,9 @@ def get_2d_clifford_rotation_kernel(
     """
     assert isinstance(g, torch.Tensor)
     assert g.numel() == 2
-    assert g[0] == -1 and g[1] == - \
-        1, "Wrong signature of Clifford algebra. Signature not suitable for rotation kernel."
+    assert g[0] == -1 and g[1] == -1, (
+        "Wrong signature of Clifford algebra. Signature not suitable for rotation kernel."
+    )
     w = _w_assert(w)
     assert len(w) == 6
 
@@ -175,32 +179,73 @@ def get_3d_clifford_kernel(
         dim=1,
     )
     k1 = torch.cat(
-        [w[1], w[0], -w[4] * g[1], -w[5] * g[2], w[2] * g[1], w[3]
-            * g[2], -w[7] * g[1] * g[2], -w[6] * g[2] * g[1]],
+        [
+            w[1],
+            w[0],
+            -w[4] * g[1],
+            -w[5] * g[2],
+            w[2] * g[1],
+            w[3] * g[2],
+            -w[7] * g[1] * g[2],
+            -w[6] * g[2] * g[1],
+        ],
         dim=1,
     )
     k2 = torch.cat(
-        [w[2], w[4] * g[0], w[0], -w[6] * g[2], -w[1] * g[0],
-            w[7] * g[0] * g[2], w[3] * g[2], w[5] * g[2] * g[0]],
+        [
+            w[2],
+            w[4] * g[0],
+            w[0],
+            -w[6] * g[2],
+            -w[1] * g[0],
+            w[7] * g[0] * g[2],
+            w[3] * g[2],
+            w[5] * g[2] * g[0],
+        ],
         dim=1,
     )
     k3 = torch.cat(
-        [w[3], w[5] * g[0], w[6] * g[1], w[0], -w[7] * g[0] *
-            g[1], -w[1] * g[0], -w[2] * g[1], -w[4] * g[0] * g[1]],
+        [
+            w[3],
+            w[5] * g[0],
+            w[6] * g[1],
+            w[0],
+            -w[7] * g[0] * g[1],
+            -w[1] * g[0],
+            -w[2] * g[1],
+            -w[4] * g[0] * g[1],
+        ],
         dim=1,
     )
-    k4 = torch.cat([w[4], w[2], -w[1], g[2] * w[7], w[0], -w[6]
-                   * g[2], w[5] * g[2], w[3] * g[2]], dim=1)
-    k5 = torch.cat([w[5], w[3], -w[7] * g[1], -w[1], w[6] *
-                   g[1], w[0], -w[4] * g[1], -w[2] * g[1]], dim=1)
-    k6 = torch.cat([w[6], w[7] * g[0], w[3], -w[2], -w[5] *
-                   g[0], w[4] * g[0], w[0], w[1] * g[0]], dim=1)
+    k4 = torch.cat(
+        [w[4], w[2], -w[1], g[2] * w[7], w[0], -w[6] * g[2], w[5] * g[2], w[3] * g[2]],
+        dim=1,
+    )
+    k5 = torch.cat(
+        [
+            w[5],
+            w[3],
+            -w[7] * g[1],
+            -w[1],
+            w[6] * g[1],
+            w[0],
+            -w[4] * g[1],
+            -w[2] * g[1],
+        ],
+        dim=1,
+    )
+    k6 = torch.cat(
+        [w[6], w[7] * g[0], w[3], -w[2], -w[5] * g[0], w[4] * g[0], w[0], w[1] * g[0]],
+        dim=1,
+    )
     k7 = torch.cat([w[7], w[6], -w[5], w[4], w[3], -w[2], w[1], w[0]], dim=1)
     k = torch.cat([k0, k1, k2, k3, k4, k5, k6, k7], dim=0)
     return 8, k
 
 
-def get_complex_kernel(w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.ParameterList]) -> torch.Tensor:
+def get_complex_kernel(
+    w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.ParameterList],
+) -> torch.Tensor:
     """Complex kernel.
 
     Args:
@@ -217,7 +262,9 @@ def get_complex_kernel(w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.Para
     return k
 
 
-def get_quaternion_kernel(w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.ParameterList]) -> torch.Tensor:
+def get_quaternion_kernel(
+    w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.ParameterList],
+) -> torch.Tensor:
     """Quaternion kernel.
 
     Args:
@@ -237,7 +284,9 @@ def get_quaternion_kernel(w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.P
     return k
 
 
-def get_quaternion_rotation_kernel(w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.ParameterList]) -> torch.Tensor:
+def get_quaternion_rotation_kernel(
+    w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.ParameterList],
+) -> torch.Tensor:
     """Quaternion rotation, taken mostly from <https://github.com/Orkis-Research/Pytorch-Quaternion-Neural-Networks>
 
     Args:
@@ -309,7 +358,9 @@ def get_quaternion_rotation_kernel(w: Union[tuple, list, torch.Tensor, nn.Parame
     return k
 
 
-def get_octonion_kernel(w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.ParameterList]) -> torch.Tensor:
+def get_octonion_kernel(
+    w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.ParameterList],
+) -> torch.Tensor:
     """Octonion kernels.
 
     Args:
@@ -321,8 +372,7 @@ def get_octonion_kernel(w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.Par
     """
     w = _w_assert(w)
     assert len(w) == 8
-    k0 = torch.cat([w[0], -w[1], -w[2], -w[3], -
-                   w[4], -w[5], -w[6], w[7]], dim=1)
+    k0 = torch.cat([w[0], -w[1], -w[2], -w[3], -w[4], -w[5], -w[6], w[7]], dim=1)
     k1 = torch.cat([w[1], w[0], w[4], w[5], -w[2], -w[3], -w[7], -w[6]], dim=1)
     k2 = torch.cat([w[2], -w[4], w[0], w[6], w[1], w[7], -w[3], w[5]], dim=1)
     k3 = torch.cat([w[3], -w[5], -w[6], w[0], -w[7], w[1], w[2], -w[4]], dim=1)

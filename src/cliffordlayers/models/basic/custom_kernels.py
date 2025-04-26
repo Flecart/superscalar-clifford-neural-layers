@@ -86,7 +86,9 @@ def get_2d_rotation_scalar_vector_encoding_kernel(
     """
     assert isinstance(g, torch.Tensor)
     assert g.numel() == 2
-    assert g[0] == -1 and g[1] == -1, "Wrong signature of Clifford algebra. Signature not suitable for rotation kernel."
+    assert g[0] == -1 and g[1] == -1, (
+        "Wrong signature of Clifford algebra. Signature not suitable for rotation kernel."
+    )
     w = _w_assert(w)
     assert len(w) == 6
 
@@ -166,7 +168,9 @@ def get_2d_rotation_scalar_vector_decoding_kernel(
     """
     assert isinstance(g, torch.Tensor)
     assert g.numel() == 2
-    assert g[0] == -1 and g[1] == -1, "Wrong signature of Clifford algebra. Signature not suitable for rotation kernel."
+    assert g[0] == -1 and g[1] == -1, (
+        "Wrong signature of Clifford algebra. Signature not suitable for rotation kernel."
+    )
     w = _w_assert(w)
     assert len(w) == 6
 
@@ -250,15 +254,36 @@ def get_3d_maxwell_encoding_kernel(
         dim=1,
     )
     k1 = torch.cat(
-        [w[0], -w[4] * g[1], -w[5] * g[2], w[2] * g[1], w[3] * g[2], -w[7] * g[1] * g[2]],
+        [
+            w[0],
+            -w[4] * g[1],
+            -w[5] * g[2],
+            w[2] * g[1],
+            w[3] * g[2],
+            -w[7] * g[1] * g[2],
+        ],
         dim=1,
     )
     k2 = torch.cat(
-        [w[4] * g[0], w[0], -w[6] * g[2], -w[1] * g[0], w[7] * g[0] * g[2], w[3] * g[2]],
+        [
+            w[4] * g[0],
+            w[0],
+            -w[6] * g[2],
+            -w[1] * g[0],
+            w[7] * g[0] * g[2],
+            w[3] * g[2],
+        ],
         dim=1,
     )
     k3 = torch.cat(
-        [w[5] * g[0], w[6] * g[1], w[0], -w[7] * g[0] * g[1], -w[1] * g[0], -w[2] * g[1]],
+        [
+            w[5] * g[0],
+            w[6] * g[1],
+            w[0],
+            -w[7] * g[0] * g[1],
+            -w[1] * g[0],
+            -w[2] * g[1],
+        ],
         dim=1,
     )
     k4 = torch.cat([w[2], -w[1], g[2] * w[7], w[0], -w[6] * g[2], w[5] * g[2]], dim=1)
@@ -288,19 +313,64 @@ def get_3d_maxwell_decoding_kernel(
     w = _w_assert(w)
 
     k1 = torch.cat(
-        [w[1], w[0], -w[4] * g[1], -w[5] * g[2], w[2] * g[1], w[3] * g[2], -w[7] * g[1] * g[2], -w[6] * g[2] * g[1]],
+        [
+            w[1],
+            w[0],
+            -w[4] * g[1],
+            -w[5] * g[2],
+            w[2] * g[1],
+            w[3] * g[2],
+            -w[7] * g[1] * g[2],
+            -w[6] * g[2] * g[1],
+        ],
         dim=1,
     )
     k2 = torch.cat(
-        [w[2], w[4] * g[0], w[0], -w[6] * g[2], -w[1] * g[0], w[7] * g[0] * g[2], w[3] * g[2], w[5] * g[2] * g[0]],
+        [
+            w[2],
+            w[4] * g[0],
+            w[0],
+            -w[6] * g[2],
+            -w[1] * g[0],
+            w[7] * g[0] * g[2],
+            w[3] * g[2],
+            w[5] * g[2] * g[0],
+        ],
         dim=1,
     )
     k3 = torch.cat(
-        [w[3], w[5] * g[0], w[6] * g[1], w[0], -w[7] * g[0] * g[1], -w[1] * g[0], -w[2] * g[1], -w[4] * g[0] * g[1]],
+        [
+            w[3],
+            w[5] * g[0],
+            w[6] * g[1],
+            w[0],
+            -w[7] * g[0] * g[1],
+            -w[1] * g[0],
+            -w[2] * g[1],
+            -w[4] * g[0] * g[1],
+        ],
         dim=1,
     )
-    k4 = torch.cat([w[4], w[2], -w[1], g[2] * w[7], w[0], -w[6] * g[2], w[5] * g[2], w[3] * g[2]], dim=1)
-    k5 = torch.cat([w[5], w[3], -w[7] * g[1], -w[1], w[6] * g[1], w[0], -w[4] * g[1], -w[2] * g[1]], dim=1)
-    k6 = torch.cat([w[6], w[7] * g[0], w[3], -w[2], -w[5] * g[0], w[4] * g[0], w[0], w[1] * g[0]], dim=1)
+    k4 = torch.cat(
+        [w[4], w[2], -w[1], g[2] * w[7], w[0], -w[6] * g[2], w[5] * g[2], w[3] * g[2]],
+        dim=1,
+    )
+    k5 = torch.cat(
+        [
+            w[5],
+            w[3],
+            -w[7] * g[1],
+            -w[1],
+            w[6] * g[1],
+            w[0],
+            -w[4] * g[1],
+            -w[2] * g[1],
+        ],
+        dim=1,
+    )
+    k6 = torch.cat(
+        [w[6], w[7] * g[0], w[3], -w[2], -w[5] * g[0], w[4] * g[0], w[0], w[1] * g[0]],
+        dim=1,
+    )
     k = torch.cat([k1, k2, k3, k4, k5, k6], dim=0)
     return 6, k

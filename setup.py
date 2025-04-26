@@ -2,16 +2,26 @@ import os
 import setuptools
 from torch.utils.cpp_extension import BuildExtension, CppExtension
 
-cliffordkernels_backend_path = os.path.join("src", "cliffordlayers-backend", "cliffordkernels.cpp")
-cliffordlinear_backend_path = os.path.join("src", "cliffordlayers-backend", "cliffordlinear.cpp")
-cliffordactivations_backend_path = os.path.join("src", "cliffordlayers-backend", "cliffordactivations.cpp")
-cliffordnorms_backend_path = os.path.join("src", "cliffordlayers-backend", "cliffordnorms.cpp")
+cliffordkernels_backend_path = os.path.join(
+    "src", "cliffordlayers-backend", "cliffordkernels.cpp"
+)
+cliffordlinear_backend_path = os.path.join(
+    "src", "cliffordlayers-backend", "cliffordlinear.cpp"
+)
+cliffordactivations_backend_path = os.path.join(
+    "src", "cliffordlayers-backend", "cliffordactivations.cpp"
+)
+cliffordnorms_backend_path = os.path.join(
+    "src", "cliffordlayers-backend", "cliffordnorms.cpp"
+)
 
 debug_compile_args = ["-g", "-O0", "-fsanitize=address", "-fno-omit-frame-pointer"]
 debug_link_args = ["-fsanitize=address"]
 
 if not os.path.exists(cliffordkernels_backend_path):
-    raise FileNotFoundError(f"C++ source file not found at: {cliffordkernels_backend_path}")
+    raise FileNotFoundError(
+        f"C++ source file not found at: {cliffordkernels_backend_path}"
+    )
 
 setuptools.setup(
     ext_modules=[

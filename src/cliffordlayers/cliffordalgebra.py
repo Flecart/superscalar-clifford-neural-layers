@@ -11,7 +11,9 @@ class CliffordAlgebra:
         self.bbo = ShortLexBasisBladeOrder(self.num_bases)
         self.dim = len(self.metric)
         self.n_blades = len(self.bbo.grades)
-        self.cayley = construct_gmt(self.bbo.index_to_bitmap, self.bbo.bitmap_to_index, self.metric).to_dense()
+        self.cayley = construct_gmt(
+            self.bbo.index_to_bitmap, self.bbo.bitmap_to_index, self.metric
+        ).to_dense()
 
     def to(self, device: torch.device):
         self.bbo.grades = self.bbo.grades.to(device)

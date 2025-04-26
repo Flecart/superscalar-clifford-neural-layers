@@ -46,7 +46,9 @@ def clifford_convnd(
     return output
 
 
-def _w_assert(w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.ParameterList]) -> torch.Tensor:
+def _w_assert(
+    w: Union[tuple, list, torch.Tensor, nn.Parameter, nn.ParameterList],
+) -> torch.Tensor:
     """Convert Clifford weights to tensor .
 
     Args:

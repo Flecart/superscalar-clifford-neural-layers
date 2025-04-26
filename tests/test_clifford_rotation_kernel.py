@@ -3,7 +3,10 @@
 
 import torch
 
-from cliffordlayers.cliffordkernels import get_2d_clifford_rotation_kernel, get_quaternion_rotation_kernel
+from cliffordlayers.cliffordkernels import (
+    get_2d_clifford_rotation_kernel,
+    get_quaternion_rotation_kernel,
+)
 from cliffordlayers.signature import CliffordSignature
 
 
@@ -22,5 +25,7 @@ def test_2d_clifford_rotation_kernel():
     # Append zero weights.
     weights.append(torch.zeros(3, 4))
     quaternion_kernel = get_quaternion_rotation_kernel(weights)
-    _, clifford_kernel = get_2d_clifford_rotation_kernel(weights, CliffordSignature([-1, -1]).g)
+    _, clifford_kernel = get_2d_clifford_rotation_kernel(
+        weights, CliffordSignature([-1, -1]).g
+    )
     torch.testing.assert_close(quaternion_kernel, clifford_kernel[3:])

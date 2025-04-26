@@ -18,7 +18,9 @@ If you have used CliffordLayers in your research, and would like it listed here,
 def snippet(paper):
     title = paper["title"]
     authors = ", ".join(paper["authors"]).replace("(", "<sup>").replace(")", "</sup>")
-    affiliations = ", ".join(f"<sup>{num}</sup>{affil}" for num, affil in paper["affiliations"].items())
+    affiliations = ", ".join(
+        f"<sup>{num}</sup>{affil}" for num, affil in paper["affiliations"].items()
+    )
     link = paper["link"]
     abstract = paper["abstract"]
     image_file = paper["image"]

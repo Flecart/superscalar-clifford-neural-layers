@@ -52,7 +52,9 @@ def whiten_data(
     # Get feature covariance.
     x = x - mean.reshape(*shape, I)
     if not (running_cov is None or running_cov.shape == (I, I, C)):
-        raise ValueError(f"Running_cov expected to be none, or of shape ({I}, {I}, {C}).")
+        raise ValueError(
+            f"Running_cov expected to be none, or of shape ({I}, {I}, {C})."
+        )
     if training or running_cov is None:
         # B, C, *D, I -> C, I, B, *D
         X = x.permute(C_dim, I_dim, B_dim, *D_dims).flatten(2, -1)
@@ -110,8 +112,12 @@ def complex_batch_norm(
     """
 
     # Check arguments.
-    assert (running_mean is None and running_cov is None) or (running_mean is not None and running_cov is not None)
-    assert (weight is None and bias is None) or (weight is not None and bias is not None)
+    assert (running_mean is None and running_cov is None) or (
+        running_mean is not None and running_cov is not None
+    )
+    assert (weight is None and bias is None) or (
+        weight is not None and bias is not None
+    )
     x = torch.view_as_real(x)
     _, C, *_, I = x.shape
     assert I == 2
@@ -170,8 +176,12 @@ def clifford_batch_norm(
     """
 
     # Check arguments.
-    assert (running_mean is None and running_cov is None) or (running_mean is not None and running_cov is not None)
-    assert (weight is None and bias is None) or (weight is not None and bias is not None)
+    assert (running_mean is None and running_cov is None) or (
+        running_mean is not None and running_cov is not None
+    )
+    assert (weight is None and bias is None) or (
+        weight is not None and bias is not None
+    )
 
     # Whiten and apply affine transformation
     _, C, *_, I = x.shape

@@ -47,11 +47,17 @@ def complex_group_norm(
     """
 
     # Check arguments.
-    assert (running_mean is None and running_cov is None) or (running_mean is not None and running_cov is not None)
-    assert (weight is None and bias is None) or (weight is not None and bias is not None)
+    assert (running_mean is None and running_cov is None) or (
+        running_mean is not None and running_cov is not None
+    )
+    assert (weight is None and bias is None) or (
+        weight is not None and bias is not None
+    )
 
     B, C, *D = x.shape
-    assert C % num_groups == 0, "Number of channels should be evenly divisible by the number of groups."
+    assert C % num_groups == 0, (
+        "Number of channels should be evenly divisible by the number of groups."
+    )
     assert num_groups <= C
     if weight is not None and bias is not None:
         # Check if weight and bias tensors are of correct shape.
@@ -97,9 +103,13 @@ def complex_group_norm(
 
         # Reshape back running mean and running var.
         if running_mean is not None:
-            running_mean_orig.copy_(running_mean.view(2, B, int(C / num_groups)).mean(1, keepdim=False))
+            running_mean_orig.copy_(
+                running_mean.view(2, B, int(C / num_groups)).mean(1, keepdim=False)
+            )
         if running_cov is not None:
-            running_cov_orig.copy_(running_cov.view(2, 2, B, int(C / num_groups)).mean(2, keepdim=False))
+            running_cov_orig.copy_(
+                running_cov.view(2, 2, B, int(C / num_groups)).mean(2, keepdim=False)
+            )
 
         return x_norm.view(B, C, *D)
 
@@ -154,12 +164,18 @@ def clifford_group_norm(
     """
 
     # Check arguments.
-    assert (running_mean is None and running_cov is None) or (running_mean is not None and running_cov is not None)
-    assert (weight is None and bias is None) or (weight is not None and bias is not None)
+    assert (running_mean is None and running_cov is None) or (
+        running_mean is not None and running_cov is not None
+    )
+    assert (weight is None and bias is None) or (
+        weight is not None and bias is not None
+    )
 
     B, C, *D, I = x.shape
     assert num_groups <= C
-    assert C % num_groups == 0, "Number of channels should be evenly divisible by the number of groups."
+    assert C % num_groups == 0, (
+        "Number of channels should be evenly divisible by the number of groups."
+    )
     assert I == n_blades
     if weight is not None and bias is not None:
         # Check if weight and bias tensors are of correct shape.
@@ -206,9 +222,13 @@ def clifford_group_norm(
 
         # Reshape back running mean and running var.
         if running_mean is not None:
-            running_mean_orig.copy_(running_mean.view(I, B, int(C / num_groups)).mean(1, keepdim=False))
+            running_mean_orig.copy_(
+                running_mean.view(I, B, int(C / num_groups)).mean(1, keepdim=False)
+            )
         if running_cov is not None:
-            running_cov_orig.copy_(running_cov.view(I, I, B, int(C / num_groups)).mean(1, keepdim=False))
+            running_cov_orig.copy_(
+                running_cov.view(I, I, B, int(C / num_groups)).mean(1, keepdim=False)
+            )
 
         return x_norm.view(B, C, *D, I)
 

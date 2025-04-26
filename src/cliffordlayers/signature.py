@@ -40,5 +40,7 @@ class CliffordSignature:
             raise ValueError("Unknown signature.")
 
         if not torch.any(abs(g) == 1.0):
-            raise ValueError("Clifford signature should have at least one element as 1.")
+            raise ValueError(
+                "Clifford signature should have at least one element as 1."
+            )
         return g

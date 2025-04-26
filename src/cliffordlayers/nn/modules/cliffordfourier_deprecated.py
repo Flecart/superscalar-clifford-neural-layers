@@ -134,7 +134,9 @@ def get_clifford_linear_kernel_3d(weights):
         ],
         dim=0,
     )
-    kernel = torch.cat([kernel1, kernel2, kernel3, kernel4, kernel5, kernel6, kernel7, kernel8], dim=1)
+    kernel = torch.cat(
+        [kernel1, kernel2, kernel3, kernel4, kernel5, kernel6, kernel7, kernel8], dim=1
+    )
     return kernel
 
 
@@ -166,7 +168,15 @@ class CliffordSpectralConv2d_deprecated(nn.Module):
 
         scale = 1 / (in_channels * out_channels)
         self.weights = nn.Parameter(
-            scale * torch.rand(4, in_channels, out_channels, self.modes1 * 2, self.modes2 * 2, dtype=torch.float32)
+            scale
+            * torch.rand(
+                4,
+                in_channels,
+                out_channels,
+                self.modes1 * 2,
+                self.modes2 * 2,
+                dtype=torch.float32,
+            )
         )
 
     def forward(self, vector: torch.Tensor, spinor: torch.Tensor) -> torch.Tensor:
@@ -215,10 +225,18 @@ class CliffordSpectralConv2d_deprecated(nn.Module):
         # This is a bit ugly and likely doesn't need this function and should be using something from `cliffordkernels`
         kernel = get_clifford_linear_kernel_2d(self.weights)
         output = batchmul2d(input, kernel)
-        out_ft[:, :, : self.modes1, : self.modes2] = output[:, :, : self.modes1, : self.modes2]
-        out_ft[:, :, -self.modes1 :, : self.modes2] = output[:, :, -self.modes1 :, : self.modes2]
-        out_ft[:, :, : self.modes1, -self.modes2 :] = output[:, :, : self.modes1, -self.modes2 :]
-        out_ft[:, :, -self.modes1 :, -self.modes2 :] = output[:, :, -self.modes1 :, -self.modes2 :]
+        out_ft[:, :, : self.modes1, : self.modes2] = output[
+            :, :, : self.modes1, : self.modes2
+        ]
+        out_ft[:, :, -self.modes1 :, : self.modes2] = output[
+            :, :, -self.modes1 :, : self.modes2
+        ]
+        out_ft[:, :, : self.modes1, -self.modes2 :] = output[
+            :, :, : self.modes1, -self.modes2 :
+        ]
+        out_ft[:, :, -self.modes1 :, -self.modes2 :] = output[
+            :, :, -self.modes1 :, -self.modes2 :
+        ]
 
         out_ft = out_ft.reshape(out_ft.size(0), 4, -1, *out_ft.shape[-2:])
         out_vector_ft = torch.complex(out_ft[:, 1], out_ft[:, 2])
@@ -243,7 +261,9 @@ class CliffordSpectralConv3d_deprecated(nn.Module):
         modes3 (int): Number of Fourier modes to use in the third dimension.
     """
 
-    def __init__(self, in_channels: int, out_channels: int, modes1: int, modes2: int, modes3: int):
+    def __init__(
+        self, in_channels: int, out_channels: int, modes1: int, modes2: int, modes3: int
+    ):
         super().__init__()
         self.in_channels = in_channels
         self.out_channels = out_channels
@@ -266,7 +286,11 @@ class CliffordSpectralConv3d_deprecated(nn.Module):
         )
 
     def forward(
-        self, dual_pair_1: torch.Tensor, dual_pair_2: torch.Tensor, dual_pair_3: torch.Tensor, dual_pair_4: torch.Tensor
+        self,
+        dual_pair_1: torch.Tensor,
+        dual_pair_2: torch.Tensor,
+        dual_pair_3: torch.Tensor,
+        dual_pair_4: torch.Tensor,
     ) -> torch.Tensor:
         # TODO: should the inputs and outputs be Multivectors?
         x_dual_pair_1_ft = torch.fft.fftn(dual_pair_1, dim=[-3, -2, -1])
@@ -300,15 +324,38 @@ class CliffordSpectralConv3d_deprecated(nn.Module):
                     (
                         torch.cat(
                             (
-                                multivector_ft[:, :, :, : self.modes1, : self.modes2, : self.modes3],
-                                multivector_ft[:, :, :, : self.modes1, : self.modes2, -self.modes3 :],
+                                multivector_ft[
+                                    :, :, :, : self.modes1, : self.modes2, : self.modes3
+                                ],
+                                multivector_ft[
+                                    :,
+                                    :,
+                                    :,
+                                    : self.modes1,
+                                    : self.modes2,
+                                    -self.modes3 :,
+                                ],
                             ),
                             -1,
                         ),
                         torch.cat(
                             (
-                                multivector_ft[:, :, :, : self.modes1, -self.modes2 :, : self.modes3],
-                                multivector_ft[:, :, :, : self.modes1, -self.modes2 :, -self.modes3 :],
+                                multivector_ft[
+                                    :,
+                                    :,
+                                    :,
+                                    : self.modes1,
+                                    -self.modes2 :,
+                                    : self.modes3,
+                                ],
+                                multivector_ft[
+                                    :,
+                                    :,
+                                    :,
+                                    : self.modes1,
+                                    -self.modes2 :,
+                                    -self.modes3 :,
+                                ],
                             ),
                             -1,
                         ),
@@ -319,15 +366,43 @@ class CliffordSpectralConv3d_deprecated(nn.Module):
                     (
                         torch.cat(
                             (
-                                multivector_ft[:, :, :, -self.modes1 :, : self.modes2, : self.modes3],
-                                multivector_ft[:, :, :, -self.modes1 :, : self.modes2, -self.modes3 :],
+                                multivector_ft[
+                                    :,
+                                    :,
+                                    :,
+                                    -self.modes1 :,
+                                    : self.modes2,
+                                    : self.modes3,
+                                ],
+                                multivector_ft[
+                                    :,
+                                    :,
+                                    :,
+                                    -self.modes1 :,
+                                    : self.modes2,
+                                    -self.modes3 :,
+                                ],
                             ),
                             -1,
                         ),
                         torch.cat(
                             (
-                                multivector_ft[:, :, :, -self.modes1 :, -self.modes2 :, : self.modes3],
-                                multivector_ft[:, :, :, -self.modes1 :, -self.modes2 :, -self.modes3 :],
+                                multivector_ft[
+                                    :,
+                                    :,
+                                    :,
+                                    -self.modes1 :,
+                                    -self.modes2 :,
+                                    : self.modes3,
+                                ],
+                                multivector_ft[
+                                    :,
+                                    :,
+                                    :,
+                                    -self.modes1 :,
+                                    -self.modes2 :,
+                                    -self.modes3 :,
+                                ],
                             ),
                             -1,
                         ),
@@ -388,4 +463,9 @@ class CliffordSpectralConv3d_deprecated(nn.Module):
             out_x_dual_pair_4_ft,
             s=(dual_pair_4.size(-3), dual_pair_4.size(-2), dual_pair_4.size(-1)),
         )
-        return out_x_dual_pair_1, out_x_dual_pair_2, out_x_dual_pair_3, out_x_dual_pair_4
+        return (
+            out_x_dual_pair_1,
+            out_x_dual_pair_2,
+            out_x_dual_pair_3,
+            out_x_dual_pair_4,
+        )

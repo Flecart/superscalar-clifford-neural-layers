@@ -81,8 +81,12 @@ def test_clifford_fourier_net():
     x = torch.randn(2, in_channels, 128, 128, 3)
     model = CliffordFluidNet2d(
         g=[1, 1],
-        block=partialclass("CliffordFourierBasicBlock2d",
-                           CliffordFourierBasicBlock2d, modes1=32, modes2=32),
+        block=partialclass(
+            "CliffordFourierBasicBlock2d",
+            CliffordFourierBasicBlock2d,
+            modes1=32,
+            modes2=32,
+        ),
         num_blocks=[1, 1, 1, 1],
         in_channels=in_channels,
         out_channels=out_channels,
@@ -103,8 +107,12 @@ def test_clifford_fourier_net_norm():
     x = torch.randn(2, in_channels, 128, 128, 3)
     model = CliffordFluidNet2d(
         g=[1, 1],
-        block=partialclass("CliffordFourierBasicBlock2d",
-                           CliffordFourierBasicBlock2d, modes1=32, modes2=32),
+        block=partialclass(
+            "CliffordFourierBasicBlock2d",
+            CliffordFourierBasicBlock2d,
+            modes1=32,
+            modes2=32,
+        ),
         num_blocks=[1, 1, 1, 1],
         in_channels=in_channels,
         out_channels=out_channels,
@@ -125,8 +133,12 @@ def test_clifford_fourier_rotational_net_norm():
     x = torch.randn(2, in_channels, 128, 128, 3)
     model = CliffordFluidNet2d(
         g=[-1, -1],
-        block=partialclass("CliffordFourierBasicBlock2d",
-                           CliffordFourierBasicBlock2d, modes1=32, modes2=32),
+        block=partialclass(
+            "CliffordFourierBasicBlock2d",
+            CliffordFourierBasicBlock2d,
+            modes1=32,
+            modes2=32,
+        ),
         num_blocks=[1, 1, 1, 1],
         in_channels=in_channels,
         out_channels=out_channels,

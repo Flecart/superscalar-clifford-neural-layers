@@ -54,7 +54,9 @@ class CliffordLinear(nn.Module):
 
         self.in_channels = in_channels
         self.out_channels = out_channels
-        self.weight = nn.Parameter(torch.empty(self.n_blades, out_channels, in_channels))
+        self.weight = nn.Parameter(
+            torch.empty(self.n_blades, out_channels, in_channels)
+        )
 
         if bias:
             self.bias = nn.Parameter(torch.empty(self.n_blades, out_channels))
@@ -81,7 +83,9 @@ class CliffordLinear(nn.Module):
         # Reshape x such that the Clifford kernel can be applied.
         B, _, I = x.shape
         if not (I == self.n_blades):
-            raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
+            raise ValueError(
+                f"Input has {I} blades, but Clifford layer expects {self.n_blades}."
+            )
         _, weight = self._get_kernel(self.weight, self.g)
         answer = _clifford_linear_forward_c(x, weight, self.bias.view(-1))
         return answer

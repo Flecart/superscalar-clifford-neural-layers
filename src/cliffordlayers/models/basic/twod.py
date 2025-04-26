@@ -14,7 +14,10 @@ from torch.nn import functional as F
 from cliffordlayers.nn.modules.cliffordconv import CliffordConv2d
 from cliffordlayers.nn.modules.cliffordfourier import CliffordSpectralConv2d
 from cliffordlayers.nn.modules.groupnorm import CliffordGroupNorm2d
-from cliffordlayers.models.basic.custom_layers import CliffordConv2dScalarVectorEncoder, CliffordConv2dScalarVectorDecoder
+from cliffordlayers.models.basic.custom_layers import (
+    CliffordConv2dScalarVectorEncoder,
+    CliffordConv2dScalarVectorDecoder,
+)
 
 
 class CliffordBasicBlock2d(nn.Module):
@@ -69,8 +72,12 @@ class CliffordBasicBlock2d(nn.Module):
             bias=True,
             rotation=rotation,
         )
-        self.norm1 = CliffordGroupNorm2d(g, num_groups, in_channels) if norm else nn.Identity()
-        self.norm2 = CliffordGroupNorm2d(g, num_groups, out_channels) if norm else nn.Identity()
+        self.norm1 = (
+            CliffordGroupNorm2d(g, num_groups, in_channels) if norm else nn.Identity()
+        )
+        self.norm2 = (
+            CliffordGroupNorm2d(g, num_groups, out_channels) if norm else nn.Identity()
+        )
         self.activation = activation
 
     def __repr__(self):
@@ -135,7 +142,9 @@ class CliffordFourierBasicBlock2d(nn.Module):
             bias=True,
             rotation=rotation,
         )
-        self.norm = CliffordGroupNorm2d(g, num_groups, out_channels) if norm else nn.Identity()
+        self.norm = (
+            CliffordGroupNorm2d(g, num_groups, out_channels) if norm else nn.Identity()
+        )
         self.activation = activation
 
     def __repr__(self):

@@ -100,7 +100,9 @@ class CliffordConv2dScalarVectorDecoder(CliffordConv2d):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         if self.bias is True:
-            raise ValueError("Bias needs to be set to False for 2d Clifford decoding layers.")
+            raise ValueError(
+                "Bias needs to be set to False for 2d Clifford decoding layers."
+            )
         return super(CliffordConv2d, self).forward(x, F.conv2d)
 
 
@@ -172,5 +174,7 @@ class CliffordConv3dMaxwellDecoder(CliffordConv3d):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         if self.bias is True:
-            raise ValueError("Bias needs to be set to False for 3d Clifford decoding layers.")
+            raise ValueError(
+                "Bias needs to be set to False for 3d Clifford decoding layers."
+            )
         return super(CliffordConv3d, self).forward(x, F.conv3d)
