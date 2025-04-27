@@ -8,6 +8,7 @@ This is a CPU optimized version of [cliffordlayers](https://github.com/microsoft
 conda create -n cliffordlayers python=3.10
 conda activate cliffordlayers
 pip install -e .[dev] # run with -e flag (editable mode)!
+pre-commit install # configure pre-commit hooks
 ```
 
 To recompile the backend:
