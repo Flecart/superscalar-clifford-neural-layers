@@ -18,8 +18,12 @@ cliffordnorms_core_path = os.path.join("src", "cliffordlayers-backend", "src", "
 
 # Performance testing
 cliffordlinear_perf_path = os.path.join("src", "cliffordlayers-backend", "src", "perf", "perf_cliffordlinear.cpp")
+cliffordkernels_perf_path = os.path.join("src", "cliffordlayers-backend", "src", "perf", "perf_cliffordkernels.cpp")
+cliffordactivations_pref_path = os.path.join(
+    "src", "cliffordlayers-backend", "src", "perf", "perf_cliffordactivations.cpp"
+)
 
-includes_path = os.path.join("src", "cliffordlayers-backend", "include")
+includes_path = os.path.abspath(os.path.join("src", "cliffordlayers-backend", "include"))
 
 debug_compile_args = ["-g", "-O0", "-fsanitize=address", "-fno-omit-frame-pointer"]
 debug_link_args = ["-fsanitize=address"]
@@ -48,7 +52,17 @@ setuptools.setup(
         ),
         CppExtension(
             name="cliffordlayers._backend._perf._cliffordlinear",
-            sources=[cliffordlinear_perf_path],
+            sources=[cliffordlinear_perf_path, cliffordlinear_core_path],
+            include_dirs=[includes_path],
+        ),
+        CppExtension(
+            name="cliffordlayers._backend._perf._cliffordkernels",
+            sources=[cliffordkernels_perf_path, cliffordkernels_core_path],
+            include_dirs=[includes_path],
+        ),
+        CppExtension(
+            name="cliffordlayers._backend._perf._cliffordactivations",
+            sources=[cliffordactivations_pref_path, cliffordactivations_core_path],
             include_dirs=[includes_path],
         ),
     ],
