@@ -18,7 +18,7 @@ float *sum_last_dim_keepdim(const float *input, int total_elements, int last_dim
     for (long long i = 0; i < outer_elements; ++i) {
         float current_sum = 0.0f;
         long long input_base_idx = i * last_dim_size;
-        for (int j = 0; j < last_dn im_size; ++j) {
+        for (int j = 0; j < last_dim_size; ++j) {
             current_sum += input[input_base_idx + j];
         }
 

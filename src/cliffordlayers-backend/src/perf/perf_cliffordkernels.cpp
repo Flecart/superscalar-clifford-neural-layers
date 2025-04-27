@@ -1,6 +1,7 @@
-#include <stdlib.h>
 #include <pybind11/pybind11.h>
+#include <stdlib.h>
 #include <torch/extension.h>
+
 #include "cliffordkernels.h"
 #include "tsc.h"
 
@@ -11,10 +12,10 @@ void fill_vector(float *x, int n) {
 }
 
 float perf_get_1d_clifford_kernel(const int runs, const int burn_in, const int n) {
-    const int I = n;  // Input channels
-    const int O = n;  // Output channels
-    const int g_size = 1;  // Size of g array
-    const int w_size = 2 * O * I;  // Size of w array
+    const int I = n;                    // Input channels
+    const int O = n;                    // Output channels
+    const int g_size = 1;               // Size of g array
+    const int w_size = 2 * O * I;       // Size of w array
     const int kernel_size = 4 * O * I;  // Size of kernel array
 
     srand(0);
@@ -50,10 +51,10 @@ float perf_get_1d_clifford_kernel(const int runs, const int burn_in, const int n
 }
 
 float perf_get_2d_clifford_kernel(const int runs, const int burn_in, const int n) {
-    const int I = n;  // Input channels
-    const int O = n;  // Output channels
-    const int g_size = 2;  // Size of g array
-    const int w_size = 4 * O * I;  // Size of w array
+    const int I = n;                     // Input channels
+    const int O = n;                     // Output channels
+    const int g_size = 2;                // Size of g array
+    const int w_size = 4 * O * I;        // Size of w array
     const int kernel_size = 16 * O * I;  // Size of kernel array
 
     srand(0);
@@ -90,10 +91,10 @@ float perf_get_2d_clifford_kernel(const int runs, const int burn_in, const int n
 }
 
 float perf_get_3d_clifford_kernel(const int runs, const int burn_in, const int n) {
-    const int I = n;  // Input channels
-    const int O = n;  // Output channels
-    const int g_size = 3;  // Size of g array
-    const int w_size = 8 * O * I;  // Size of w array
+    const int I = n;                     // Input channels
+    const int O = n;                     // Output channels
+    const int g_size = 3;                // Size of g array
+    const int w_size = 8 * O * I;        // Size of w array
     const int kernel_size = 64 * O * I;  // Size of kernel array
 
     srand(0);

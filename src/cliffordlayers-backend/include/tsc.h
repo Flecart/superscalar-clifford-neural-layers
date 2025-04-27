@@ -58,11 +58,9 @@ typedef union {
     } int32;
 } tsc_counter;
 
-#define RDTSC(cpu_c) \
-    { __asm rdtsc __asm mov(cpu_c).int32.lo, eax __asm mov(cpu_c).int32.hi, edx }
+#define RDTSC(cpu_c) {__asm rdtsc __asm mov(cpu_c).int32.lo, eax __asm mov(cpu_c).int32.hi, edx}
 
-#define CPUID() \
-    { __asm mov eax, 0 __asm cpuid }
+#define CPUID() {__asm mov eax, 0 __asm cpuid}
 
 #endif
 

@@ -1,5 +1,5 @@
-#include <stdlib.h>
 #include <pybind11/pybind11.h>
+#include <stdlib.h>
 #include <torch/extension.h>
 
 #include "cliffordactivations.h"
@@ -91,13 +91,15 @@ float perf_clifford_g3_linear_vsilu(const int runs, const int burn_in, const int
     fill_vector(output, output_size);
 
     for (int run = 0; run < burn_in; run++) {
-        _clifford_g3_linear_vsilu(input, conv_weights, conv_bias, output, batch_size, channel_size, D, H);
+        _clifford_g3_linear_vsilu(input, conv_weights, conv_bias, output, batch_size, channel_size,
+                                  D, H);
     }
 
     myInt64 start, cycles = 0;
     for (int run = 0; run < runs; run++) {
         start = start_tsc();
-        _clifford_g3_linear_vsilu(input, conv_weights, conv_bias, output, batch_size, channel_size, D, H);
+        _clifford_g3_linear_vsilu(input, conv_weights, conv_bias, output, batch_size, channel_size,
+                                  D, H);
         cycles += stop_tsc(start);
     }
 

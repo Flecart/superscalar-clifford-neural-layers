@@ -1,13 +1,9 @@
-import os
 import json
-import random
-import shutil
+
 import argparse
 from typing import List
-from datetime import datetime
 
-import torch
-from tqdm import tqdm
+import torch  # noqa: F401
 from pydantic import BaseModel
 
 from cliffordlayers._backend._perf._cliffordlinear import _perf_cliffordlinear

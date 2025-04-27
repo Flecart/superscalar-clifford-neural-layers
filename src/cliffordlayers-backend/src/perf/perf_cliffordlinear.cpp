@@ -1,13 +1,13 @@
-#include <stdlib.h>
 #include <pybind11/pybind11.h>
+#include <stdlib.h>
 #include <torch/extension.h>
 
 #include "cliffordlinear.h"
 #include "tsc.h"
 
 void fill_vector(float *x, int n) {
-    for(int i=0; i < n; i++) {
-        x[i] = (float) (rand()) / ((float) RAND_MAX);
+    for (int i = 0; i < n; i++) {
+        x[i] = (float)(rand()) / ((float)RAND_MAX);
     }
 }
 
@@ -24,10 +24,10 @@ float perf_cliffordlinear(const int runs, const int burn_in, const int n) {
     size_t bias_size = out_channels;
     size_t output_size = batch_size * out_channels;
 
-    float* input = (float *)malloc(input_size * sizeof(float));
-    float* kernel = (float *)malloc(kernel_size * sizeof(float));
-    float* bias = (float *)malloc(bias_size * sizeof(float));
-    float* output = (float *)malloc(output_size * sizeof(float));
+    float *input = (float *)malloc(input_size * sizeof(float));
+    float *kernel = (float *)malloc(kernel_size * sizeof(float));
+    float *bias = (float *)malloc(bias_size * sizeof(float));
+    float *output = (float *)malloc(output_size * sizeof(float));
 
     fill_vector(input, input_size);
     fill_vector(kernel, kernel_size);
@@ -41,14 +41,14 @@ float perf_cliffordlinear(const int runs, const int burn_in, const int n) {
     const int FEATURES_IN = N * I;
     const int FEATURES_OUT = out_channels;
     for (int run = 0; run < burn_in; run++) {
-        _clifford_linear_forward(input, kernel, output, in_channels, out_channels,
-                                 batch_size, n_blades, bias);
+        _clifford_linear_forward(input, kernel, output, in_channels, out_channels, batch_size,
+                                 n_blades, bias);
     }
     myInt64 start, cycles = 0;
     for (int run = 0; run < runs; run++) {
         start = start_tsc();
-        _clifford_linear_forward(input, kernel, output, in_channels, out_channels,
-                                 batch_size, n_blades, bias);
+        _clifford_linear_forward(input, kernel, output, in_channels, out_channels, batch_size,
+                                 n_blades, bias);
         cycles += stop_tsc(start);
     }
 
