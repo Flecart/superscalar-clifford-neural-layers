@@ -21,7 +21,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff", "clang-format"]
+dev = ["pytest", "pre-commit", "clang-format"]
 
 [project.urls]
 homepage = "https://microsoft.github.io/cliffordlayers"
