@@ -37,9 +37,7 @@ class _ComplexBatchNorm(nn.Module):
         if self.track_running_stats:
             self.register_buffer("running_mean", torch.empty(2, channels))
             self.register_buffer("running_cov", torch.empty(2, 2, channels))
-            self.register_buffer(
-                "num_batches_tracked", torch.tensor(0, dtype=torch.long)
-            )
+            self.register_buffer("num_batches_tracked", torch.tensor(0, dtype=torch.long))
         else:
             self.register_parameter("running_mean", None)
             self.register_parameter("running_cov", None)
@@ -163,9 +161,7 @@ class _CliffordBatchNorm(nn.Module):
         self.track_running_stats = track_running_stats
 
         if self.affine:
-            self.weight = torch.nn.Parameter(
-                torch.empty(self.n_blades, self.n_blades, channels)
-            )
+            self.weight = torch.nn.Parameter(torch.empty(self.n_blades, self.n_blades, channels))
             self.bias = torch.nn.Parameter(torch.empty(self.n_blades, channels))
         else:
             self.register_parameter("weight", None)
@@ -173,12 +169,8 @@ class _CliffordBatchNorm(nn.Module):
 
         if self.track_running_stats:
             self.register_buffer("running_mean", torch.empty(self.n_blades, channels))
-            self.register_buffer(
-                "running_cov", torch.empty(self.n_blades, self.n_blades, channels)
-            )
-            self.register_buffer(
-                "num_batches_tracked", torch.tensor(0, dtype=torch.long)
-            )
+            self.register_buffer("running_cov", torch.empty(self.n_blades, self.n_blades, channels))
+            self.register_buffer("num_batches_tracked", torch.tensor(0, dtype=torch.long))
 
         else:
             self.register_parameter("running_mean", None)
@@ -254,9 +246,7 @@ class CliffordBatchNorm1d(_CliffordBatchNorm):
     def _check_input_dim(self, x):
         *_, I = x.shape
         if not I == self.n_blades:
-            raise ValueError(
-                f"Wrong number of Clifford blades. Expected {self.n_blades} blades, but {I} were given."
-            )
+            raise ValueError(f"Wrong number of Clifford blades. Expected {self.n_blades} blades, but {I} were given.")
         if x.dim() != 3 and x.dim() != 4:
             raise ValueError(f"Expected 3D or 4D input (got {x.dim()}D input).")
 
@@ -272,9 +262,7 @@ class CliffordBatchNorm2d(_CliffordBatchNorm):
     def _check_input_dim(self, x):
         *_, I = x.shape
         if not I == self.n_blades:
-            raise ValueError(
-                f"Wrong number of Clifford blades. Expected {self.n_blades} blades, but {I} were given."
-            )
+            raise ValueError(f"Wrong number of Clifford blades. Expected {self.n_blades} blades, but {I} were given.")
         if x.dim() != 5:
             raise ValueError(f"Expected 3D or 4D input (got {x.dim()}D input).")
 
@@ -289,8 +277,6 @@ class CliffordBatchNorm3d(_CliffordBatchNorm):
     def _check_input_dim(self, x):
         *_, I = x.shape
         if not I == self.n_blades:
-            raise ValueError(
-                f"Wrong number of Clifford blades. Expected {self.n_blades} blades, but {I} were given."
-            )
+            raise ValueError(f"Wrong number of Clifford blades. Expected {self.n_blades} blades, but {I} were given.")
         if x.dim() != 6:
             raise ValueError(f"Expected 3D or 4D input (got {x.dim()}D input).")

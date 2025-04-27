@@ -71,9 +71,7 @@ class CliffordSpectralConv2d(nn.Module):
         B, _, *D, I = x.shape
         *_, I = x.shape
         if not (I == self.n_blades):
-            raise ValueError(
-                f"Input has {I} blades, but Clifford layer expects {self.n_blades}."
-            )
+            raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
 
         dual_1 = torch.view_as_complex(torch.stack((x[..., 0], x[..., 3]), dim=-1))
         dual_2 = torch.view_as_complex(torch.stack((x[..., 1], x[..., 2]), dim=-1))
@@ -129,35 +127,19 @@ class CliffordSpectralConv2d(nn.Module):
             output_mul = input_mul
 
         # Fill the output modes, i.e. cut away high-frequency modes.
-        out_ft[:, :, : self.modes1, : self.modes2] = output_mul[
-            :, :, : self.modes1, : self.modes2
-        ]
-        out_ft[:, :, -self.modes1 :, : self.modes2] = output_mul[
-            :, :, -self.modes1 :, : self.modes2
-        ]
-        out_ft[:, :, : self.modes1, -self.modes2 :] = output_mul[
-            :, :, : self.modes1, -self.modes2 :
-        ]
-        out_ft[:, :, -self.modes1 :, -self.modes2 :] = output_mul[
-            :, :, -self.modes1 :, -self.modes2 :
-        ]
+        out_ft[:, :, : self.modes1, : self.modes2] = output_mul[:, :, : self.modes1, : self.modes2]
+        out_ft[:, :, -self.modes1 :, : self.modes2] = output_mul[:, :, -self.modes1 :, : self.modes2]
+        out_ft[:, :, : self.modes1, -self.modes2 :] = output_mul[:, :, : self.modes1, -self.modes2 :]
+        out_ft[:, :, -self.modes1 :, -self.modes2 :] = output_mul[:, :, -self.modes1 :, -self.modes2 :]
 
         # Reshape output such that inverse FFTs can be applied to the dual pairs.
         out_ft = out_ft.reshape(B, I, -1, *out_ft.shape[-2:])
         B_dim, I_dim, C_dim, *D_dims = range(len(out_ft.shape))
         out_ft = out_ft.permute(B_dim, C_dim, *D_dims, I_dim)
-        out_dual_1 = torch.view_as_complex(
-            torch.stack((out_ft[..., 0], out_ft[..., 3]), dim=-1)
-        )
-        out_dual_2 = torch.view_as_complex(
-            torch.stack((out_ft[..., 1], out_ft[..., 2]), dim=-1)
-        )
-        dual_1_ifft = torch.fft.ifft2(
-            out_dual_1, s=(out_dual_1.size(-2), out_dual_1.size(-1))
-        )
-        dual_2_ifft = torch.fft.ifft2(
-            out_dual_2, s=(out_dual_2.size(-2), out_dual_2.size(-1))
-        )
+        out_dual_1 = torch.view_as_complex(torch.stack((out_ft[..., 0], out_ft[..., 3]), dim=-1))
+        out_dual_2 = torch.view_as_complex(torch.stack((out_ft[..., 1], out_ft[..., 2]), dim=-1))
+        dual_1_ifft = torch.fft.ifft2(out_dual_1, s=(out_dual_1.size(-2), out_dual_1.size(-1)))
+        dual_2_ifft = torch.fft.ifft2(out_dual_2, s=(out_dual_2.size(-2), out_dual_2.size(-1)))
 
         # Finally, return to the multivector in the spatial domain.
         output = torch.stack(
@@ -237,9 +219,7 @@ class CliffordSpectralConv3d(nn.Module):
         B, _, *D, I = x.shape
         *_, I = x.shape
         if not (I == self.n_blades):
-            raise ValueError(
-                f"Input has {I} blades, but Clifford layer expects {self.n_blades}."
-            )
+            raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
 
         dual_1 = torch.view_as_complex(torch.stack((x[..., 0], x[..., 7]), dim=-1))
         dual_2 = torch.view_as_complex(torch.stack((x[..., 1], x[..., 6]), dim=-1))
@@ -281,23 +261,15 @@ class CliffordSpectralConv3d(nn.Module):
                     (
                         torch.cat(
                             (
-                                multivector_ft[
-                                    :, :, : self.modes1, : self.modes2, : self.modes3
-                                ],
-                                multivector_ft[
-                                    :, :, : self.modes1, : self.modes2, -self.modes3 :
-                                ],
+                                multivector_ft[:, :, : self.modes1, : self.modes2, : self.modes3],
+                                multivector_ft[:, :, : self.modes1, : self.modes2, -self.modes3 :],
                             ),
                             -1,
                         ),
                         torch.cat(
                             (
-                                multivector_ft[
-                                    :, :, : self.modes1, -self.modes2 :, : self.modes3
-                                ],
-                                multivector_ft[
-                                    :, :, : self.modes1, -self.modes2 :, -self.modes3 :
-                                ],
+                                multivector_ft[:, :, : self.modes1, -self.modes2 :, : self.modes3],
+                                multivector_ft[:, :, : self.modes1, -self.modes2 :, -self.modes3 :],
                             ),
                             -1,
                         ),
@@ -308,23 +280,15 @@ class CliffordSpectralConv3d(nn.Module):
                     (
                         torch.cat(
                             (
-                                multivector_ft[
-                                    :, :, -self.modes1 :, : self.modes2, : self.modes3
-                                ],
-                                multivector_ft[
-                                    :, :, -self.modes1 :, : self.modes2, -self.modes3 :
-                                ],
+                                multivector_ft[:, :, -self.modes1 :, : self.modes2, : self.modes3],
+                                multivector_ft[:, :, -self.modes1 :, : self.modes2, -self.modes3 :],
                             ),
                             -1,
                         ),
                         torch.cat(
                             (
-                                multivector_ft[
-                                    :, :, -self.modes1 :, -self.modes2 :, : self.modes3
-                                ],
-                                multivector_ft[
-                                    :, :, -self.modes1 :, -self.modes2 :, -self.modes3 :
-                                ],
+                                multivector_ft[:, :, -self.modes1 :, -self.modes2 :, : self.modes3],
+                                multivector_ft[:, :, -self.modes1 :, -self.modes2 :, -self.modes3 :],
                             ),
                             -1,
                         ),
@@ -373,18 +337,10 @@ class CliffordSpectralConv3d(nn.Module):
         B_dim, I_dim, C_dim, *D_dims = range(len(out_ft.shape))
         out_ft = out_ft.permute(B_dim, C_dim, *D_dims, I_dim)
 
-        out_dual_1 = torch.view_as_complex(
-            torch.stack((out_ft[..., 0], out_ft[..., 7]), dim=-1)
-        )
-        out_dual_2 = torch.view_as_complex(
-            torch.stack((out_ft[..., 1], out_ft[..., 6]), dim=-1)
-        )
-        out_dual_3 = torch.view_as_complex(
-            torch.stack((out_ft[..., 2], out_ft[..., 5]), dim=-1)
-        )
-        out_dual_4 = torch.view_as_complex(
-            torch.stack((out_ft[..., 3], out_ft[..., 4]), dim=-1)
-        )
+        out_dual_1 = torch.view_as_complex(torch.stack((out_ft[..., 0], out_ft[..., 7]), dim=-1))
+        out_dual_2 = torch.view_as_complex(torch.stack((out_ft[..., 1], out_ft[..., 6]), dim=-1))
+        out_dual_3 = torch.view_as_complex(torch.stack((out_ft[..., 2], out_ft[..., 5]), dim=-1))
+        out_dual_4 = torch.view_as_complex(torch.stack((out_ft[..., 3], out_ft[..., 4]), dim=-1))
         dual_1_ifft = torch.fft.ifftn(
             out_dual_1,
             s=(out_dual_1.size(-3), out_dual_1.size(-2), out_dual_1.size(-1)),

@@ -19,13 +19,9 @@ def test_complex_convolution():
     in_channels = 8
     out_channels = 16
     x = torch.randn(1, in_channels, 128, 2)
-    clifford_conv = CliffordConv1d(
-        g=[-1], in_channels=in_channels, out_channels=out_channels, kernel_size=3
-    )
+    clifford_conv = CliffordConv1d(g=[-1], in_channels=in_channels, out_channels=out_channels, kernel_size=3)
     output_clifford_conv = clifford_conv(x)
-    w_c = torch.view_as_complex(
-        torch.stack((clifford_conv.weight[0], clifford_conv.weight[1]), -1)
-    )
+    w_c = torch.view_as_complex(torch.stack((clifford_conv.weight[0], clifford_conv.weight[1]), -1))
     b_c = torch.view_as_complex(clifford_conv.bias.permute(1, 0).contiguous())
     input_c = torch.view_as_complex(x)
     output_c = F.conv1d(input_c, w_c, b_c)
@@ -96,9 +92,7 @@ def test_Clifford2d_conv_params():
         bias=False,
         rotation=True,
     )
-    torch.testing.assert_close(
-        float(count_params(clifford_conv) / count_params(clifford_conv_rotation)), 0.8
-    )
+    torch.testing.assert_close(float(count_params(clifford_conv) / count_params(clifford_conv_rotation)), 0.8)
 
 
 def test_Clifford3d_conv_shapes():

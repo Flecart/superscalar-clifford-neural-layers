@@ -3,11 +3,10 @@
 
 namespace py = pybind11;
 
-void _clifford_linear_forward(const float *input, const float *kernel,
-                                float *output, int in_channels,
-                                int out_channels, int batch_size, int n_blades,
-                                const float *bias = nullptr) {
-    const int N = n_blades; // same as n_blades.
+void _clifford_linear_forward(const float *input, const float *kernel, float *output,
+                              int in_channels, int out_channels, int batch_size, int n_blades,
+                              const float *bias = nullptr) {
+    const int N = n_blades;  // same as n_blades.
     const int I = in_channels;
 
     const int FEATURES_IN = N * I;
@@ -29,11 +28,10 @@ void _clifford_linear_forward(const float *input, const float *kernel,
             for (int k = 0; k < FEATURES_IN; ++k) {
                 float kernel_val = kernel[(long)j * FEATURES_IN + k];
                 float input_val =
-                    current_input_batch[(k % I) * N +
-                                        (k / I)]; // ATTENTION: it is not rare
-                                                  // that N is a power of two,
-                                                  // not much cache friendly,
-                                                  // optimize this later.
+                    current_input_batch[(k % I) * N + (k / I)];  // ATTENTION: it is not rare
+                                                                 // that N is a power of two,
+                                                                 // not much cache friendly,
+                                                                 // optimize this later.
                 sum += input_val * kernel_val;
             }
 
@@ -47,16 +45,15 @@ void _clifford_linear_forward(const float *input, const float *kernel,
 }
 
 torch::Tensor clifford_linear_forward(torch::Tensor x, torch::Tensor kernel,
-                                        torch::Tensor bias = {}) {
+                                      torch::Tensor bias = {}) {
     const int B = x.size(0);
     const int I = x.size(1);
     const int n_blades = x.size(2);
     const int O = kernel.size(0);
 
-    TORCH_CHECK(
-        !x.is_cuda(),
-        "x must be a CPU tensor: clifford linear was called with cuda tensors, "
-        "the efficient computation should only be done for CPU tensors");
+    TORCH_CHECK(!x.is_cuda(),
+                "x must be a CPU tensor: clifford linear was called with cuda tensors, "
+                "the efficient computation should only be done for CPU tensors");
     const float *x_ptr = x.const_data_ptr<float>();
     // permute does not change the actual data disposition.
     // x = x.permute({0, 2, 1});
@@ -78,12 +75,10 @@ torch::Tensor clifford_linear_forward(torch::Tensor x, torch::Tensor kernel,
     auto output = torch::empty({B, O}, x.options());
     const float *kernel_ptr = kernel.const_data_ptr<float>();
     const float *bias_ptr = bias.const_data_ptr<float>();
-    if (!bias.defined())
-        bias_ptr = nullptr;
+    if (!bias.defined()) bias_ptr = nullptr;
     float *out_ptr = output.mutable_data_ptr<float>();
 
-    _clifford_linear_forward(x_ptr, kernel_ptr, out_ptr, I, O, B, n_blades,
-                               bias_ptr);
+    _clifford_linear_forward(x_ptr, kernel_ptr, out_ptr, I, O, B, n_blades, bias_ptr);
 
     // std::cout << xout[0][0][0] << " " << *out_ptr << std::endl;
     output = output.reshape({B, n_blades, -1});

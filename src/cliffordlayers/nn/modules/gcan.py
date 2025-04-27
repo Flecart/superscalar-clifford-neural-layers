@@ -87,9 +87,7 @@ class PGAConjugateLinear(nn.Module):
         self.algebra = algebra
         self.action_blades = action_blades
         self.n_action_blades = len(action_blades)
-        self._action = nn.Parameter(
-            torch.empty(out_features, in_features, self.n_action_blades)
-        )
+        self._action = nn.Parameter(torch.empty(out_features, in_features, self.n_action_blades))
         self.weight = nn.Parameter(torch.empty(out_features, in_features))
         self.embed_e0 = nn.Parameter(torch.zeros(in_features, 1))
 
@@ -106,9 +104,7 @@ class PGAConjugateLinear(nn.Module):
         torch.nn.init.zeros_(self._action[..., 1:4])
         torch.nn.init.zeros_(self._action[..., 7])
 
-        norm = self.algebra.norm(
-            self.algebra.embed(self._action.data, self.action_blades)
-        )
+        norm = self.algebra.norm(self.algebra.embed(self._action.data, self.action_blades))
         assert torch.allclose(norm[..., 1:], torch.tensor(0.0), atol=1e-3)
         norm = norm[..., :1]
         self._action.data = self._action.data / norm
@@ -149,9 +145,7 @@ class MultiVectorAct(nn.Module):
         agg (str, optional): The aggregation method to be used. Options include "linear", "sum", and "mean". Defaults to "linear".
     """
 
-    def __init__(
-        self, channels, algebra, input_blades, kernel_blades=None, agg="linear"
-    ):
+    def __init__(self, channels, algebra, input_blades, kernel_blades=None, agg="linear"):
         super().__init__()
         self.algebra = algebra
         self.input_blades = tuple(input_blades)
@@ -161,9 +155,7 @@ class MultiVectorAct(nn.Module):
             self.kernel_blades = self.input_blades
 
         if agg == "linear":
-            self.conv = nn.Conv1d(
-                channels, channels, kernel_size=len(self.kernel_blades), groups=channels
-            )
+            self.conv = nn.Conv1d(channels, channels, kernel_size=len(self.kernel_blades), groups=channels)
         self.agg = agg
 
     def forward(self, input):
@@ -222,33 +214,19 @@ class _CliffordG3ConvNd(nn.Module):
         self.groups = groups
         if transposed:
             self.weights = nn.ParameterList(
-                [
-                    nn.Parameter(
-                        torch.empty(in_channels, out_channels // groups, *kernel_size)
-                    )
-                    for _ in range(4)
-                ]
+                [nn.Parameter(torch.empty(in_channels, out_channels // groups, *kernel_size)) for _ in range(4)]
             )
         else:
             self.weights = nn.ParameterList(
-                [
-                    nn.Parameter(
-                        torch.empty(out_channels, in_channels // groups, *kernel_size)
-                    )
-                    for _ in range(4)
-                ]
+                [nn.Parameter(torch.empty(out_channels, in_channels // groups, *kernel_size)) for _ in range(4)]
             )
         if bias:
-            self.bias = nn.ParameterList(
-                [nn.Parameter(torch.empty(out_channels)) for _ in range(3)]
-            )
+            self.bias = nn.ParameterList([nn.Parameter(torch.empty(out_channels)) for _ in range(3)])
         else:
             self.register_parameter("bias", None)
 
         self.scale_param = nn.Parameter(torch.Tensor(self.weights[0].shape))
-        self.zero_kernel = nn.Parameter(
-            torch.zeros(self.weights[0].shape), requires_grad=False
-        )
+        self.zero_kernel = nn.Parameter(torch.zeros(self.weights[0].shape), requires_grad=False)
 
         self.reset_parameters()
 
@@ -476,9 +454,7 @@ class CliffordG3GroupNorm(nn.Module):
         self.num_features = num_features
 
     def forward(self, x):
-        assert not self.scale_norm, (
-            "Scaling not implemented, it is not used in the whole codebase."
-        )
+        assert not self.scale_norm, "Scaling not implemented, it is not used in the whole codebase."
 
         N, C, *D, I = x.size()
         G = self.num_groups
@@ -504,6 +480,4 @@ class CliffordG3GroupNorm(nn.Module):
 
         x = x.view(len(x), self.num_features, -1, self.num_blades)
 
-        return (x * self.weight[None, :, None, None] + self.bias[None, :, None]).view(
-            N, C, *D, I
-        )
+        return (x * self.weight[None, :, None, None] + self.bias[None, :, None]).view(N, C, *D, I)

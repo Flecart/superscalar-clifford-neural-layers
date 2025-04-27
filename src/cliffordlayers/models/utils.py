@@ -7,9 +7,7 @@ import sys
 
 # From https://stackoverflow.com/questions/38911146/python-equivalent-of-functools-partial-for-a-class-constructor
 def partialclass(name, cls, *args, **kwds):
-    new_cls = type(
-        name, (cls,), {"__init__": partialmethod(cls.__init__, *args, **kwds)}
-    )
+    new_cls = type(name, (cls,), {"__init__": partialmethod(cls.__init__, *args, **kwds)})
 
     # The following is copied nearly ad verbatim from `namedtuple's` source.
     """

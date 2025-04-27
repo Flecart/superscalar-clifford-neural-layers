@@ -43,9 +43,9 @@ class _CliffordConvNd(nn.Module):
         self.dim = sig.dim
         self.n_blades = sig.n_blades
         if rotation:
-            assert self.dim == 2, (
-                "2d rotational Clifford layers are only available for g = [-1, -1]. Make sure you have the right signature."
-            )
+            assert (
+                self.dim == 2
+            ), "2d rotational Clifford layers are only available for g = [-1, -1]. Make sure you have the right signature."
 
         if self.dim == 1:
             self._get_kernel = get_1d_clifford_kernel
@@ -74,12 +74,7 @@ class _CliffordConvNd(nn.Module):
         self.rotation = rotation
 
         self.weight = nn.ParameterList(
-            [
-                nn.Parameter(
-                    torch.empty(out_channels, in_channels // groups, *kernel_size)
-                )
-                for _ in range(self.n_blades)
-            ]
+            [nn.Parameter(torch.empty(out_channels, in_channels // groups, *kernel_size)) for _ in range(self.n_blades)]
         )
         if bias:
             self.bias = nn.Parameter(torch.empty(self.n_blades, out_channels))
@@ -88,9 +83,7 @@ class _CliffordConvNd(nn.Module):
 
         if rotation:
             self.scale_param = nn.Parameter(torch.Tensor(self.weight[0].shape))
-            self.zero_kernel = nn.Parameter(
-                torch.zeros(self.weight[0].shape), requires_grad=False
-            )
+            self.zero_kernel = nn.Parameter(torch.zeros(self.weight[0].shape), requires_grad=False)
             self.weight.append(self.scale_param)
             self.weight.append(self.zero_kernel)
 
@@ -221,9 +214,7 @@ class CliffordConv1d(_CliffordConvNd):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         *_, I = x.shape
         if not (I == self.n_blades):
-            raise ValueError(
-                f"Input has {I} blades, but Clifford layer expects {self.n_blades}."
-            )
+            raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
         return super().forward(x, F.conv1d)
 
 
@@ -282,9 +273,7 @@ class CliffordConv2d(_CliffordConvNd):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         *_, I = x.shape
         if not (I == self.n_blades):
-            raise ValueError(
-                f"Input has {I} blades, but Clifford layer expects {self.n_blades}."
-            )
+            raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
         return super().forward(x, F.conv2d)
 
 
@@ -340,7 +329,5 @@ class CliffordConv3d(_CliffordConvNd):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         *_, I = x.shape
         if not (I == self.n_blades):
-            raise ValueError(
-                f"Input has {I} blades, but Clifford layer expects {self.n_blades}."
-            )
+            raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
         return super().forward(x, F.conv3d)

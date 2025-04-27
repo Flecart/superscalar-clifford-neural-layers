@@ -73,9 +73,7 @@ class CliffordFourierBasicBlock3d(nn.Module):
             padding=padding,
             bias=True,
         )
-        self.norm = (
-            CliffordGroupNorm3d(g, num_groups, in_channels) if norm else nn.Identity()
-        )
+        self.norm = CliffordGroupNorm3d(g, num_groups, in_channels) if norm else nn.Identity()
         self.activation = activation
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:

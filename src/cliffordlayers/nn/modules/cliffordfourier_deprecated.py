@@ -134,9 +134,7 @@ def get_clifford_linear_kernel_3d(weights):
         ],
         dim=0,
     )
-    kernel = torch.cat(
-        [kernel1, kernel2, kernel3, kernel4, kernel5, kernel6, kernel7, kernel8], dim=1
-    )
+    kernel = torch.cat([kernel1, kernel2, kernel3, kernel4, kernel5, kernel6, kernel7, kernel8], dim=1)
     return kernel
 
 
@@ -225,18 +223,10 @@ class CliffordSpectralConv2d_deprecated(nn.Module):
         # This is a bit ugly and likely doesn't need this function and should be using something from `cliffordkernels`
         kernel = get_clifford_linear_kernel_2d(self.weights)
         output = batchmul2d(input, kernel)
-        out_ft[:, :, : self.modes1, : self.modes2] = output[
-            :, :, : self.modes1, : self.modes2
-        ]
-        out_ft[:, :, -self.modes1 :, : self.modes2] = output[
-            :, :, -self.modes1 :, : self.modes2
-        ]
-        out_ft[:, :, : self.modes1, -self.modes2 :] = output[
-            :, :, : self.modes1, -self.modes2 :
-        ]
-        out_ft[:, :, -self.modes1 :, -self.modes2 :] = output[
-            :, :, -self.modes1 :, -self.modes2 :
-        ]
+        out_ft[:, :, : self.modes1, : self.modes2] = output[:, :, : self.modes1, : self.modes2]
+        out_ft[:, :, -self.modes1 :, : self.modes2] = output[:, :, -self.modes1 :, : self.modes2]
+        out_ft[:, :, : self.modes1, -self.modes2 :] = output[:, :, : self.modes1, -self.modes2 :]
+        out_ft[:, :, -self.modes1 :, -self.modes2 :] = output[:, :, -self.modes1 :, -self.modes2 :]
 
         out_ft = out_ft.reshape(out_ft.size(0), 4, -1, *out_ft.shape[-2:])
         out_vector_ft = torch.complex(out_ft[:, 1], out_ft[:, 2])
@@ -261,9 +251,7 @@ class CliffordSpectralConv3d_deprecated(nn.Module):
         modes3 (int): Number of Fourier modes to use in the third dimension.
     """
 
-    def __init__(
-        self, in_channels: int, out_channels: int, modes1: int, modes2: int, modes3: int
-    ):
+    def __init__(self, in_channels: int, out_channels: int, modes1: int, modes2: int, modes3: int):
         super().__init__()
         self.in_channels = in_channels
         self.out_channels = out_channels
@@ -324,9 +312,7 @@ class CliffordSpectralConv3d_deprecated(nn.Module):
                     (
                         torch.cat(
                             (
-                                multivector_ft[
-                                    :, :, :, : self.modes1, : self.modes2, : self.modes3
-                                ],
+                                multivector_ft[:, :, :, : self.modes1, : self.modes2, : self.modes3],
                                 multivector_ft[
                                     :,
                                     :,

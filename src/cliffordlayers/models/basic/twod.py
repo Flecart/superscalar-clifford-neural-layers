@@ -72,12 +72,8 @@ class CliffordBasicBlock2d(nn.Module):
             bias=True,
             rotation=rotation,
         )
-        self.norm1 = (
-            CliffordGroupNorm2d(g, num_groups, in_channels) if norm else nn.Identity()
-        )
-        self.norm2 = (
-            CliffordGroupNorm2d(g, num_groups, out_channels) if norm else nn.Identity()
-        )
+        self.norm1 = CliffordGroupNorm2d(g, num_groups, in_channels) if norm else nn.Identity()
+        self.norm2 = CliffordGroupNorm2d(g, num_groups, out_channels) if norm else nn.Identity()
         self.activation = activation
 
     def __repr__(self):
@@ -142,9 +138,7 @@ class CliffordFourierBasicBlock2d(nn.Module):
             bias=True,
             rotation=rotation,
         )
-        self.norm = (
-            CliffordGroupNorm2d(g, num_groups, out_channels) if norm else nn.Identity()
-        )
+        self.norm = CliffordGroupNorm2d(g, num_groups, out_channels) if norm else nn.Identity()
         self.activation = activation
 
     def __repr__(self):

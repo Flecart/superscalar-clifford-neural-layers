@@ -86,9 +86,7 @@ def get_2d_rotation_scalar_vector_encoding_kernel(
     """
     assert isinstance(g, torch.Tensor)
     assert g.numel() == 2
-    assert g[0] == -1 and g[1] == -1, (
-        "Wrong signature of Clifford algebra. Signature not suitable for rotation kernel."
-    )
+    assert g[0] == -1 and g[1] == -1, "Wrong signature of Clifford algebra. Signature not suitable for rotation kernel."
     w = _w_assert(w)
     assert len(w) == 6
 
@@ -168,9 +166,7 @@ def get_2d_rotation_scalar_vector_decoding_kernel(
     """
     assert isinstance(g, torch.Tensor)
     assert g.numel() == 2
-    assert g[0] == -1 and g[1] == -1, (
-        "Wrong signature of Clifford algebra. Signature not suitable for rotation kernel."
-    )
+    assert g[0] == -1 and g[1] == -1, "Wrong signature of Clifford algebra. Signature not suitable for rotation kernel."
     w = _w_assert(w)
     assert len(w) == 6
 

@@ -73,12 +73,8 @@ class CliffordG3BasicBlock2d(nn.Module):
         )
         # print(f"CliffordG3BasicBlock2d: {in_channels} -> {out_channels}")
         # print(num_groups)
-        self.norm1 = (
-            CliffordG3GroupNorm(num_groups, in_channels, 3) if norm else nn.Identity()
-        )
-        self.norm2 = (
-            CliffordG3GroupNorm(num_groups, out_channels, 3) if norm else nn.Identity()
-        )
+        self.norm1 = CliffordG3GroupNorm(num_groups, in_channels, 3) if norm else nn.Identity()
+        self.norm2 = CliffordG3GroupNorm(num_groups, out_channels, 3) if norm else nn.Identity()
 
         if in_channels != out_channels:
             self.shortcut = CliffordG3Conv2d(
@@ -466,9 +462,7 @@ class CliffordG3UNet2d(nn.Module):
         self.down = nn.ModuleList(down)
 
         # Middle block
-        self.middle = CliffordG3MiddleBlock(
-            out_channels, activation=activation, norm=norm, prenorm=prenorm
-        )
+        self.middle = CliffordG3MiddleBlock(out_channels, activation=activation, norm=norm, prenorm=prenorm)
 
         # Increasing resolution
         up = []

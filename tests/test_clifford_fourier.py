@@ -23,16 +23,9 @@ def test_clifford_fourier_layer_2d():
         modes2=16,
     )
     input = torch.rand(1, 8, 128, 128, 4)
-    input_spinor = torch.cat(
-        (input[..., 0].unsqueeze(-1), input[..., 3].unsqueeze(-1)), dim=-1
-    )
-    input_vector = torch.cat(
-        (input[..., 1].unsqueeze(-1), input[..., 2].unsqueeze(-1)), dim=-1
-    )
-    output_old = old_cfno2d(
-        torch.view_as_complex(
-            input_vector), torch.view_as_complex(input_spinor)
-    )
+    input_spinor = torch.cat((input[..., 0].unsqueeze(-1), input[..., 3].unsqueeze(-1)), dim=-1)
+    input_vector = torch.cat((input[..., 1].unsqueeze(-1), input[..., 2].unsqueeze(-1)), dim=-1)
+    output_old = old_cfno2d(torch.view_as_complex(input_vector), torch.view_as_complex(input_spinor))
 
     new_cfn2d = CliffordSpectralConv2d(
         g=[1, 1],
@@ -68,18 +61,10 @@ def test_clifford_fourier_layer_3d():
         modes3=16,
     )
     input = torch.rand(1, 4, 32, 32, 32, 8)
-    input_dual_1 = torch.cat(
-        (input[..., 0].unsqueeze(-1), input[..., 7].unsqueeze(-1)), dim=-1
-    )
-    input_dual_2 = torch.cat(
-        (input[..., 1].unsqueeze(-1), input[..., 6].unsqueeze(-1)), dim=-1
-    )
-    input_dual_3 = torch.cat(
-        (input[..., 2].unsqueeze(-1), input[..., 5].unsqueeze(-1)), dim=-1
-    )
-    input_dual_4 = torch.cat(
-        (input[..., 3].unsqueeze(-1), input[..., 4].unsqueeze(-1)), dim=-1
-    )
+    input_dual_1 = torch.cat((input[..., 0].unsqueeze(-1), input[..., 7].unsqueeze(-1)), dim=-1)
+    input_dual_2 = torch.cat((input[..., 1].unsqueeze(-1), input[..., 6].unsqueeze(-1)), dim=-1)
+    input_dual_3 = torch.cat((input[..., 2].unsqueeze(-1), input[..., 5].unsqueeze(-1)), dim=-1)
+    input_dual_4 = torch.cat((input[..., 3].unsqueeze(-1), input[..., 4].unsqueeze(-1)), dim=-1)
     dual_1, dual_2, dual_3, dual_4 = old_cfno3d(
         torch.view_as_complex(input_dual_1),
         torch.view_as_complex(input_dual_2),
@@ -94,8 +79,7 @@ def test_clifford_fourier_layer_3d():
         modes2=16,
         modes3=16,
     )
-    new_cfno3d.weights = nn.Parameter(
-        old_cfno3d.weights.permute(0, 2, 1, 3, 4, 5))
+    new_cfno3d.weights = nn.Parameter(old_cfno3d.weights.permute(0, 2, 1, 3, 4, 5))
     output_new = new_cfno3d(input)
     output_old_trans = torch.cat(
         (

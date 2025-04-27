@@ -150,9 +150,7 @@ class CliffordGroupNorm1d(_CliffordGroupNorm):
     def _check_input_dim(self, x):
         *_, I = x.shape
         if not I == self.n_blades:
-            raise ValueError(
-                f"Wrong number of Clifford blades. Expected {self.n_blades} blades, but {I} were given."
-            )
+            raise ValueError(f"Wrong number of Clifford blades. Expected {self.n_blades} blades, but {I} were given.")
         if x.dim() != 3 and x.dim() != 4:
             raise ValueError(f"Expected 3D or 4D input (got {x.dim()}D input).")
 
@@ -167,9 +165,7 @@ class CliffordGroupNorm2d(_CliffordGroupNorm):
     def _check_input_dim(self, x):
         *_, I = x.shape
         if not I == self.n_blades:
-            raise ValueError(
-                f"Wrong number of Clifford blades. Expected {self.n_blades} blades, but {I} were given."
-            )
+            raise ValueError(f"Wrong number of Clifford blades. Expected {self.n_blades} blades, but {I} were given.")
         if x.dim() != 5:
             raise ValueError(f"Expected 3D or 4D input (got {x.dim()}D input).")
 
@@ -184,8 +180,6 @@ class CliffordGroupNorm3d(_CliffordGroupNorm):
     def _check_input_dim(self, x):
         *_, I = x.shape
         if not I == self.n_blades:
-            raise ValueError(
-                f"Wrong number of Clifford blades. Expected {self.n_blades} blades, but {I} were given."
-            )
+            raise ValueError(f"Wrong number of Clifford blades. Expected {self.n_blades} blades, but {I} were given.")
         if x.dim() != 6:
             raise ValueError(f"Expected 3D or 4D input (got {x.dim()}D input).")
