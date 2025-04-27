@@ -8,6 +8,8 @@ pkgs.mkShell rec {
     pkgs.python3Packages.pip
     pkgs.python3Packages.setuptools
     pkgs.python3Packages.virtualenv
+    pkgs.python3Packages.numpy
+    pkgs.python3Packages.matplotlib
     pkgs.gcc
     pkgs.libclang
     pkgs.ruff

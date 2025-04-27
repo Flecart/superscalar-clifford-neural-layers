@@ -3,48 +3,34 @@ import json
 import argparse
 from typing import List
 
+from numpy import conj
 import torch  # noqa: F401
-from pydantic import BaseModel
-
-from cliffordlayers._backend._perf._cliffordlinear import _perf_cliffordlinear
-from cliffordlayers._backend._perf._cliffordkernels import (
-    _perf_get_1d_clifford_kernel,
-    _perf_get_2d_clifford_kernel,
-    _perf_get_3d_clifford_kernel,
-)
-from cliffordlayers._backend._perf._cliffordactivations import (
-    _perf_clifford_g3_sum_vsilu,
-    _perf_clifford_g3_mean_vsilu,
-    _perf_clifford_g3_linear_vsilu,
-)
+from tqdm import tqdm
 
 
-class Config(BaseModel):
-    n: list[int]
-    burn_in_steps: int
-    runs: int
-    functions: List[str]
+from datatypes import Config, Results
+from performance_plot import generate_report
+from config import FUNCTION_TO_BENCHMARK,FUNCTION_TO_FLOPS
 
 
-FUNCTIONS_TO_BENCHMARK = {
-    "clifford_linear": _perf_cliffordlinear,
-    "get_1d_clifford_kernel": _perf_get_1d_clifford_kernel,
-    "get_2d_clifford_kernel": _perf_get_2d_clifford_kernel,
-    "get_3d_clifford_kernel": _perf_get_3d_clifford_kernel,
-    "clifford_g3_sum_vsilu": _perf_clifford_g3_sum_vsilu,
-    "clifford_g3_mean_vsilu": _perf_clifford_g3_mean_vsilu,
-    "clifford_g3_linear_vsilu": _perf_clifford_g3_linear_vsilu,
-}
 
-
-def benchmarks(config: Config):
-    performance = {
-        name: [func(config.runs, config.burn_in_steps, i) for i in config.n]
-        for name, func in FUNCTIONS_TO_BENCHMARK.items()
+def benchmarks(config: Config) -> Results:
+    performance : Results = Results(
+        config=config,
+        results={},
+    )
+    performance.results = {
+        name: [
+            FUNCTION_TO_FLOPS[name](i)/func(config.runs, config.burn_in_steps, i)
+            for i in config.n
+        ]
+        for name, func in FUNCTION_TO_BENCHMARK.items()
         if name in config.functions
     }
-    performance["config"] = config.model_dump()
     return performance
+
+
+
 
 
 if __name__ == "__main__":
@@ -55,12 +41,13 @@ if __name__ == "__main__":
     parser.add_argument("--n_max", type=int, default=20, help="Maximum value of N.")
     parser.add_argument("--n_step", type=int, default=5, help="Maximum value of N.")
     parser.add_argument(
-        "--functions", nargs="+", default=FUNCTIONS_TO_BENCHMARK.keys(), help="List of functions to benchmark."
+        "--functions", nargs="+", default=FUNCTION_TO_BENCHMARK.keys(), help="List of functions to benchmark."
     )
+    parser.add_argument("--plot", action="store_true", help="Generate a performance plot after benchmarking.")
     args = parser.parse_args()
 
     function_to_benchmark = set()
-    for fun in FUNCTIONS_TO_BENCHMARK.keys():
+    for fun in FUNCTION_TO_BENCHMARK.keys():
         for sub_fun in args.functions:
             if sub_fun in fun:
                 function_to_benchmark.add(fun)
@@ -72,5 +59,7 @@ if __name__ == "__main__":
         runs=args.runs,
         functions=function_to_benchmark,
     )
-
-    print(json.dumps(benchmarks(config), indent=4))
+    if not args.plot:
+        print(json.dumps(benchmarks(config).model_dump(), indent=2))
+    else:
+        generate_report(benchmarks(config))
