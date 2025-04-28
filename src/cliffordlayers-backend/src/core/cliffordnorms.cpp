@@ -96,3 +96,54 @@ void _get_feature_mean(const float *x_ptr, float *running_mean_ptr, const int B,
         }
     }
 }
+
+void _get_feature_cov(const float *x_ptr, float *running_cov_ptr, const int B, const int C,
+                      const int D, const int I, const bool training, const float momentum,
+                      float *cov_ptr) {
+    if (training || running_cov_ptr == nullptr) {
+        // Compute covariance
+        const int F = B * D;  // flattened shape
+        for (int c = 0; c < C; c++) {
+            for (int i = 0; i < I; i++) {
+                for (int i2 = 0; i2 < I; i2++) {
+                    double curr_cov = 0.0f;
+                    for (int b = 0; b < B; b++) {
+                        for (int d = 0; d < D; d++) {
+                            int idx = c * I * F + i * F + b * D + d;
+                            int idx2 = c * I * F + i2 * F + b * D + d;
+                            curr_cov += x_ptr[idx] * x_ptr[idx2];
+                        }
+                    }
+                    curr_cov /= F;
+                    int idx = c * I * I + i * I + i2;
+                    cov_ptr[idx] = curr_cov;
+                }
+            }
+        }
+
+        if (running_cov_ptr != nullptr) {
+            // running_cov += momentum * (cov.permute({1, 2, 0}) - running_cov);
+            for (int i = 0; i < I; i++) {
+                for (int i2 = 0; i2 < I; i2++) {
+                    for (int c = 0; c < C; c++) {
+                        int idx = c * I * I + i * I + i2;
+                        int idx2 = i * I * C + i2 * C + c;
+                        float tmp = running_cov_ptr[idx];
+                        running_cov_ptr[idx] = tmp + momentum * (cov_ptr[idx2] - tmp);
+                    }
+                }
+            }
+        }
+    } else {
+        // explicitly computing: mean = running_mean.permute({2, 0, 1});
+        for (int c = 0; c < C; c++) {
+            for (int i = 0; i < I; i++) {
+                for (int i2 = 0; i2 < I; i2++) {
+                    int idx = c * I * I + i * I + i2;
+                    int idx2 = i2 * I * C + I * c + i;
+                    cov_ptr[idx] = running_cov_ptr[idx2];
+                }
+            }
+        }
+    }
+}
