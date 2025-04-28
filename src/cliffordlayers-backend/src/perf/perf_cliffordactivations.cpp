@@ -3,7 +3,17 @@
 #include <torch/extension.h>
 
 #include "cliffordactivations.h"
+
+#ifdef __x86_64__
 #include "tsc.h"
+#endif
+
+#ifdef __aarch64__
+#include "vct_arm.h"
+#ifdef PMU
+#include "kperf.h"
+#endif
+#endif
 
 void fill_vector(float *x, int n) {
     for (int i = 0; i < n; i++) {
@@ -26,17 +36,40 @@ float perf_clifford_g3_sum_vsilu(const int runs, const int burn_in, const int n)
         _clifford_g3_sum_vsilu(input, output, total_elements, last_dim_size);
     }
 
+#ifdef __x86_64__
     myInt64 start, cycles = 0;
     for (int run = 0; run < runs; run++) {
         start = start_tsc();
         _clifford_g3_sum_vsilu(input, output, total_elements, last_dim_size);
         cycles += stop_tsc(start);
     }
+#endif
+#ifdef __aarch64__
+#ifdef PMU
+    kperf_init();
+    struct performance_counters startperf, endperf;
+    long cycles = 0;
+    for (i = 0; i < runs; ++i) {
+        startperf = kperf_get_counters();
+        _clifford_g3_sum_vsilu(input, output, total_elements, last_dim_size);
+        endperf = kperf_get_counters();
+        cycles += endperf.cycles - startperf.cycles;
+    }
+
+#else
+    TIMESTAMP start, cycles = 0;
+    for (int run = 0; run < runs; run++) {
+        start = start_vct();
+        _clifford_g3_sum_vsilu(input, output, total_elements, last_dim_size);
+        cycles += stop_vct(start);
+    }
+#endif
+#endif
 
     free(input);
     free(output);
 
-    return cycles / runs;
+    return (double)cycles / runs;
 }
 
 float perf_clifford_g3_mean_vsilu(const int runs, const int burn_in, const int n) {
@@ -54,17 +87,40 @@ float perf_clifford_g3_mean_vsilu(const int runs, const int burn_in, const int n
         _clifford_g3_mean_vsilu(input, output, total_elements, last_dim_size);
     }
 
+#ifdef __x86_64__
     myInt64 start, cycles = 0;
     for (int run = 0; run < runs; run++) {
         start = start_tsc();
         _clifford_g3_mean_vsilu(input, output, total_elements, last_dim_size);
         cycles += stop_tsc(start);
     }
+#endif
+#ifdef __aarch64__
+#ifdef PMU
+    kperf_init();
+    struct performance_counters startperf, endperf;
+    long cycles = 0;
+    for (i = 0; i < runs; ++i) {
+        startperf = kperf_get_counters();
+        _clifford_g3_mean_vsilu(input, output, total_elements, last_dim_size);
+        endperf = kperf_get_counters();
+        cycles += endperf.cycles - startperf.cycles;
+    }
+
+#else
+    TIMESTAMP start, cycles = 0;
+    for (int run = 0; run < runs; run++) {
+        start = start_vct();
+        _clifford_g3_mean_vsilu(input, output, total_elements, last_dim_size);
+        cycles += stop_vct(start);
+    }
+#endif
+#endif
 
     free(input);
     free(output);
 
-    return cycles / runs;
+    return (double)cycles / runs;
 }
 
 float perf_clifford_g3_linear_vsilu(const int runs, const int burn_in, const int n) {
@@ -95,6 +151,7 @@ float perf_clifford_g3_linear_vsilu(const int runs, const int burn_in, const int
                                   D, H);
     }
 
+#ifdef __x86_64__
     myInt64 start, cycles = 0;
     for (int run = 0; run < runs; run++) {
         start = start_tsc();
@@ -102,13 +159,37 @@ float perf_clifford_g3_linear_vsilu(const int runs, const int burn_in, const int
                                   D, H);
         cycles += stop_tsc(start);
     }
+#endif
+#ifdef __aarch64__
+#ifdef PMU
+    kperf_init();
+    struct performance_counters startperf, endperf;
+    long cycles = 0;
+    for (i = 0; i < runs; ++i) {
+        startperf = kperf_get_counters();
+        _clifford_g3_linear_vsilu(input, conv_weights, conv_bias, output, batch_size, channel_size,
+                                  D, H);
+        endperf = kperf_get_counters();
+        cycles += endperf.cycles - startperf.cycles;
+    }
+
+#else
+    TIMESTAMP start, cycles = 0;
+    for (int run = 0; run < runs; run++) {
+        start = start_vct();
+        _clifford_g3_linear_vsilu(input, conv_weights, conv_bias, output, batch_size, channel_size,
+                                  D, H);
+        cycles += stop_vct(start);
+    }
+#endif
+#endif
 
     free(input);
     free(conv_weights);
     free(conv_bias);
     free(output);
 
-    return cycles / runs;
+    return (double)cycles / runs;
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {

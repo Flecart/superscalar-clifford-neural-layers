@@ -3,7 +3,17 @@
 #include <torch/extension.h>
 
 #include "cliffordkernels.h"
+
+#ifdef __x86_64__
 #include "tsc.h"
+#endif
+
+#ifdef __aarch64__
+#include "vct_arm.h"
+#ifdef PMU
+#include "kperf.h"
+#endif
+#endif
 
 void fill_vector(float *x, int n) {
     for (int i = 0; i < n; i++) {
@@ -35,19 +45,42 @@ float perf_get_1d_clifford_kernel(const int runs, const int burn_in, const int n
         _get_1d_clifford_kernel(I, O, g, w, kernel);
     }
 
-    // Measure performance
+// Measure performance
+#ifdef __x86_64__
     myInt64 start, cycles = 0;
     for (int run = 0; run < runs; run++) {
         start = start_tsc();
         _get_1d_clifford_kernel(I, O, g, w, kernel);
         cycles += stop_tsc(start);
     }
+#endif
+#ifdef __aarch64__
+#ifdef PMU
+    kperf_init();
+    struct performance_counters startperf, endperf;
+    long cycles = 0;
+    for (i = 0; i < runs; ++i) {
+        startperf = kperf_get_counters();
+        _get_1d_clifford_kernel(I, O, g, w, kernel);
+        endperf = kperf_get_counters();
+        cycles += endperf.cycles - startperf.cycles;
+    }
+
+#else
+    TIMESTAMP start, cycles = 0;
+    for (int run = 0; run < runs; run++) {
+        start = start_vct();
+        _get_1d_clifford_kernel(I, O, g, w, kernel);
+        cycles += stop_vct(start);
+    }
+#endif
+#endif
 
     free(g);
     free(w);
     free(kernel);
 
-    return cycles / runs;
+    return (double)cycles / runs;
 }
 
 float perf_get_2d_clifford_kernel(const int runs, const int burn_in, const int n) {
@@ -75,19 +108,42 @@ float perf_get_2d_clifford_kernel(const int runs, const int burn_in, const int n
         _get_2d_clifford_kernel(I, O, g, w, kernel);
     }
 
-    // Measure performance
+// Measure performance
+#ifdef __x86_64__
     myInt64 start, cycles = 0;
     for (int run = 0; run < runs; run++) {
         start = start_tsc();
         _get_2d_clifford_kernel(I, O, g, w, kernel);
         cycles += stop_tsc(start);
     }
+#endif
+#ifdef __aarch64__
+#ifdef PMU
+    kperf_init();
+    struct performance_counters startperf, endperf;
+    long cycles = 0;
+    for (i = 0; i < runs; ++i) {
+        startperf = kperf_get_counters();
+        _get_2d_clifford_kernel(I, O, g, w, kernel);
+        endperf = kperf_get_counters();
+        cycles += endperf.cycles - startperf.cycles;
+    }
+
+#else
+    TIMESTAMP start, cycles = 0;
+    for (int run = 0; run < runs; run++) {
+        start = start_vct();
+        _get_2d_clifford_kernel(I, O, g, w, kernel);
+        cycles += stop_vct(start);
+    }
+#endif
+#endif
 
     free(g);
     free(w);
     free(kernel);
 
-    return cycles / runs;
+    return (double)cycles / runs;
 }
 
 float perf_get_3d_clifford_kernel(const int runs, const int burn_in, const int n) {
@@ -115,19 +171,42 @@ float perf_get_3d_clifford_kernel(const int runs, const int burn_in, const int n
         _get_3d_clifford_kernel(I, O, g, w, kernel);
     }
 
-    // Measure performance
+// Measure performance
+#ifdef __x86_64__
     myInt64 start, cycles = 0;
     for (int run = 0; run < runs; run++) {
         start = start_tsc();
         _get_3d_clifford_kernel(I, O, g, w, kernel);
         cycles += stop_tsc(start);
     }
+#endif
+#ifdef __aarch64__
+#ifdef PMU
+    kperf_init();
+    struct performance_counters startperf, endperf;
+    long cycles = 0;
+    for (i = 0; i < runs; ++i) {
+        startperf = kperf_get_counters();
+        _get_3d_clifford_kernel(I, O, g, w, kernel);
+        endperf = kperf_get_counters();
+        cycles += endperf.cycles - startperf.cycles;
+    }
+
+#else
+    TIMESTAMP start, cycles = 0;
+    for (int run = 0; run < runs; run++) {
+        start = start_vct();
+        _get_3d_clifford_kernel(I, O, g, w, kernel);
+        cycles += stop_vct(start);
+    }
+#endif
+#endif
 
     free(g);
     free(w);
     free(kernel);
 
-    return cycles / runs;
+    return (double)cycles / runs;
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {

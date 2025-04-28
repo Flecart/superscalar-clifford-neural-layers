@@ -3,7 +3,17 @@
 #include <torch/extension.h>
 
 #include "cliffordlinear.h"
+
+#ifdef __x86_64__
 #include "tsc.h"
+#endif
+
+#ifdef __aarch64__
+#include "vct_arm.h"
+#ifdef PMU
+#include "kperf.h"
+#endif
+#endif
 
 void fill_vector(float *x, int n) {
     for (int i = 0; i < n; i++) {
@@ -35,15 +45,12 @@ float perf_cliffordlinear(const int runs, const int burn_in, const int n) {
     fill_vector(output, output_size);
 
     // Compute number of cycles
-    const int N = n_blades;
-    const int I = in_channels;
-    const int O = out_channels / n_blades;
-    const int FEATURES_IN = N * I;
-    const int FEATURES_OUT = out_channels;
     for (int run = 0; run < burn_in; run++) {
         _clifford_linear_forward(input, kernel, output, in_channels, out_channels, batch_size,
                                  n_blades, bias);
     }
+
+#ifdef __x86_64__
     myInt64 start, cycles = 0;
     for (int run = 0; run < runs; run++) {
         start = start_tsc();
@@ -51,13 +58,39 @@ float perf_cliffordlinear(const int runs, const int burn_in, const int n) {
                                  n_blades, bias);
         cycles += stop_tsc(start);
     }
+#endif
+#ifdef __aarch64__
+#ifdef PMU
+    std::cout << "Timing with PMU" << std::endl;
+    kperf_init();
+    struct performance_counters startperf, endperf;
+    long cycles = 0;
+    for (i = 0; i < runs; ++i) {
+        startperf = kperf_get_counters();
+        _clifford_linear_forward(input, kernel, output, in_channels, out_channels, batch_size,
+                                 n_blades, bias);
+        endperf = kperf_get_counters();
+        cycles += endperf.cycles - startperf.cycles;
+    }
+
+#else
+    std::cout << "Timing with VCT" << std::endl;
+    TIMESTAMP start, cycles = 0;
+    for (int run = 0; run < runs; run++) {
+        start = start_vct();
+        _clifford_linear_forward(input, kernel, output, in_channels, out_channels, batch_size,
+                                 n_blades, bias);
+        cycles += stop_vct(start);
+    }
+#endif
+#endif
 
     free(input);
     free(kernel);
     free(bias);
     free(output);
 
-    return cycles / runs;
+    return (double)cycles / runs;
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
