@@ -36,8 +36,6 @@ def whiten_data(
     assert x.dim() >= 3
     # Get whitening shape of [1, C, ...]
     _, C, *_, I = x.shape
-    B_dim, C_dim, *D_dims, I_dim = range(len(x.shape))
-    shape = 1, C, *([1] * (x.dim() - 3))
 
     # Get feature mean.
     if not (running_mean is None or running_mean.shape == (I, C)):
@@ -47,23 +45,7 @@ def whiten_data(
 
     x = _get_feature_mean(x, training, running_mean, momentum)
     cov = _get_feature_cov(x, training, running_cov, momentum)
-
-    # Upper triangle Cholesky decomposition of covariance matrix: U^T U = Cov
-    # eye = eps * torch.eye(I, device=cov.device, dtype=cov.dtype).unsqueeze(0)
-    # Modified the scale of eps to help prevent the occurence of negative-definite matrices
-    # 1e-5 may not fit the scale of matrices with large numbers
-    # max_values = torch.amax(cov, dim=(1, 2))
-    # A = torch.eye(cov.shape[-1], device=cov.device, dtype=cov.dtype)
-    # eye = eps * torch.einsum("ij,k->kij", A, max_values)
-    # U = torch.linalg.cholesky(cov + eye).mH
-    U = _whiten_data(x, cov, eps)
-    print(U.shape, cov.shape, x.shape)
-    # Invert Cholesky decomposition, returns tensor of shape [B, C, *D, I]
-    x_whiten = torch.linalg.solve_triangular(
-        U.reshape(*shape, I, I),
-        x.unsqueeze(-1),
-        upper=True,
-    ).squeeze(-1)
+    x_whiten = _whiten_data(x, cov, eps)
     return x_whiten
 
 

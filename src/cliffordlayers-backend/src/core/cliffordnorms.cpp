@@ -1,5 +1,7 @@
 #include "cliffordnorms.h"
 
+#include <math.h>
+
 void _clifford_g3_group_norm(const float *x, const float *weight, const float *bias,
                              const int num_features, const int N, const int G, const int D,
                              const int I, float *output) {
@@ -146,4 +148,120 @@ void _get_feature_cov(const float *x_ptr, float *running_cov_ptr, const int B, c
             }
         }
     }
+}
+
+int batch_triangular_solve_no_lib(const float *U,  // shape [1 C, 1 L L]
+                                  const float *x,  // shape [B, C, *D, L,1]
+                                  int B, int C, int D, int L,
+                                  float *out  // like x
+) {
+    /**
+     * @brief     # Invert Cholesky decomposition, returns tensor of shape [B, C, *D, I]
+    # x_whiten = torch.linalg.solve_triangular(
+    #     U.reshape(*shape, I, I),
+    #     x.unsqueeze(-1),
+    #     upper=True,
+    # ).squeeze(-1)
+     *
+     */
+
+    // The triangular solve operates on the last two dimensions (LxL for U, Lx1 for x)
+    int stride_U_c = (int)L * L;
+    int stride_x_d = (int)L;
+    int stride_x_c = (int)D * L;
+    int stride_x_b = (int)C * D * L;
+
+    for (int b = 0; b < B; ++b) {
+        for (int c = 0; c < C; ++c) {
+            for (int d = 0; d < D; ++d) {
+                const float *U_batch_start = U + c * stride_U_c;
+                const float *x_batch_start = x + b * stride_x_b + c * stride_x_c + d * stride_x_d;
+                for (int i = L - 1; i >= 0; --i) {
+                    double u_ii = *(U_batch_start + i * L + i);
+                    double rhs_i = *(x_batch_start + i);
+                    double sum_of_terms = 0.0;
+                    for (int j = i + 1; j < L; ++j) {
+                        sum_of_terms += (*(U_batch_start + i * L + j)) * (*(x_batch_start + j));
+                    }
+
+                    double solution_i = (rhs_i - sum_of_terms) / u_ii;
+
+                    *(x_batch_start - x + out + i) = solution_i;
+                }
+            }
+        }
+    }
+
+    return 0;  // Indicate success
+}
+
+int cholesky(float *orig, int n, float *chol, int ofs = 0)
+/*
+Modified from https://www.stat.uchicago.edu/~mcpeek/software/CCQLSpackage1.3/cholesky.c
+   Do the augmented cholesky decomposition as described in FA Graybill
+   (1976) Theory and Application of the Linear Model. The original matrix
+   must be symmetric positive definite. The augmentation matrix, or
+   series of column vectors, are multiplied by C^-t, where C is the
+   upper triangular cholesky matrix, ie C^t * C = M and M is the original
+   matrix. Returns with a value of 0 if M is a non-positive definite
+   matrix. Returns with a value of 1 with succesful completion.
+
+   Arguments:
+
+   orig (input) double n x n array. The matrix to take the Cholesky
+         decomposition of.
+   n    (input) integer. Number of rows and columns in orig.
+   chol (output) double n x n array. Holds the upper triangular matrix
+         C on output. The lower triangular portion remains unchanged.
+         This maybe the same as orig, in which case the upper triangular
+         portion of orig is overwritten.
+   ofs (input) integer. The index of the first element in the matrices.
+        Normally this is 0, but commonly is 1 (but may be any integer).
+*/
+{
+    int i, j, k;
+    int retval = 1;
+
+    for (i = ofs; i < n + ofs; i++) {
+        chol[i * n + i] = orig[i * n + i];
+        for (k = ofs; k < i; k++) chol[i * n + i] -= chol[k * n + i] * chol[k * n + i];
+        chol[i * n + i] = sqrt(chol[i * n + i]);
+
+        for (j = i + 1; j < n + ofs; j++) {
+            chol[i * n + j] = orig[i * n + j];
+            for (k = ofs; k < i; k++) chol[i * n + j] -= chol[k * n + i] * chol[k * n + j];
+            chol[i * n + j] /= chol[i * n + i];
+        }
+    }
+
+    return retval;
+}
+
+void _chol_solve_triangular(const float *cov_ptr, const float *x_ptr, int B, int C, int D, int I,
+                            float *U_ptr, float *output_ptr, double eps = 1e-5) {
+    alignas(64) float eye[C * I * I];
+    for (int c = 0; c < C; c++) {
+        float max_value = __FLT_MIN__;  // Use FLT_MAX from <cfloat> for float max value
+        for (int i = 0; i < I; i++) {
+            for (int i2 = 0; i2 < I; i2++) {
+                auto value = cov_ptr[c * I * I + i * I + i2];
+                if (value > max_value) {
+                    max_value = value;
+                }
+            }
+        }
+        for (int i = 0; i < I; i++) {
+            for (int i2 = 0; i2 < I; i2++) {
+                if (i == i2) {
+                    eye[c * I * I + i * I + i2] = cov_ptr[c * I * I + i * I + i2] + max_value * eps;
+                } else {
+                    eye[c * I * I + i * I + i2] = cov_ptr[c * I * I + i * I + i2];
+                }
+            }
+        }
+        // Cholesky decomposition
+        cholesky(&eye[c * I * I], I, &U_ptr[c * I * I]);
+    }
+
+    batch_triangular_solve_no_lib(U_ptr, x_ptr, B, C, D, I, output_ptr);
 }

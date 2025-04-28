@@ -75,54 +75,6 @@ torch::Tensor get_feature_mean(torch::Tensor x, bool training = true,
     return output;
 }
 
-int cholesky(float *orig, int n, float *chol, int ofs = 0)
-/*
-Modified from https://www.stat.uchicago.edu/~mcpeek/software/CCQLSpackage1.3/cholesky.c
-   Do the augmented cholesky decomposition as described in FA Graybill
-   (1976) Theory and Application of the Linear Model. The original matrix
-   must be symmetric positive definite. The augmentation matrix, or
-   series of column vectors, are multiplied by C^-t, where C is the
-   upper triangular cholesky matrix, ie C^t * C = M and M is the original
-   matrix. Returns with a value of 0 if M is a non-positive definite
-   matrix. Returns with a value of 1 with succesful completion.
-
-   Arguments:
-
-   orig (input) double n x n array. The matrix to take the Cholesky
-         decomposition of.
-   n    (input) integer. Number of rows and columns in orig.
-   chol (output) double n x n array. Holds the upper triangular matrix
-         C on output. The lower triangular portion remains unchanged.
-         This maybe the same as orig, in which case the upper triangular
-         portion of orig is overwritten.
-   ofs (input) integer. The index of the first element in the matrices.
-        Normally this is 0, but commonly is 1 (but may be any integer).
-*/
-{
-    int i, j, k;
-    int retval = 1;
-
-    for (i = ofs; i < n + ofs; i++) {
-        chol[i * n + i] = orig[i * n + i];
-        for (k = ofs; k < i; k++) chol[i * n + i] -= chol[k * n + i] * chol[k * n + i];
-        if (chol[i * n + i] <= 0) {
-            fprintf(stderr, "\nERROR: non-positive definite matrix!\n");
-            printf("\nproblem from %d %f\n", i, chol[i * n + i]);
-            retval = 0;
-            return retval;
-        }
-        chol[i * n + i] = sqrt(chol[i * n + i]);
-
-        for (j = i + 1; j < n + ofs; j++) {
-            chol[i * n + j] = orig[i * n + j];
-            for (k = ofs; k < i; k++) chol[i * n + j] -= chol[k * n + i] * chol[k * n + j];
-            chol[i * n + j] /= chol[i * n + i];
-        }
-    }
-
-    return retval;
-}
-
 torch::Tensor get_feature_cov(torch::Tensor x, bool training = true,
                               py::object py_running_cov = py::none(), double momentum = 0.1) {
     /**
@@ -181,6 +133,7 @@ torch::Tensor get_feature_cov(torch::Tensor x, bool training = true,
 
 torch::Tensor whiten_data(torch::Tensor x, torch::Tensor cov, double eps = 1e-5) {
     const float *cov_ptr = cov.const_data_ptr<float>();
+    const float *x_ptr = x.const_data_ptr<float>();
     auto x_sizes = x.sizes();
     auto B = x_sizes[0];
     auto C = x_sizes[1];
@@ -194,37 +147,15 @@ torch::Tensor whiten_data(torch::Tensor x, torch::Tensor cov, double eps = 1e-5)
         D *= x_sizes[i];
         x_perm[i + 1] = i;
     }
-    // Upper triangle Cholesky decomposition of covariance matrix: U^T U = Cov
-    // eye = eps * torch.eye(I, device=cov.device, dtype=cov.dtype).unsqueeze(0)
-    // Modified the scale of eps to help prevent the occurence of negative-definite matrices
-    // 1e-5 may not fit the scale of matrices with large numbers
 
-    alignas(64) float eye[C * I * I];
-
+    auto output = torch::empty_like(x);
+    float *output_ptr = output.mutable_data_ptr<float>();
     auto U = torch::empty({C, I, I}, x.options());
     float *U_ptr = U.mutable_data_ptr<float>();
 
-    for (int c = 0; c < C; c++) {
-        float max_value = __FLT_MIN__;  // Use FLT_MAX from <cfloat> for float max value
-        for (int i = 0; i < I; i++) {
-            for (int i2 = 0; i2 < I; i2++) {
-                max_value = std::max(max_value, cov_ptr[c * I * I + i * I + i2]);
-            }
-        }
-        for (int i = 0; i < I; i++) {
-            for (int i2 = 0; i2 < I; i2++) {
-                if (i == i2) {
-                    eye[c * I * I + i * I + i2] = cov_ptr[c * I * I + i * I + i2] + max_value * eps;
-                } else {
-                    eye[c * I * I + i * I + i2] = cov_ptr[c * I * I + i * I + i2];
-                }
-            }
-        }
-        // Cholesky decomposition
-        cholesky(&eye[c * I * I], I, &U_ptr[c * I * I]);
-    }
+    _chol_solve_triangular(cov_ptr, x_ptr, B, C, D, I, U_ptr, output_ptr, eps);
 
-    return U;
+    return output;
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
