@@ -6,7 +6,7 @@ from typing import Optional, Union
 
 import torch
 import torch.nn as nn
-from cliffordlayers._backend._cliffordnorms import _whiten_data
+from cliffordlayers._backend._cliffordnorms import _whiten_data, _get_feature_mean
 
 
 def whiten_data(
@@ -40,16 +40,15 @@ def whiten_data(
     shape = 1, C, *([1] * (x.dim() - 3))
 
     # Get feature mean.
-    # if not (running_mean is None or running_mean.shape == (I, C)):
-    #     raise ValueError(f"Running_mean expected to be none, or of shape ({I}, {C}).")
-    if training or running_mean is None:
-        mean = x.mean(dim=(B_dim, *D_dims))
-        if running_mean is not None:
-            running_mean += momentum * (mean.data.permute(1, 0) - running_mean)
-    else:
-        mean = running_mean.permute(1, 0)
-    x = _whiten_data(x, training, running_mean, running_cov, momentum, eps)
-
+    if not (running_mean is None or running_mean.shape == (I, C)):
+        raise ValueError(f"Running_mean expected to be none, or of shape ({I}, {C}).")
+    # if training or running_mean is None:
+    #     mean = x.mean(dim=(B_dim, *D_dims))
+    #     if running_mean is not None:
+    #         running_mean += momentum * (mean.data.permute(1, 0) - running_mean)
+    # else:
+    #     mean = running_mean.permute(1, 0)
+    x = _get_feature_mean(x, training, running_mean, momentum)
     # Get feature covariance.
     # x = x - mean.reshape(*shape, I)
     if not (running_cov is None or running_cov.shape == (I, I, C)):
@@ -64,6 +63,11 @@ def whiten_data(
 
     else:
         cov = running_cov.permute(2, 0, 1)
+
+    cov2 = _whiten_data(x, training, running_cov, momentum, eps)
+    print(cov2.shape, cov.shape, X.shape)
+    assert cov2.shape == (C, I, I)
+    assert torch.allclose(cov, cov2, atol=1e-5)
 
     # Upper triangle Cholesky decomposition of covariance matrix: U^T U = Cov
     # eye = eps * torch.eye(I, device=cov.device, dtype=cov.dtype).unsqueeze(0)

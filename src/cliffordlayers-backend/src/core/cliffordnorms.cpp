@@ -37,3 +37,62 @@ void _clifford_g3_group_norm(const float *x, const float *weight, const float *b
         }
     }
 }
+
+void _get_feature_mean(const float *x_ptr, float *running_mean_ptr, const int B, const int C,
+                       const int D, const int I, const bool training, const float momentum,
+                       float *output_ptr) {
+    /**
+     * @brief This function implements
+     *  # if training or running_mean is None:
+        #     mean = x.mean(dim=(B_dim, *D_dims))
+        #     if running_mean is not None:
+        #         running_mean += momentum * (mean.data.permute(1, 0) - running_mean)
+        # else:
+        #     mean = running_mean.permute(1, 0)
+     * x = x - mean.reshape(*shape, I)
+     */
+
+    alignas(64) float mean_ptr[C * I];
+    if (training || running_mean_ptr == nullptr) {
+        const float num_elements = D * B;
+        for (int c = 0; c < C; c++) {
+            for (int i = 0; i < I; i++) {
+                float curr_mean = 0.0f;
+                for (int b = 0; b < B; b++) {
+                    for (int d = 0; d < D; d++) {
+                        int idx = b * C * D * I + c * D * I + d * I + i;
+                        curr_mean += x_ptr[idx];
+                    }
+                }
+                mean_ptr[c * I + i] = curr_mean / num_elements;
+            }
+        }
+        if (running_mean_ptr != nullptr) {
+            // running_mean += momentum * (mean.permute({1, 0}) - running_mean);
+            for (int i = 0; i < I; i++) {
+                for (int c = 0; c < C; c++) {
+                    float tmp = running_mean_ptr[i * C + c];
+                    running_mean_ptr[i * C + c] = tmp + momentum * (mean_ptr[c * I + i] - tmp);
+                }
+            }
+        }
+    } else {
+        // explicitly computing: mean = running_mean.permute({1, 0});
+        for (int c = 0; c < C; c++) {
+            for (int i = 0; i < I; i++) {
+                mean_ptr[c * I + i] = running_mean_ptr[i * C + c];
+            }
+        }
+    }
+
+    for (int c = 0; c < C; c++) {
+        for (int i = 0; i < I; i++) {
+            for (int b = 0; b < B; b++) {
+                for (int d = 0; d < D; d++) {
+                    int idx = b * C * D * I + c * D * I + d * I + i;
+                    output_ptr[idx] = x_ptr[idx] - mean_ptr[c * I + i];
+                }
+            }
+        }
+    }
+}

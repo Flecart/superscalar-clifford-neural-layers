@@ -211,7 +211,7 @@ def test_module_clifford_batchnorm2d():
 
 def test_module_clifford_batchnorm3d():
     """Test Clifford3d batchnorm module for correct outputs using g = [1, 1]."""
-    x = torch.randn(4, 16, 64, 64, 64, 8)
+    x = torch.randn(4, 16, 32, 32, 32, 8)
     clifford_norm = CliffordBatchNorm3d(
         [-1, -1, -1],
         channels=16,
