@@ -91,7 +91,6 @@ torch::Tensor get_feature_cov(torch::Tensor x, bool training = true,
         #     cov = running_cov.permute(2, 0, 1)
 
      */
-    torch::Tensor running_mean = torch::Tensor();
     torch::Tensor running_cov = torch::Tensor();
 
     float *running_cov_ptr = nullptr;
@@ -131,14 +130,41 @@ torch::Tensor get_feature_cov(torch::Tensor x, bool training = true,
     return cov;
 }
 
-torch::Tensor whiten_data(torch::Tensor x, torch::Tensor cov, double eps = 1e-5) {
-    const float *cov_ptr = cov.const_data_ptr<float>();
+torch::Tensor whiten_data(torch::Tensor x, bool training = true,
+                          // Use py::object to accept None, then convert to tensor or undefined
+                          py::object py_running_mean = py::none(),
+
+                          py::object py_running_cov = py::none(), double momentum = 0.1,
+                          double eps = 1e-5) {
+    torch::Tensor running_mean = torch::Tensor();
+    torch::Tensor running_cov = torch::Tensor();
+
     const float *x_ptr = x.const_data_ptr<float>();
+    float *running_mean_ptr = nullptr;
+    float *running_cov_ptr = nullptr;
+    auto XNEW = torch::empty_like(x);
+    float *X_ptr = XNEW.mutable_data_ptr<float>();
+    if (!py_running_mean.is_none()) {
+        try {
+            running_mean = py_running_mean.cast<torch::Tensor>();
+            running_mean_ptr = running_mean.mutable_data_ptr<float>();
+        } catch (const py::cast_error &e) {
+            throw std::runtime_error("Argument 'running_mean' must be a torch.Tensor or None.");
+        }
+    }
+    if (!py_running_cov.is_none()) {
+        try {
+            running_cov = py_running_cov.cast<torch::Tensor>();
+            running_cov_ptr = running_cov.mutable_data_ptr<float>();
+        } catch (const py::cast_error &e) {
+            throw std::runtime_error("Argument 'running_cov' must be a torch.Tensor or None.");
+        }
+    }
+
     auto x_sizes = x.sizes();
     auto B = x_sizes[0];
     auto C = x_sizes[1];
     auto D = 1;
-    auto I = x.size(-1);
     std::vector<int64_t> x_perm(x.dim());
     x_perm[0] = 1;
     x_perm[1] = x.dim() - 1;
@@ -147,13 +173,29 @@ torch::Tensor whiten_data(torch::Tensor x, torch::Tensor cov, double eps = 1e-5)
         D *= x_sizes[i];
         x_perm[i + 1] = i;
     }
+    auto I = x.size(-1);
+
+    // std::cout << "is defined " << running_mean.defined() << std::endl;
+    _get_feature_mean(x_ptr, running_mean_ptr, B, C, D, I, training, momentum, X_ptr);
+
+    auto cov = torch::empty({x.size(1), x.size(-1), x.size(-1)}, x.options());
+    float *cov_ptr = cov.mutable_data_ptr<float>();
+
+    // compute correct permutation as in python code.
+    // I don't know if we should put this into C code...
+    auto X = XNEW.permute(x_perm).flatten(
+        2, -1);  // flatten should copy data around if not correct row order.
+
+    const float *x_ptr_new = X.const_data_ptr<float>();
+
+    _get_feature_cov(x_ptr_new, running_cov_ptr, B, C, D, I, training, momentum, cov_ptr);
 
     auto output = torch::empty_like(x);
     float *output_ptr = output.mutable_data_ptr<float>();
     auto U = torch::empty({C, I, I}, x.options());
     float *U_ptr = U.mutable_data_ptr<float>();
 
-    _chol_solve_triangular(cov_ptr, x_ptr, B, C, D, I, U_ptr, output_ptr, eps);
+    _chol_solve_triangular(cov_ptr, x_ptr_new, B, C, D, I, U_ptr, output_ptr, eps);
 
     return output;
 }
