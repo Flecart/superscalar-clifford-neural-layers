@@ -75,7 +75,7 @@ torch::Tensor get_feature_mean(torch::Tensor x, bool training = true,
     return output;
 }
 
-int cholesky(double **orig, int n, double **chol, int ofs = 0)
+int cholesky(float *orig, int n, float *chol, int ofs = 0)
 /*
 Modified from https://www.stat.uchicago.edu/~mcpeek/software/CCQLSpackage1.3/cholesky.c
    Do the augmented cholesky decomposition as described in FA Graybill
@@ -103,20 +103,20 @@ Modified from https://www.stat.uchicago.edu/~mcpeek/software/CCQLSpackage1.3/cho
     int retval = 1;
 
     for (i = ofs; i < n + ofs; i++) {
-        chol[i][i] = orig[i][i];
-        for (k = ofs; k < i; k++) chol[i][i] -= chol[k][i] * chol[k][i];
-        if (chol[i][i] <= 0) {
+        chol[i * n + i] = orig[i * n + i];
+        for (k = ofs; k < i; k++) chol[i * n + i] -= chol[k * n + i] * chol[k * n + i];
+        if (chol[i * n + i] <= 0) {
             fprintf(stderr, "\nERROR: non-positive definite matrix!\n");
-            printf("\nproblem from %d %f\n", i, chol[i][i]);
+            printf("\nproblem from %d %f\n", i, chol[i * n + i]);
             retval = 0;
             return retval;
         }
-        chol[i][i] = sqrt(chol[i][i]);
+        chol[i * n + i] = sqrt(chol[i * n + i]);
 
         for (j = i + 1; j < n + ofs; j++) {
-            chol[i][j] = orig[i][j];
-            for (k = ofs; k < i; k++) chol[i][j] -= chol[k][i] * chol[k][j];
-            chol[i][j] /= chol[i][i];
+            chol[i * n + j] = orig[i * n + j];
+            for (k = ofs; k < i; k++) chol[i * n + j] -= chol[k * n + i] * chol[k * n + j];
+            chol[i * n + j] /= chol[i * n + i];
         }
     }
 
@@ -179,17 +179,8 @@ torch::Tensor get_feature_cov(torch::Tensor x, bool training = true,
     return cov;
 }
 
-torch::Tensor whiten_data(torch::Tensor x, bool training = true,
-                          // Use py::object to accept None, then convert to tensor or undefined
-                          //   py::object py_running_mean = py::none(),
-                          py::object py_running_cov = py::none(), double momentum = 0.1,
-                          double eps = 1e-5) {
-    torch::Tensor running_mean = torch::Tensor();
-    torch::Tensor running_cov = torch::Tensor();
-
-    float *running_cov_ptr = nullptr;
-    auto cov = torch::empty({x.size(1), x.size(-1), x.size(-1)}, x.options());
-    float *cov_ptr = cov.mutable_data_ptr<float>();
+torch::Tensor whiten_data(torch::Tensor x, torch::Tensor cov, double eps = 1e-5) {
+    const float *cov_ptr = cov.const_data_ptr<float>();
     auto x_sizes = x.sizes();
     auto B = x_sizes[0];
     auto C = x_sizes[1];
@@ -203,47 +194,37 @@ torch::Tensor whiten_data(torch::Tensor x, bool training = true,
         D *= x_sizes[i];
         x_perm[i + 1] = i;
     }
-    auto X = x.permute(x_perm).flatten(
-        2, -1);  // flatten should copy data around if not correct row order.
-    const float *x_ptr = X.const_data_ptr<float>();
-    if (!py_running_cov.is_none()) {
-        try {
-            running_cov = py_running_cov.cast<torch::Tensor>();
-            running_cov_ptr = running_cov.mutable_data_ptr<float>();
-        } catch (const py::cast_error &e) {
-            throw std::runtime_error("Argument 'running_cov' must be a torch.Tensor or None.");
-        }
-    }
-
-    _get_feature_cov(x_ptr, running_cov_ptr, B, C, D, I, training, momentum, cov_ptr);
-
     // Upper triangle Cholesky decomposition of covariance matrix: U^T U = Cov
     // eye = eps * torch.eye(I, device=cov.device, dtype=cov.dtype).unsqueeze(0)
     // Modified the scale of eps to help prevent the occurence of negative-definite matrices
     // 1e-5 may not fit the scale of matrices with large numbers
 
-    // alignas(64) float eye[C * I * I];
+    alignas(64) float eye[C * I * I];
 
-    // for (int c = 0; c < C; c++) {
-    //     float max_value = __FLT_MIN__; // Use FLT_MAX from <cfloat> for float max value
-    //     for (int i = 0; i < I; i++) {
-    //         for (int i2 = 0; i2 < I; i2++) {
-    //             max_value = std::max(max_value, cov_ptr[c * I * I + i * I + i2]);
-    //         }
-    //     }
-    //     for (int i = 0; i < I; i++) {
-    //         for (int i2 = 0; i2 < I; i2++) {
-    //             if (i == i2) {
-    //                 eye[c * I * I + i * I + i2] = cov_ptr[c * I * I + i * I + i2] +
-    //                 max_value*eps;
-    //             } else {
-    //                 eye[c * I * I + i * I + i2] = cov_ptr[c * I * I + i * I + i2];
-    //             }
-    //         }
-    //     }
-    // }
+    auto U = torch::empty({C, I, I}, x.options());
+    float *U_ptr = U.mutable_data_ptr<float>();
 
-    return cov;
+    for (int c = 0; c < C; c++) {
+        float max_value = __FLT_MIN__;  // Use FLT_MAX from <cfloat> for float max value
+        for (int i = 0; i < I; i++) {
+            for (int i2 = 0; i2 < I; i2++) {
+                max_value = std::max(max_value, cov_ptr[c * I * I + i * I + i2]);
+            }
+        }
+        for (int i = 0; i < I; i++) {
+            for (int i2 = 0; i2 < I; i2++) {
+                if (i == i2) {
+                    eye[c * I * I + i * I + i2] = cov_ptr[c * I * I + i * I + i2] + max_value * eps;
+                } else {
+                    eye[c * I * I + i * I + i2] = cov_ptr[c * I * I + i * I + i2];
+                }
+            }
+        }
+        // Cholesky decomposition
+        cholesky(&eye[c * I * I], I, &U_ptr[c * I * I]);
+    }
+
+    return U;
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {

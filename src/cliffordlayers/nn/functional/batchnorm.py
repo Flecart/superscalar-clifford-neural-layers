@@ -6,7 +6,7 @@ from typing import Optional, Union
 
 import torch
 import torch.nn as nn
-from cliffordlayers._backend._cliffordnorms import _get_feature_cov, _get_feature_mean
+from cliffordlayers._backend._cliffordnorms import _whiten_data, _get_feature_cov, _get_feature_mean
 
 
 def whiten_data(
@@ -44,37 +44,20 @@ def whiten_data(
         raise ValueError(f"Running_mean expected to be none, or of shape ({I}, {C}).")
     if not (running_cov is None or running_cov.shape == (I, I, C)):
         raise ValueError(f"Running_cov expected to be none, or of shape ({I}, {I}, {C}).")
-    # if training or running_mean is None:
-    #     mean = x.mean(dim=(B_dim, *D_dims))
-    #     if running_mean is not None:
-    #         running_mean += momentum * (mean.data.permute(1, 0) - running_mean)
-    # else:
-    #     mean = running_mean.permute(1, 0)
+
     x = _get_feature_mean(x, training, running_mean, momentum)
-    # Get feature covariance.
-    # x = x - mean.reshape(*shape, I)
-    # if training or running_cov is None:
-    #     # B, C, *D, I -> C, I, B, *D
-    #     X = x.permute(C_dim, I_dim, B_dim, *D_dims).flatten(2, -1)
-    #     # Covariance XX^T matrix of shape C x I x I
-    #     cov = torch.matmul(X, X.transpose(-1, -2)) / X.shape[-1]
-    #     if running_cov is not None:
-    #         running_cov += momentum * (cov.data.permute(1, 2, 0) - running_cov)
-
-    # else:
-    #     cov = running_cov.permute(2, 0, 1)
-
     cov = _get_feature_cov(x, training, running_cov, momentum)
 
     # Upper triangle Cholesky decomposition of covariance matrix: U^T U = Cov
     # eye = eps * torch.eye(I, device=cov.device, dtype=cov.dtype).unsqueeze(0)
     # Modified the scale of eps to help prevent the occurence of negative-definite matrices
     # 1e-5 may not fit the scale of matrices with large numbers
-    max_values = torch.amax(cov, dim=(1, 2))
-    A = torch.eye(cov.shape[-1], device=cov.device, dtype=cov.dtype)
-    eye = eps * torch.einsum("ij,k->kij", A, max_values)
-    U = torch.linalg.cholesky(cov + eye).mH
-    print(U.shape, cov.shape, eye.shape, x.shape)
+    # max_values = torch.amax(cov, dim=(1, 2))
+    # A = torch.eye(cov.shape[-1], device=cov.device, dtype=cov.dtype)
+    # eye = eps * torch.einsum("ij,k->kij", A, max_values)
+    # U = torch.linalg.cholesky(cov + eye).mH
+    U = _whiten_data(x, cov, eps)
+    print(U.shape, cov.shape, x.shape)
     # Invert Cholesky decomposition, returns tensor of shape [B, C, *D, I]
     x_whiten = torch.linalg.solve_triangular(
         U.reshape(*shape, I, I),
