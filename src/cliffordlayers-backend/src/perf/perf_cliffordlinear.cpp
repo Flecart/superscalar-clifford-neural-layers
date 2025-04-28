@@ -61,7 +61,6 @@ float perf_cliffordlinear(const int runs, const int burn_in, const int n) {
 #endif
 #ifdef __aarch64__
 #ifdef PMU
-    std::cout << "Timing with PMU" << std::endl;
     kperf_init();
     struct performance_counters startperf, endperf;
     long cycles = 0;
@@ -74,7 +73,6 @@ float perf_cliffordlinear(const int runs, const int burn_in, const int n) {
     }
 
 #else
-    std::cout << "Timing with VCT" << std::endl;
     TIMESTAMP start, cycles = 0;
     for (int run = 0; run < runs; run++) {
         start = start_vct();

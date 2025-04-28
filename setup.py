@@ -30,6 +30,7 @@ debug_compile_args = ["-g", "-O0", "-fsanitize=address", "-fno-omit-frame-pointe
 debug_link_args = ["-fsanitize=address"]
 
 # Enable PMU (only on mac M architecture)
+benchmark_compile_args = None
 if platform.system() == "Darwin" and platform.machine() == "arm64":
     benchmark_compile_args = ["-DPMU"]
 

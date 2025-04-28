@@ -1,21 +1,19 @@
-import os
-import math
-import subprocess
 from pathlib import Path
 from typing import List, Optional
+from datatypes import Results
 
 import git
 import numpy as np
-import pandas as pd
 import matplotlib.pyplot as plt
-plt.rcParams.update({'font.size': 12})
 
-from datatypes import Results,Config
+plt.rcParams.update({"font.size": 12})
+
 
 def get_git_commit_hash() -> str:
     repo = git.Repo(search_parent_directories=True)
     commit_hash = repo.head.object.hexsha
     return commit_hash
+
 
 def plot_performances(
     plot_title: str,
@@ -24,7 +22,7 @@ def plot_performances(
     labels: List[str],
     colors: List[str],
     markers: List[str],
-    filepath: Optional[Path] = None
+    filepath: Optional[Path] = None,
 ) -> None:
     """
     Plot performance curves against input sizes and save or display the plot.
@@ -44,26 +42,27 @@ def plot_performances(
     """
     plt.figure(figsize=(8, 6), dpi=180)
     for i, performance_array in enumerate(performance_arrays):
-        plt.plot(n_values, performance_array, marker=markers[i], linestyle='-', color=colors[i])
+        plt.plot(n_values, performance_array, marker=markers[i], linestyle="-", color=colors[i])
         plt.text(
             n_values[-1],
             performance_array[-1],
             f" {labels[i]}",
             verticalalignment="bottom",
             color=colors[i],
-            fontsize=12
+            fontsize=12,
         )
 
-    plt.title(plot_title, fontsize=12, loc='left')
-    plt.xlabel(r'$n = \text{input size}$')
+    plt.title(plot_title, fontsize=12, loc="left")
+    plt.xlabel(r"$n = \text{input size}$")
     plt.xticks(n_values)
-    plt.ylabel('Performance          \n (flops/cycle)          ', rotation=0, labelpad=25, fontsize=12)
+    plt.ylabel("Performance          \n (flops/cycle)          ", rotation=0, labelpad=25, fontsize=12)
     plt.tight_layout()
     plt.grid(True)
     if filepath:
         plt.savefig(filepath)
     else:
         plt.show()
+
 
 def generate_report(results: Results, save_dir=None):
     save_dir = Path(save_dir) if isinstance(save_dir, str) else save_dir
@@ -75,5 +74,5 @@ def generate_report(results: Results, save_dir=None):
             labels=["baseline"],
             colors=["darkblue"],
             markers=["o"],
-            filepath=save_dir / name if save_dir else None
+            filepath=save_dir / name if save_dir else None,
         )
