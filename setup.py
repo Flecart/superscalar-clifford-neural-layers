@@ -27,6 +27,8 @@ includes_path = os.path.abspath(os.path.join("src", "cliffordlayers-backend", "i
 
 debug_compile_args = ["-g", "-O0", "-fsanitize=address", "-fno-omit-frame-pointer"]
 debug_link_args = ["-fsanitize=address"]
+# Flag to enable PMU but doesn't work, even when doing sudo python benchmark.py
+benchmark_compile_args = ["-DPMU"]
 
 setuptools.setup(
     ext_modules=[
@@ -54,16 +56,19 @@ setuptools.setup(
             name="cliffordlayers._backend._perf._cliffordlinear",
             sources=[cliffordlinear_perf_path, cliffordlinear_core_path],
             include_dirs=[includes_path],
+            extra_compile_args=benchmark_compile_args,
         ),
         CppExtension(
             name="cliffordlayers._backend._perf._cliffordkernels",
             sources=[cliffordkernels_perf_path, cliffordkernels_core_path],
             include_dirs=[includes_path],
+            extra_compile_args=benchmark_compile_args,
         ),
         CppExtension(
             name="cliffordlayers._backend._perf._cliffordactivations",
             sources=[cliffordactivations_pref_path, cliffordactivations_core_path],
             include_dirs=[includes_path],
+            extra_compile_args=benchmark_compile_args,
         ),
     ],
     cmdclass={"build_ext": BuildExtension},
