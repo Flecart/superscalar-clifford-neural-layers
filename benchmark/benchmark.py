@@ -1,36 +1,24 @@
 import json
-
 import argparse
-from typing import List
-
-from numpy import conj
-import torch  # noqa: F401
-from tqdm import tqdm
-
-
 from datatypes import Config, Results
-from performance_plot import generate_report
-from config import FUNCTION_TO_BENCHMARK,FUNCTION_TO_FLOPS
 
+import torch  # noqa: F401
+
+from performance_plot import generate_report
+from config import FUNCTION_TO_BENCHMARK, FUNCTION_TO_FLOPS
 
 
 def benchmarks(config: Config) -> Results:
-    performance : Results = Results(
+    performance: Results = Results(
         config=config,
         results={},
     )
     performance.results = {
-        name: [
-            FUNCTION_TO_FLOPS[name](i)/func(config.runs, config.burn_in_steps, i)
-            for i in config.n
-        ]
+        name: [FUNCTION_TO_FLOPS[name](i) / func(config.runs, config.burn_in_steps, i) for i in config.n]
         for name, func in FUNCTION_TO_BENCHMARK.items()
         if name in config.functions
     }
     return performance
-
-
-
 
 
 if __name__ == "__main__":

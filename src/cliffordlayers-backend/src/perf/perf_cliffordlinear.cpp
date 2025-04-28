@@ -65,7 +65,7 @@ float perf_cliffordlinear(const int runs, const int burn_in, const int n) {
     kperf_init();
     struct performance_counters startperf, endperf;
     long cycles = 0;
-    for (i = 0; i < runs; ++i) {
+    for (int run = 0; run < runs; run++) {
         startperf = kperf_get_counters();
         _clifford_linear_forward(input, kernel, output, in_channels, out_channels, batch_size,
                                  n_blades, bias);

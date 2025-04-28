@@ -49,7 +49,7 @@ float perf_clifford_g3_sum_vsilu(const int runs, const int burn_in, const int n)
     kperf_init();
     struct performance_counters startperf, endperf;
     long cycles = 0;
-    for (i = 0; i < runs; ++i) {
+    for (int run = 0; run < runs; run++) {
         startperf = kperf_get_counters();
         _clifford_g3_sum_vsilu(input, output, total_elements, last_dim_size);
         endperf = kperf_get_counters();
@@ -100,7 +100,7 @@ float perf_clifford_g3_mean_vsilu(const int runs, const int burn_in, const int n
     kperf_init();
     struct performance_counters startperf, endperf;
     long cycles = 0;
-    for (i = 0; i < runs; ++i) {
+    for (int run = 0; run < runs; run++) {
         startperf = kperf_get_counters();
         _clifford_g3_mean_vsilu(input, output, total_elements, last_dim_size);
         endperf = kperf_get_counters();
@@ -165,7 +165,7 @@ float perf_clifford_g3_linear_vsilu(const int runs, const int burn_in, const int
     kperf_init();
     struct performance_counters startperf, endperf;
     long cycles = 0;
-    for (i = 0; i < runs; ++i) {
+    for (int run = 0; run < runs; run++) {
         startperf = kperf_get_counters();
         _clifford_g3_linear_vsilu(input, conv_weights, conv_bias, output, batch_size, channel_size,
                                   D, H);

@@ -59,7 +59,7 @@ float perf_get_1d_clifford_kernel(const int runs, const int burn_in, const int n
     kperf_init();
     struct performance_counters startperf, endperf;
     long cycles = 0;
-    for (i = 0; i < runs; ++i) {
+    for (int run = 0; run < runs; run++) {
         startperf = kperf_get_counters();
         _get_1d_clifford_kernel(I, O, g, w, kernel);
         endperf = kperf_get_counters();
@@ -122,7 +122,7 @@ float perf_get_2d_clifford_kernel(const int runs, const int burn_in, const int n
     kperf_init();
     struct performance_counters startperf, endperf;
     long cycles = 0;
-    for (i = 0; i < runs; ++i) {
+    for (int run = 0; run < runs; run++) {
         startperf = kperf_get_counters();
         _get_2d_clifford_kernel(I, O, g, w, kernel);
         endperf = kperf_get_counters();
@@ -185,7 +185,7 @@ float perf_get_3d_clifford_kernel(const int runs, const int burn_in, const int n
     kperf_init();
     struct performance_counters startperf, endperf;
     long cycles = 0;
-    for (i = 0; i < runs; ++i) {
+    for (int run = 0; run < runs; run++) {
         startperf = kperf_get_counters();
         _get_3d_clifford_kernel(I, O, g, w, kernel);
         endperf = kperf_get_counters();

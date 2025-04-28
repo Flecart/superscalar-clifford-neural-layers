@@ -1,4 +1,5 @@
 import os
+import platform
 import setuptools
 from torch.utils.cpp_extension import BuildExtension, CppExtension
 
@@ -27,8 +28,10 @@ includes_path = os.path.abspath(os.path.join("src", "cliffordlayers-backend", "i
 
 debug_compile_args = ["-g", "-O0", "-fsanitize=address", "-fno-omit-frame-pointer"]
 debug_link_args = ["-fsanitize=address"]
-# Flag to enable PMU but doesn't work, even when doing sudo python benchmark.py
-benchmark_compile_args = ["-DPMU"]
+
+# Enable PMU (only on mac M architecture)
+if platform.system() == "Darwin" and platform.machine() == "arm64":
+    benchmark_compile_args = ["-DPMU"]
 
 setuptools.setup(
     ext_modules=[
