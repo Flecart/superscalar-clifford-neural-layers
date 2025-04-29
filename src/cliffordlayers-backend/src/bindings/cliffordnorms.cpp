@@ -140,6 +140,46 @@ torch::Tensor get_feature_cov(torch::Tensor x, bool training = true,
     return cov;
 }
 
+torch::Tensor chol_solve_triangular(torch::Tensor x, torch::Tensor cov, double eps = 1e-5) {
+    /**
+     * Computes:
+     * x_whiten = torch.linalg.solve_triangular(
+     *     U.reshape(*shape, I, I),
+     *     x.unsqueeze(-1),
+     *     upper=True,
+     * ).squeeze(-1)
+     */
+    auto output = torch::empty_like(x);
+    float *output_ptr = output.mutable_data_ptr<float>();
+    const float *x_ptr = x.const_data_ptr<float>();
+    const float *cov_ptr = cov.const_data_ptr<float>();
+    auto x_sizes = x.sizes();
+    auto B = x_sizes[0];
+    auto C = x_sizes[1];
+    auto D = 1;
+    auto I = x.size(-1);
+    auto U = torch::empty({C, I, I}, x.options());
+    float *U_ptr = U.mutable_data_ptr<float>();
+
+    _chol_solve_triangular(cov_ptr, x_ptr, B, C, D, I, U_ptr, output_ptr, eps);
+
+    std::vector<int64_t> x_perm(x.dim() + 1);
+    x_perm[0] = 1;
+    x_perm[1] = C;
+    for (int i = 2; i < x.dim() - 1; i++) {
+        x_perm[i] = 1;
+    }
+    x_perm[x.dim() - 1] = I;
+    x_perm[x.dim()] = I;
+
+    // solve_triangular pytorch implementation:
+    // Ask TA if we should try to implement this ourselves.
+    auto x_whiten =
+        torch::linalg_solve_triangular(U.reshape(x_perm), x.unsqueeze(-1), true).squeeze(-1);
+
+    return x_whiten;
+}
+
 torch::Tensor whiten_data(torch::Tensor x, bool training = true,
                           // Use py::object to accept None, then convert to tensor or undefined
                           py::object py_running_mean = py::none(),
@@ -223,4 +263,6 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
           "Feature mean intermediated utility for whiten_data");
     m.def("_get_feature_cov", &get_feature_cov,
           "Feature covariance intermediated utility for whiten_data");
+    m.def("_chol_solve_triangular", &chol_solve_triangular,
+          "Cholesky solve triangular utility for whiten_data");
 }

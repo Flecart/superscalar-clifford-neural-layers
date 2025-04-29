@@ -6,6 +6,8 @@ import torch
 from cliffordlayers.nn.functional.batchnorm import (
     clifford_batch_norm,
     complex_batch_norm,
+    whiten_data,
+    _whiten_data,
 )
 from cliffordlayers.nn.modules.batchnorm import (
     CliffordBatchNorm1d,
@@ -14,6 +16,22 @@ from cliffordlayers.nn.modules.batchnorm import (
     ComplexBatchNorm1d,
 )
 from cliffordlayers.signature import CliffordSignature
+
+
+def test_whiten_data():
+    channels = 16
+    x = torch.randn(1, channels, 64, 2)
+
+    x_norm_valid = whiten_data(
+        x,
+        training=False,
+    )
+    x_norm = _whiten_data(
+        x,
+        training=False,
+    )
+
+    torch.testing.assert_close(x_norm, x_norm_valid)
 
 
 def test_clifford_batchnorm1d_vs_complex_batchnorm():

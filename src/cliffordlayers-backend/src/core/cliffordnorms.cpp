@@ -148,7 +148,23 @@ void _get_feature_cov(const float *x_ptr, float *running_cov_ptr, const int B, c
     }
 }
 
-int batch_triangular_solve_no_lib(const float *U,  // shape [1 C, 1 L L]
+void invert_upper_triangular(const float *U, int n, float *V_ptr) {
+    for (int i = n - 1; i >= 0; i--) {
+        double diagonalElement = U[i * n + i];
+        for (int j = 0; j < n; j++) {
+            // use scalar replacement here when you optimize this.
+            V_ptr[i * n + j] /= diagonalElement;
+        }
+        for (int j = i - 1; j >= 0; j--) {
+            double multiplier = U[j * n + i];
+            for (int k = 0; k < n; k++) {
+                V_ptr[j * n + k] -= multiplier * V_ptr[i * n + k];
+            }
+        }
+    }
+}
+
+int batch_triangular_solve_no_lib(const float *U,  // shape [1, C, 1 L L]
                                   const float *x,  // shape [B, C, *D, L,1]
                                   int B, int C, int D, int L,
                                   float *out  // like x
@@ -163,33 +179,24 @@ int batch_triangular_solve_no_lib(const float *U,  // shape [1 C, 1 L L]
      *
      */
 
-    // The triangular solve operates on the last two dimensions (LxL for U, Lx1 for x)
-    int stride_U_c = (int)L * L;
-    int stride_x_d = (int)L;
-    int stride_x_c = (int)D * L;
-    int stride_x_b = (int)C * D * L;
-
-    for (int b = 0; b < B; ++b) {
-        for (int c = 0; c < C; ++c) {
-            for (int d = 0; d < D; ++d) {
-                const float *U_batch_start = U + c * stride_U_c;
-                const float *x_batch_start = x + b * stride_x_b + c * stride_x_c + d * stride_x_d;
-                for (int i = L - 1; i >= 0; --i) {
-                    double u_ii = *(U_batch_start + i * L + i);
-                    double rhs_i = *(x_batch_start + i);
-                    double sum_of_terms = 0.0;
-                    for (int j = i + 1; j < L; ++j) {
-                        sum_of_terms += (*(U_batch_start + i * L + j)) * (*(x_batch_start + j));
+    for (int c = 0; c < C; c++) {
+        alignas(64) float U_inv[L * L];
+        invert_upper_triangular(&U[c * L * L], L, U_inv);
+        for (int b = 0; b < B; b++) {
+            for (int d = 0; d < D; d++) {
+                // now we can start the multiplication, and see if this works.
+                for (int l1 = 0; l1 < L; l1++) {
+                    double sum = 0.0f;
+                    for (int l2 = 0; l2 < L; l2++) {
+                        int idx = b * C * D * L + c * D * L + d * L + l2;
+                        sum += U_inv[l1 * L + l2] * x[idx];
                     }
-
-                    double solution_i = (rhs_i - sum_of_terms) / u_ii;
-
-                    *(x_batch_start - x + out + i) = solution_i;
+                    int idx = b * C * D * L + c * D * L + d * L + l1;
+                    out[idx] = sum;
                 }
             }
         }
     }
-
     return 0;  // Indicate success
 }
 
