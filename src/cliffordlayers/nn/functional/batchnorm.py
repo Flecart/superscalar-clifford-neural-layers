@@ -233,6 +233,7 @@ def clifford_batch_norm(
         weight_idx = list(range(weight.dim()))
         # TODO: weight multiplication should be changed to geometric product.
         weight = weight.permute(*weight_idx[2:], *weight_idx[:2])
+        print(weight.shape, x_norm[..., None].shape, bias.shape)
         x_norm = weight.matmul(x_norm[..., None]).squeeze(-1) + bias.reshape(*shape, I)
 
     return x_norm

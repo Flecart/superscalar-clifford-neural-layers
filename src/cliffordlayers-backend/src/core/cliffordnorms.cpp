@@ -270,3 +270,22 @@ void _chol_solve_triangular(const float *cov_ptr, const float *x_ptr, int B, int
 
     batch_triangular_solve_no_lib(U_ptr, x_ptr, B, C, D, I, output_ptr);
 }
+
+void _matmul(const float *x_ptr, const float *w_ptr, const float *b_ptr, const int B, const int C,
+             const int D, const int I, float *output_ptr) {
+    for (int b = 0; b < B; b++) {
+        for (int c = 0; c < C; c++) {
+            for (int d = 0; d < D; d++) {
+                for (int i = 0; i < I; i++) {
+                    double sum = 0.0f;
+                    for (int i2 = 0; i2 < I; i2++) {
+                        int idx = b * C * D * I + c * D * I + d * I + i2;
+                        sum += x_ptr[idx] * w_ptr[c * I * I + i * I + i2];
+                    }
+                    int idx = b * C * D * I + c * D * I + d * I + i;
+                    output_ptr[idx] = sum;  // + b_ptr[c * I + i];
+                }
+            }
+        }
+    }
+}

@@ -256,6 +256,29 @@ torch::Tensor whiten_data(torch::Tensor x, bool training = true,
     return output;
 }
 
+torch::Tensor matmul(torch::Tensor x, torch::Tensor weight, torch::Tensor bias) {
+    // here weight has dimensions 1, C, 1..., I, I
+    const float *x_ptr = x.const_data_ptr<float>();
+    const float *w_ptr = weight.const_data_ptr<float>();
+    const float *b_ptr = bias.const_data_ptr<float>();
+
+    const int B = x.size(0);
+    const int C = x.size(1);
+    int _D = 1;
+    for (int i = 2; i < x.dim() - 1; i++) {
+        _D *= x.size(i);
+    }
+    const int D = _D;
+    const int I = x.size(-1);
+
+    auto output = torch::empty_like(x);
+    float *output_ptr = output.mutable_data_ptr<float>();
+
+    _matmul(x_ptr, w_ptr, b_ptr, B, C, D, I, output_ptr);
+
+    return output;
+}
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def("_clifford_g3_group_norm", &clifford_g3_group_norm, "Clifford g3 group normalization");
     m.def("_whiten_data", &whiten_data, "Data whitening utility");
@@ -265,4 +288,5 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
           "Feature covariance intermediated utility for whiten_data");
     m.def("_chol_solve_triangular", &chol_solve_triangular,
           "Cholesky solve triangular utility for whiten_data");
+    m.def("_matmul", &matmul, "Matrix multiplication utility for whiten_data");
 }

@@ -17,6 +17,27 @@ from cliffordlayers.nn.modules.batchnorm import (
 )
 from cliffordlayers.signature import CliffordSignature
 
+from cliffordlayers._backend._cliffordnorms import _matmul
+
+
+def test_matmul():
+    """
+    Generate vectors of size:
+    torch.Size([1, 32, 1, 1, 2, 2]) torch.Size([1, 32, 2, 8, 2, 1]) torch.Size([1, 32, 1, 1, 2])
+    """
+    weight = torch.randn(1, 32, 1, 1, 2, 2)
+    x = torch.randn(4, 32, 2, 8, 2, 1)
+    bias = torch.randn(1, 32, 1, 1, 2)
+
+    # Check that the output shape is correct
+    out = _matmul(x, weight, bias).squeeze(-1)
+
+    assert out.shape == (4, 32, 2, 8, 2)
+
+    out_true = weight.matmul(x).squeeze(-1)  # + bias
+    assert out.shape == out_true.shape
+    torch.testing.assert_close(out, out_true)
+
 
 def test_whiten_data():
     channels = 16

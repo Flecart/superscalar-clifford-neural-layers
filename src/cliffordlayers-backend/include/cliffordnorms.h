@@ -16,6 +16,7 @@ void _get_feature_cov(const float *x_ptr, float *running_cov_ptr, const int B, c
 void _chol_solve_triangular(const float *cov_ptr, const float *x_ptr, int B, int C, int D, int I,
                             float *U_ptr, float *output_ptr, double eps);
 
-void _whiten_data();
+void _matmul(const float *x_ptr, const float *w_ptr, const float *b_ptr, const int B, const int C,
+             const int D, const int I, float *output_ptr);
 
 #endif /* CLIFFORD_NORMS_H */
