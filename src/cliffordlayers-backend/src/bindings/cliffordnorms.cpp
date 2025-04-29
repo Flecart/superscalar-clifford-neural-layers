@@ -2,6 +2,7 @@
 
 #include <pybind11/pybind11.h>
 #include <torch/extension.h>
+// #include <torch/linalg.h>
 
 #include <climits>
 
@@ -111,12 +112,17 @@ torch::Tensor get_feature_cov(torch::Tensor x, bool training = true,
         D *= x_sizes[i];
         x_perm[i + 1] = i;
     }
-
     // I don't know if we should put this into C code...
-    auto X = x.permute(x_perm).flatten(
-        2, -1);  // flatten should copy data around if not correct row order.
+
+    auto X = x.permute(x_perm).contiguous().flatten(
+        2, -1);  // contiguous + flatten should copy data around if not correct row order.
 
     const float *x_ptr = X.const_data_ptr<float>();
+    // std::cout << "val2 " << X[0][1][0] << std::endl;
+    // std::cout << "cc " << xx[0 + B * D] << std::endl;
+    // std::cout << "ccx " << xx[0 + 1] << std::endl;
+    // std::cout << "cc2 " << x_ptr[0 + B * D] << std::endl;
+
     if (!py_running_cov.is_none()) {
         try {
             running_cov = py_running_cov.cast<torch::Tensor>();
@@ -126,7 +132,11 @@ torch::Tensor get_feature_cov(torch::Tensor x, bool training = true,
         }
     }
 
+    // if (training || running_cov_ptr == nullptr) {
     _get_feature_cov(x_ptr, running_cov_ptr, B, C, D, I, training, momentum, cov_ptr);
+    // } else {
+    //     cov = running_cov.permute({2, 0, 1});
+    // }
     return cov;
 }
 
@@ -194,8 +204,14 @@ torch::Tensor whiten_data(torch::Tensor x, bool training = true,
     float *output_ptr = output.mutable_data_ptr<float>();
     auto U = torch::empty({C, I, I}, x.options());
     float *U_ptr = U.mutable_data_ptr<float>();
-
+    // part that could be optimized but we do not.
     _chol_solve_triangular(cov_ptr, x_ptr_new, B, C, D, I, U_ptr, output_ptr, eps);
+
+    // I was trying to implement this part in CPP
+    // auto eye = eps * torch::einsum("ij,k->kij", {A, max_values});
+    // auto U = torch::linalg_cholesky(cov + eye).t();
+    // auto x_whiten = torch::linalg::solve_triangular(
+    //     U.reshape({C, I, I}), x.unsqueeze(-1), /*upper=*/true, true, false);
 
     return output;
 }

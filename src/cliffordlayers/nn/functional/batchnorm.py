@@ -6,7 +6,7 @@ from typing import Optional, Union
 
 import torch
 import torch.nn as nn
-from cliffordlayers._backend._cliffordnorms import _whiten_data
+from cliffordlayers._backend._cliffordnorms import _whiten_data, _get_feature_mean, _get_feature_cov
 
 
 def whiten_data(
@@ -42,27 +42,31 @@ def whiten_data(
     # Get feature mean.
     if not (running_mean is None or running_mean.shape == (I, C)):
         raise ValueError(f"Running_mean expected to be none, or of shape ({I}, {C}).")
-    if training or running_mean is None:
-        mean = x.mean(dim=(B_dim, *D_dims))
-        if running_mean is not None:
-            running_mean += momentum * (mean.data.permute(1, 0) - running_mean)
-    else:
-        mean = running_mean.permute(1, 0)
+    # if training or running_mean is None:
+    #     mean = x.mean(dim=(B_dim, *D_dims))
+    #     if running_mean is not None:
+    #         running_mean += momentum * (mean.data.permute(1, 0) - running_mean)
+    # else:
+    #     mean = running_mean.permute(1, 0)
+
+    x = _get_feature_mean(x, training, running_mean, momentum)
 
     # Get feature covariance.
-    x = x - mean.reshape(*shape, I)
+    # x = x - mean.reshape(*shape, I)
     if not (running_cov is None or running_cov.shape == (I, I, C)):
         raise ValueError(f"Running_cov expected to be none, or of shape ({I}, {I}, {C}).")
-    if training or running_cov is None:
-        # B, C, *D, I -> C, I, B, *D
-        X = x.permute(C_dim, I_dim, B_dim, *D_dims).flatten(2, -1)
-        # Covariance XX^T matrix of shape C x I x I
-        cov = torch.matmul(X, X.transpose(-1, -2)) / X.shape[-1]
-        if running_cov is not None:
-            running_cov += momentum * (cov.data.permute(1, 2, 0) - running_cov)
+    # if training or running_cov is None:
+    #     # B, C, *D, I -> C, I, B, *D
+    #     X = x.permute(C_dim, I_dim, B_dim, *D_dims).flatten(2, -1)
+    #     print(X.shape, X.shape[-1], x.shape)
+    #     cov = torch.matmul(X, X.transpose(-1, -2)) / X.shape[-1]
+    #     assert torch.allclose(cov, cov2, atol=1e-5)
+    #     if running_cov is not None:
+    #         running_cov += momentum * (cov.data.permute(1, 2, 0) - running_cov)
 
-    else:
-        cov = running_cov.permute(2, 0, 1)
+    # else:
+    #     cov = running_cov.permute(2, 0, 1)
+    cov = _get_feature_cov(x, training, running_cov, momentum)
 
     # Upper triangle Cholesky decomposition of covariance matrix: U^T U = Cov
     # eye = eps * torch.eye(I, device=cov.device, dtype=cov.dtype).unsqueeze(0)
@@ -131,7 +135,7 @@ def complex_batch_norm(
     assert I == 2
 
     # Whiten and apply affine transformation.
-    x_norm = _whiten_data(
+    x_norm = whiten_data(
         x,
         training,
         running_mean,
@@ -190,7 +194,7 @@ def clifford_batch_norm(
     # Whiten and apply affine transformation
     _, C, *_, I = x.shape
     assert I == n_blades
-    x_norm = _whiten_data(
+    x_norm = whiten_data(
         x,
         training,
         running_mean,
