@@ -256,7 +256,7 @@ torch::Tensor whiten_data(torch::Tensor x, bool training = true,
     return output;
 }
 
-torch::Tensor matmul(torch::Tensor x, torch::Tensor weight, torch::Tensor bias) {
+torch::Tensor matmul(torch::Tensor weight, torch::Tensor x, torch::Tensor bias) {
     // here weight has dimensions 1, C, 1..., I, I
     const float *x_ptr = x.const_data_ptr<float>();
     const float *w_ptr = weight.const_data_ptr<float>();

@@ -280,10 +280,10 @@ void _matmul(const float *x_ptr, const float *w_ptr, const float *b_ptr, const i
                     double sum = 0.0f;
                     for (int i2 = 0; i2 < I; i2++) {
                         int idx = b * C * D * I + c * D * I + d * I + i2;
-                        sum += x_ptr[idx] * w_ptr[c * I * I + i * I + i2];
+                        sum += w_ptr[c * I * I + i * I + i2] * x_ptr[idx];
                     }
                     int idx = b * C * D * I + c * D * I + d * I + i;
-                    output_ptr[idx] = sum;  // + b_ptr[c * I + i];
+                    output_ptr[idx] = sum + b_ptr[c * I + i];
                 }
             }
         }

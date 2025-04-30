@@ -6,7 +6,7 @@ from typing import Optional, Union
 
 import torch
 import torch.nn as nn
-from cliffordlayers._backend._cliffordnorms import _chol_solve_triangular, _get_feature_mean, _get_feature_cov
+from cliffordlayers._backend._cliffordnorms import _matmul, _chol_solve_triangular, _get_feature_mean, _get_feature_cov
 
 
 def whiten_data(
@@ -221,7 +221,6 @@ def clifford_batch_norm(
         momentum,
         eps,
     )
-    # print(x_boh.shape)
     if weight is not None and bias is not None:
         # Check if weight and bias tensors are of correct shape.
         assert weight.shape == (I, I, C)
@@ -233,7 +232,12 @@ def clifford_batch_norm(
         weight_idx = list(range(weight.dim()))
         # TODO: weight multiplication should be changed to geometric product.
         weight = weight.permute(*weight_idx[2:], *weight_idx[:2])
-        print(weight.shape, x_norm[..., None].shape, bias.shape)
+        # original line here
+        print("before", weight.shape, x_norm[..., None].shape, bias.shape)
         x_norm = weight.matmul(x_norm[..., None]).squeeze(-1) + bias.reshape(*shape, I)
+        # bias = bias.reshape(*shape, I)
+        # print("after", weight.shape, x_norm[..., None].shape, bias.shape)
+        # x_norm2 = _matmul(weight, x_norm, bias).squeeze(-1)
+        # torch.testing.assert_close(x_norm, x_norm2)
 
     return x_norm
