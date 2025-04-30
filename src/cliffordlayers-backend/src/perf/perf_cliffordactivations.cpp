@@ -4,7 +4,8 @@
 
 #include <vector>
 #include "cliffordactivations.h"
-#include "utils_benchmark.h"
+
+#include "benchmark_utils.h"
 
 
 

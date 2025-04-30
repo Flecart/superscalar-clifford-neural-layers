@@ -4,7 +4,7 @@
 
 #include "cliffordkernels.h"
 
-#include "utils_benchmark.h"
+#include "benchmark_utils.h"
 
 // FLOP = n*n
 std::vector<long long>perf_get_1d_clifford_kernel(const int runs, const int burn_in, const int n) {

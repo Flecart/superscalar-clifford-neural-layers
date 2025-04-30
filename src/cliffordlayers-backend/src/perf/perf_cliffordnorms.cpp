@@ -4,7 +4,7 @@
 
 #include "cliffordnorms.h"
 
-#include "utils_benchmark.h"
+#include "benchmark_utils.h"
 
 // FLOP = n*10*10 (10 * 2 + 1) =  n*10*10 (10 * 2 + 1)
 std::vector<long long>perf_clifford_g3_group_norm(const int runs, const int burn_in, const int n) {

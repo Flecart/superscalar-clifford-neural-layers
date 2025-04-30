@@ -4,8 +4,7 @@
 
 #include "cliffordlinear.h"
 
-#include "utils_benchmark.h"
-
+#include "benchmark_utils.h"
 
 // FLOP = bach_size * n_blades*in_channels  * out_channels * 2
 // = n * 4*8 * 8 * 2
