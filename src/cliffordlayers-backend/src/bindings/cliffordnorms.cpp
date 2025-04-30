@@ -5,18 +5,19 @@
 
 #include <climits>
 
+#include "utils.h"
+
 namespace py = pybind11;
 
 torch::Tensor clifford_g3_group_norm(torch::Tensor x, torch::Tensor weight, torch::Tensor bias,
                                      const int num_features) {
+    enforce_cpu_and_contiguous(x, weight, bias);
+
     const int N = x.size(0);
     const int G = x.size(1);
     const int D = x.size(2);
     const int I = x.size(3);
 
-    TORCH_CHECK(!x.is_cuda(),
-                "x must be a CPU tensor: group norm was called with cuda tensors, the "
-                "efficient computation should only be done for CPU tensors");
     auto output = torch::empty_like(x);
     const float *x_ptr = x.const_data_ptr<float>();
     const float *w_ptr = weight.const_data_ptr<float>();
@@ -31,6 +32,8 @@ torch::Tensor clifford_g3_group_norm(torch::Tensor x, torch::Tensor weight, torc
 torch::Tensor get_feature_mean(torch::Tensor x, bool training = true,
                                // Use py::object to accept None, then convert to tensor or undefined
                                py::object py_running_mean = py::none(), double momentum = 0.1) {
+    enforce_cpu_and_contiguous(x);
+
     torch::Tensor running_mean = torch::Tensor();
 
     const float *x_ptr = x.const_data_ptr<float>();
@@ -40,6 +43,7 @@ torch::Tensor get_feature_mean(torch::Tensor x, bool training = true,
     if (!py_running_mean.is_none()) {
         try {
             running_mean = py_running_mean.cast<torch::Tensor>();
+            enforce_cpu_and_contiguous(running_mean);
             running_mean_ptr = running_mean.mutable_data_ptr<float>();
         } catch (const py::cast_error &e) {
             throw std::runtime_error("Argument 'running_mean' must be a torch.Tensor or None.");
@@ -62,8 +66,9 @@ torch::Tensor get_feature_mean(torch::Tensor x, bool training = true,
 
 torch::Tensor get_feature_cov(torch::Tensor x, bool training = true,
                               py::object py_running_cov = py::none(), double momentum = 0.1) {
-    torch::Tensor running_cov = torch::Tensor();
+    enforce_cpu_and_contiguous(x);
 
+    torch::Tensor running_cov = torch::Tensor();
     float *running_cov_ptr = nullptr;
     auto cov = torch::empty({x.size(1), x.size(-1), x.size(-1)}, x.options());
     float *cov_ptr = cov.mutable_data_ptr<float>();
@@ -82,8 +87,8 @@ torch::Tensor get_feature_cov(torch::Tensor x, bool training = true,
         D *= x_sizes[i];
         x_perm[i + 1] = i;
     }
-    // I don't know if we should put this into C code...
 
+    // I don't know if we should put this into C code...
     auto X = x.permute(x_perm).contiguous().flatten(
         2, -1);  // contiguous + flatten should copy data around if not correct row order.
 
@@ -92,6 +97,7 @@ torch::Tensor get_feature_cov(torch::Tensor x, bool training = true,
     if (!py_running_cov.is_none()) {
         try {
             running_cov = py_running_cov.cast<torch::Tensor>();
+            enforce_cpu_and_contiguous(running_cov);
             running_cov_ptr = running_cov.mutable_data_ptr<float>();
         } catch (const py::cast_error &e) {
             throw std::runtime_error("Argument 'running_cov' must be a torch.Tensor or None.");
@@ -103,6 +109,8 @@ torch::Tensor get_feature_cov(torch::Tensor x, bool training = true,
 }
 
 torch::Tensor chol_solve_triangular(torch::Tensor x, torch::Tensor cov, double eps = 1e-5) {
+    enforce_cpu_and_contiguous(x, cov);
+
     auto output = torch::empty_like(x);
     float *output_ptr = output.mutable_data_ptr<float>();
     const float *x_ptr = x.const_data_ptr<float>();
@@ -136,6 +144,8 @@ torch::Tensor chol_solve_triangular(torch::Tensor x, torch::Tensor cov, double e
 
 // Optimization idea: weight is usually a sparse matrix, also bias!?!?
 torch::Tensor matmul(torch::Tensor weight, torch::Tensor x, torch::Tensor bias) {
+    enforce_cpu_and_contiguous(weight, x, bias);
+
     // here weight has dimensions 1, C, 1..., I, I
     const float *x_ptr = x.const_data_ptr<float>();
     const float *w_ptr = weight.const_data_ptr<float>();

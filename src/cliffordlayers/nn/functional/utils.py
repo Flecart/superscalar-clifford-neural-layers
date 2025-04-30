@@ -70,8 +70,6 @@ def _w_assert(
         w = torch.stack(list(w))
     else:
         raise ValueError("Unknown weight type.")
-
-    w = w.contiguous()  # required for backend
     return w
 
 

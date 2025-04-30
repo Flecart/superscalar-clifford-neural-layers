@@ -3,14 +3,14 @@
 #include <pybind11/pybind11.h>
 #include <torch/extension.h>
 
+#include "utils.h"
+
 namespace py = pybind11;
 
 torch::Tensor get_1d_clifford_kernel(torch::Tensor w, torch::Tensor g) {
-    // Get the dimensions of w
-    TORCH_CHECK(!w.is_cuda(),
-                "w must be a CPU tensor: clifford kernel was called with cuda tensors, "
-                "the efficient computation should only be done for CPU tensors");
+    enforce_cpu_and_contiguous(w, g);
 
+    // Get the dimensions of w
     int output_dim = w.dim() - 1;
     int64_t dims[output_dim];
     int O = w.size(1);
@@ -35,6 +35,8 @@ torch::Tensor get_1d_clifford_kernel(torch::Tensor w, torch::Tensor g) {
 }
 
 torch::Tensor get_2d_clifford_kernel(torch::Tensor w, torch::Tensor g) {
+    enforce_cpu_and_contiguous(w, g);
+
     // Get the dimensions of w
     int output_dim = w.dim() - 1;
     int64_t dims[output_dim];
@@ -60,6 +62,8 @@ torch::Tensor get_2d_clifford_kernel(torch::Tensor w, torch::Tensor g) {
 }
 
 torch::Tensor get_3d_clifford_kernel(torch::Tensor w, torch::Tensor g) {
+    enforce_cpu_and_contiguous(w, g);
+
     // Get the dimensions of w
     int output_dim = w.dim() - 1;
     int64_t dims[output_dim];

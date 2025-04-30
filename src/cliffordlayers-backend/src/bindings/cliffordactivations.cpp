@@ -3,12 +3,12 @@
 #include <pybind11/pybind11.h>
 #include <torch/extension.h>
 
+#include "utils.h"
+
 namespace py = pybind11;
 
 torch::Tensor clifford_g3_sum_vsilu(torch::Tensor x) {
-    TORCH_CHECK(!x.is_cuda(),
-                "x must be a CPU tensor: the efficient computation should only "
-                "be done for CPU tensors");
+    enforce_cpu_and_contiguous(x);
 
     const float *x_ptr = x.const_data_ptr<float>();
     auto output = torch::empty_like(x);
@@ -24,9 +24,7 @@ torch::Tensor clifford_g3_sum_vsilu(torch::Tensor x) {
 }
 
 torch::Tensor clifford_g3_mean_vsilu(torch::Tensor x) {
-    TORCH_CHECK(!x.is_cuda(),
-                "x must be a CPU tensor: the efficient computation should only "
-                "be done for CPU tensors");
+    enforce_cpu_and_contiguous(x);
 
     const float *x_ptr = x.const_data_ptr<float>();
     auto output = torch::empty_like(x);
@@ -43,9 +41,7 @@ torch::Tensor clifford_g3_mean_vsilu(torch::Tensor x) {
 
 torch::Tensor clifford_g3_linear_vsilu(torch::Tensor x, torch::Tensor conv_weights,
                                        torch::Tensor conv_bias) {
-    TORCH_CHECK(!x.is_cuda(),
-                "x must be a CPU tensor: the efficient computation should only "
-                "be done for CPU tensors");
+    enforce_cpu_and_contiguous(x, conv_weights, conv_bias);
 
     const float *x_ptr = x.const_data_ptr<float>();
     const float *conv_weights_ptr = conv_weights.const_data_ptr<float>();

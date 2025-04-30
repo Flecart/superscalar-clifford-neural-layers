@@ -171,7 +171,7 @@ void _matmul(const float *x_ptr, const float *w_ptr, const float *b_ptr, const i
         for (int c = 0; c < C; c++) {
             for (int d = 0; d < D; d++) {
                 for (int i = 0; i < I; i++) {
-                    double sum = 0.0f;
+                    float sum = 0.0f;
                     for (int i2 = 0; i2 < I; i2++) {
                         int idx = b * C * D * I + c * D * I + d * I + i2;
                         sum += w_ptr[c * I * I + i * I + i2] * x_ptr[idx];
