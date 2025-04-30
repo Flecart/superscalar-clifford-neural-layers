@@ -11,7 +11,7 @@ pkgs.mkShell rec {
     pkgs.python3Packages.numpy
     pkgs.python3Packages.matplotlib
     pkgs.gcc
-    pkgs.libclang
+    #pkgs.libclang
     pkgs.ruff
     pkgs.ninja
   ];
@@ -29,7 +29,7 @@ pkgs.mkShell rec {
     unset PIP_USER
 
     # Expose the necessary libraries for PyTorch compilation
-    export LD_LIBRARY_PATH=${pkgs.stdenv.cc.cc.lib}/lib/:$LD_LIBRARY_PATH
+    alias compile='python setup.py build_ext --inplace'
 
   '';
 }

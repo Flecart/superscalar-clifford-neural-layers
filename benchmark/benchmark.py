@@ -4,8 +4,8 @@ from datatypes import Config, Results
 
 import torch  # noqa: F401
 
-from performance_plot import generate_report
-from config import FUNCTION_TO_BENCHMARK, FUNCTION_TO_FLOPS
+from performance_plot import generate_full_report, generate_report
+from config import FUNCTION_TO_BENCHMARK, FUNCTION_TO_FLOPS, DEBUG
 
 
 def benchmarks(config: Config) -> Results:
@@ -25,9 +25,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Benchmarking script for Clifford Layers.")
     parser.add_argument("--burn_in_steps", type=int, default=10, help="Number of burn-in steps.")
     parser.add_argument("--runs", type=int, default=100, help="Number of runs for benchmarking.")
-    parser.add_argument("--n_min", type=int, default=2, help="Minimum value of N.")
-    parser.add_argument("--n_max", type=int, default=20, help="Maximum value of N.")
+    parser.add_argument("--n_min", type=int, default=5, help="Minimum value of N.")
+    parser.add_argument("--n_max", type=int, default=60, help="Maximum value of N.")
     parser.add_argument("--n_step", type=int, default=5, help="Maximum value of N.")
+    # parser.add_argument("--debug", action="store_true", help="debug mode")
     parser.add_argument(
         "--functions", nargs="+", default=FUNCTION_TO_BENCHMARK.keys(), help="List of functions to benchmark."
     )
@@ -40,7 +41,6 @@ if __name__ == "__main__":
             if sub_fun in fun:
                 function_to_benchmark.add(fun)
     function_to_benchmark = list(function_to_benchmark)
-
     config = Config(
         n=list(range(args.n_min, args.n_max, args.n_step)),
         burn_in_steps=args.burn_in_steps,
@@ -50,4 +50,4 @@ if __name__ == "__main__":
     if not args.plot:
         print(json.dumps(benchmarks(config).model_dump(), indent=2))
     else:
-        generate_report(benchmarks(config))
+        generate_full_report(benchmarks(config))

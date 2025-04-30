@@ -76,3 +76,56 @@ def generate_report(results: Results, save_dir=None):
             markers=["o"],
             filepath=save_dir / name if save_dir else None,
         )
+
+
+def generate_full_report(results: Results, output_filepath: Optional[str] = None) -> None:
+    """
+    Generate a full report with all performance plots in a single PDF or PNG file.
+    Each page contains two columns of plots.
+
+    Args:
+        results (Results): The results object containing performance data and configuration.
+        output_filepath (str): The file path to save the report (PDF or PNG).
+
+    Returns:
+        None
+    """
+    # Extract data from results
+    performance_data = results.results
+    n_values = np.array(results.config.n)
+
+    # Determine the number of plots and layout
+    num_plots = len(performance_data)
+    plots_per_row = 2
+    num_rows = (num_plots + plots_per_row - 1) // plots_per_row  # Ceiling division
+
+    dim_img = 20
+    fig, axes = plt.subplots(num_rows, plots_per_row, figsize=(2 * dim_img, dim_img * num_rows), dpi=50)
+    axes = axes.flatten()  # Flatten the axes array for easier indexing
+
+    # Plot each performance curve
+    for idx, (name, list_result) in enumerate(performance_data.items()):
+        ax = axes[idx]
+        performance_array = np.array(list_result)
+        ax.plot(n_values, performance_array, marker="o", linestyle="-", color="darkblue")
+        ax.set_title(name, fontsize=12, loc="left")
+        ax.set_xlabel(r"$n = \text{input size}$")
+        ax.set_xticks(n_values)
+        ax.set_ylabel("Performance\n(flops/cycle)", rotation=0, labelpad=25, fontsize=12)
+        ax.grid(True)
+
+    # Hide any unused subplots
+    for idx in range(num_plots, len(axes)):
+        fig.delaxes(axes[idx])
+
+    # Adjust layout
+    plt.tight_layout()
+
+    # Save or display the report
+
+    if output_filepath:
+        plt.savefig(output_filepath)
+    else:
+        plt.show()
+
+    plt.close(fig)

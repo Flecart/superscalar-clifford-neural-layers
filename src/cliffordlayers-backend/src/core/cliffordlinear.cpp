@@ -1,5 +1,6 @@
 #include "cliffordlinear.h"
 
+// FLOP = bach_size * n_blades*in_channels  * out_channels * 2
 void _clifford_linear_forward(const float *input, const float *kernel, float *output,
                               int in_channels, int out_channels, int batch_size, int n_blades,
                               const float *bias) {

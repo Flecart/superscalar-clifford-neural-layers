@@ -1,5 +1,6 @@
 #include "cliffordkernels.h"
 
+// FLOPS = O*I
 void _get_1d_clifford_kernel(const int I, const int O, const float *g, const float *w,
                              float *kernel) {
     const int N = 2;
@@ -23,6 +24,7 @@ void _get_1d_clifford_kernel(const int I, const int O, const float *g, const flo
     }
 }
 
+// FLOP = O*I * 8
 void _get_2d_clifford_kernel(const int I, const int O, const float *g, const float *w,
                              float *kernel) {
     const int N = 4;  // n_blades
@@ -73,6 +75,7 @@ void _get_2d_clifford_kernel(const int I, const int O, const float *g, const flo
     }
 }
 
+// FLOP = O*I * 37
 void _get_3d_clifford_kernel(const int I, const int O, const float *g, const float *w,
                              float *kernel) {
     const int N = 8;

@@ -4,24 +4,12 @@
 
 #include "cliffordlinear.h"
 
-#ifdef __x86_64__
-#include "tsc.h"
-#endif
+#include "utils_benchmark.h"
 
-#ifdef __aarch64__
-#include "vct_arm.h"
-#ifdef PMU
-#include "kperf.h"
-#endif
-#endif
 
-void fill_vector(float *x, int n) {
-    for (int i = 0; i < n; i++) {
-        x[i] = (float)(rand()) / ((float)RAND_MAX);
-    }
-}
-
-float perf_cliffordlinear(const int runs, const int burn_in, const int n) {
+// FLOP = bach_size * n_blades*in_channels  * out_channels * 2
+// = n * 4*8 * 8 * 2
+double perf_cliffordlinear(const int runs, const int burn_in, const int n) {
     // Initialization
     const int batch_size = n;
     const int in_channels = 8;
@@ -34,61 +22,25 @@ float perf_cliffordlinear(const int runs, const int burn_in, const int n) {
     size_t bias_size = out_channels;
     size_t output_size = batch_size * out_channels;
 
-    float *input = (float *)malloc(input_size * sizeof(float));
-    float *kernel = (float *)malloc(kernel_size * sizeof(float));
-    float *bias = (float *)malloc(bias_size * sizeof(float));
-    float *output = (float *)malloc(output_size * sizeof(float));
+    float *input = create_rand_vector(input_size);
+    float *kernel = create_rand_vector(kernel_size);
+    float *bias = create_rand_vector(bias_size);
+    float *output = create_rand_vector(output_size);
 
-    fill_vector(input, input_size);
-    fill_vector(kernel, kernel_size);
-    fill_vector(bias, bias_size);
-    fill_vector(output, output_size);
 
-    // Compute number of cycles
-    for (int run = 0; run < burn_in; run++) {
+    auto fun = [=](){
         _clifford_linear_forward(input, kernel, output, in_channels, out_channels, batch_size,
                                  n_blades, bias);
-    }
-
-#ifdef __x86_64__
-    myInt64 start, cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        start = start_tsc();
-        _clifford_linear_forward(input, kernel, output, in_channels, out_channels, batch_size,
-                                 n_blades, bias);
-        cycles += stop_tsc(start);
-    }
-#endif
-#ifdef __aarch64__
-#ifdef PMU
-    kperf_init();
-    struct performance_counters startperf, endperf;
-    long cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        startperf = kperf_get_counters();
-        _clifford_linear_forward(input, kernel, output, in_channels, out_channels, batch_size,
-                                 n_blades, bias);
-        endperf = kperf_get_counters();
-        cycles += endperf.cycles - startperf.cycles;
-    }
-
-#else
-    TIMESTAMP start, cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        start = start_vct();
-        _clifford_linear_forward(input, kernel, output, in_channels, out_channels, batch_size,
-                                 n_blades, bias);
-        cycles += stop_vct(start);
-    }
-#endif
-#endif
+    };
+    benchmark(burn_in, fun);
+    double cycles= benchmark(runs,fun);
 
     free(input);
     free(kernel);
     free(bias);
     free(output);
 
-    return (double)cycles / runs;
+    return cycles;
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {

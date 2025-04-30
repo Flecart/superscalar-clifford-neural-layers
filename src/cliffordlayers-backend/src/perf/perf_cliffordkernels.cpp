@@ -4,24 +4,10 @@
 
 #include "cliffordkernels.h"
 
-#ifdef __x86_64__
-#include "tsc.h"
-#endif
+#include "utils_benchmark.h"
 
-#ifdef __aarch64__
-#include "vct_arm.h"
-#ifdef PMU
-#include "kperf.h"
-#endif
-#endif
-
-void fill_vector(float *x, int n) {
-    for (int i = 0; i < n; i++) {
-        x[i] = (float)(rand()) / ((float)RAND_MAX);
-    }
-}
-
-float perf_get_1d_clifford_kernel(const int runs, const int burn_in, const int n) {
+// FLOP = n*n
+double perf_get_1d_clifford_kernel(const int runs, const int burn_in, const int n) {
     const int I = n;                    // Input channels
     const int O = n;                    // Output channels
     const int g_size = 1;               // Size of g array
@@ -29,61 +15,27 @@ float perf_get_1d_clifford_kernel(const int runs, const int burn_in, const int n
     const int kernel_size = 4 * O * I;  // Size of kernel array
 
     srand(0);
-    float *g = (float *)malloc(g_size * sizeof(float));
-    float *kernel = (float *)malloc(kernel_size * sizeof(float));
-    float *w = (float *)malloc(w_size * sizeof(float));
+    float *g = create_rand_vector(g_size);
+    float *kernel = create_rand_vector(kernel_size);
+    float *w = create_rand_vector(w_size);
     if (w == NULL || g == NULL || kernel == NULL) {
         throw std::runtime_error("Memory allocation failed");
     }
-
-    fill_vector(g, g_size);
-    fill_vector(w, w_size);
-    fill_vector(kernel, kernel_size);
-
-    // Burn-in phase
-    for (int run = 0; run < burn_in; run++) {
+    auto fun = [=](){
         _get_1d_clifford_kernel(I, O, g, w, kernel);
-    }
-
-// Measure performance
-#ifdef __x86_64__
-    myInt64 start, cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        start = start_tsc();
-        _get_1d_clifford_kernel(I, O, g, w, kernel);
-        cycles += stop_tsc(start);
-    }
-#endif
-#ifdef __aarch64__
-#ifdef PMU
-    kperf_init();
-    struct performance_counters startperf, endperf;
-    long cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        startperf = kperf_get_counters();
-        _get_1d_clifford_kernel(I, O, g, w, kernel);
-        endperf = kperf_get_counters();
-        cycles += endperf.cycles - startperf.cycles;
-    }
-
-#else
-    TIMESTAMP start, cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        start = start_vct();
-        _get_1d_clifford_kernel(I, O, g, w, kernel);
-        cycles += stop_vct(start);
-    }
-#endif
-#endif
+    };
+    benchmark(burn_in, fun);
+    double cycles= benchmark(runs,fun);
 
     free(g);
     free(w);
     free(kernel);
 
-    return (double)cycles / runs;
+    return cycles;
 }
 
-float perf_get_2d_clifford_kernel(const int runs, const int burn_in, const int n) {
+// FLOP = n*n * 8
+double perf_get_2d_clifford_kernel(const int runs, const int burn_in, const int n) {
     const int I = n;                     // Input channels
     const int O = n;                     // Output channels
     const int g_size = 2;                // Size of g array
@@ -91,62 +43,28 @@ float perf_get_2d_clifford_kernel(const int runs, const int burn_in, const int n
     const int kernel_size = 16 * O * I;  // Size of kernel array
 
     srand(0);
-    float *g = (float *)malloc(g_size * sizeof(float));
-    float *w = (float *)malloc(w_size * sizeof(float));
-    float *kernel = (float *)malloc(kernel_size * sizeof(float));
+    float *g = create_rand_vector(g_size);
+    float *w = create_rand_vector(w_size);
+    float *kernel = create_rand_vector(kernel_size);
 
     if (w == NULL || g == NULL || kernel == NULL) {
         throw std::runtime_error("Memory allocation failed");
     }
-
-    fill_vector(g, g_size);
-    fill_vector(w, w_size);
-    fill_vector(kernel, kernel_size);
-
     // Burn-in phase
-    for (int run = 0; run < burn_in; run++) {
+    auto fun = [=](){
         _get_2d_clifford_kernel(I, O, g, w, kernel);
-    }
-
-// Measure performance
-#ifdef __x86_64__
-    myInt64 start, cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        start = start_tsc();
-        _get_2d_clifford_kernel(I, O, g, w, kernel);
-        cycles += stop_tsc(start);
-    }
-#endif
-#ifdef __aarch64__
-#ifdef PMU
-    kperf_init();
-    struct performance_counters startperf, endperf;
-    long cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        startperf = kperf_get_counters();
-        _get_2d_clifford_kernel(I, O, g, w, kernel);
-        endperf = kperf_get_counters();
-        cycles += endperf.cycles - startperf.cycles;
-    }
-
-#else
-    TIMESTAMP start, cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        start = start_vct();
-        _get_2d_clifford_kernel(I, O, g, w, kernel);
-        cycles += stop_vct(start);
-    }
-#endif
-#endif
+    };
+    benchmark(burn_in, fun);
+    double cycles= benchmark(runs,fun);
 
     free(g);
     free(w);
     free(kernel);
-
-    return (double)cycles / runs;
+    return cycles;
 }
 
-float perf_get_3d_clifford_kernel(const int runs, const int burn_in, const int n) {
+// FLOP = n*n * 37
+double perf_get_3d_clifford_kernel(const int runs, const int burn_in, const int n) {
     const int I = n;                     // Input channels
     const int O = n;                     // Output channels
     const int g_size = 3;                // Size of g array
@@ -154,59 +72,22 @@ float perf_get_3d_clifford_kernel(const int runs, const int burn_in, const int n
     const int kernel_size = 64 * O * I;  // Size of kernel array
 
     srand(0);
-    float *g = (float *)malloc(g_size * sizeof(float));
-    float *w = (float *)malloc(w_size * sizeof(float));
-    float *kernel = (float *)malloc(kernel_size * sizeof(float));
+    float *g = create_rand_vector(g_size);
+    float *w = create_rand_vector(w_size);
+    float *kernel = create_rand_vector(kernel_size);
 
     if (w == NULL || g == NULL || kernel == NULL) {
         throw std::runtime_error("Memory allocation failed");
     }
-
-    fill_vector(g, g_size);
-    fill_vector(w, w_size);
-    fill_vector(kernel, kernel_size);
-
-    // Burn-in phase
-    for (int run = 0; run < burn_in; run++) {
+    auto fun = [=](){
         _get_3d_clifford_kernel(I, O, g, w, kernel);
-    }
-
-// Measure performance
-#ifdef __x86_64__
-    myInt64 start, cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        start = start_tsc();
-        _get_3d_clifford_kernel(I, O, g, w, kernel);
-        cycles += stop_tsc(start);
-    }
-#endif
-#ifdef __aarch64__
-#ifdef PMU
-    kperf_init();
-    struct performance_counters startperf, endperf;
-    long cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        startperf = kperf_get_counters();
-        _get_3d_clifford_kernel(I, O, g, w, kernel);
-        endperf = kperf_get_counters();
-        cycles += endperf.cycles - startperf.cycles;
-    }
-
-#else
-    TIMESTAMP start, cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        start = start_vct();
-        _get_3d_clifford_kernel(I, O, g, w, kernel);
-        cycles += stop_vct(start);
-    }
-#endif
-#endif
-
+    };
+    benchmark(burn_in, fun);
+    double cycles= benchmark(runs,fun);
     free(g);
     free(w);
     free(kernel);
-
-    return (double)cycles / runs;
+    return cycles ;
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
