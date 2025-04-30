@@ -11,7 +11,7 @@ inline void sigmoid_elementwise(const float *input, float *const output, const i
 }
 
 float *sum_last_dim_keepdim(const float *input, int total_elements, int last_dim_size) {
-    float *output = (float *)aligned_alloc(64, total_elements * sizeof(float));
+    float *output = (float *)malloc(total_elements * sizeof(float));
     if (!output) return 0;
     long long outer_elements = total_elements / last_dim_size;
 
@@ -33,7 +33,7 @@ float *sum_last_dim_keepdim(const float *input, int total_elements, int last_dim
 }
 
 float *mean_last_dim_keepdim(const float *input, int total_elements, int last_dim_size) {
-    float *output = (float *)aligned_alloc(64, total_elements * sizeof(float));
+    float *output = (float *)malloc(total_elements * sizeof(float));
     if (!output) return 0;
     long long outer_elements = total_elements / last_dim_size;
 
