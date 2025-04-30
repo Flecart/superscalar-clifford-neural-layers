@@ -76,22 +76,23 @@ torch::Tensor get_feature_mean(torch::Tensor x, bool training = true,
     return output;
 }
 
+/**
+ * @brief Computes the covariance matrix used for whitening.
+ *
+ * Computes:
+ *     # if training or running_cov is None:
+ *     #     # B, C, *D, I -> C, I, B, *D
+ *     #     X = x.permute(C_dim, I_dim, B_dim, *D_dims).flatten(2, -1)
+ *     #     # Covariance XX^T matrix of shape C x I x I
+ *     #     cov = torch.matmul(X, X.transpose(-1, -2)) / X.shape[-1]
+ *     #     if running_cov is not None:
+ *     #         running_cov += momentum * (cov.data.permute(1, 2, 0) - running_cov)
+ *
+ *     # else:
+ *     #     cov = running_cov.permute(2, 0, 1)
+ */
 torch::Tensor get_feature_cov(torch::Tensor x, bool training = true,
                               py::object py_running_cov = py::none(), double momentum = 0.1) {
-    /**
-     Computes:
-        # if training or running_cov is None:
-        #     # B, C, *D, I -> C, I, B, *D
-        #     X = x.permute(C_dim, I_dim, B_dim, *D_dims).flatten(2, -1)
-        #     # Covariance XX^T matrix of shape C x I x I
-        #     cov = torch.matmul(X, X.transpose(-1, -2)) / X.shape[-1]
-        #     if running_cov is not None:
-        #         running_cov += momentum * (cov.data.permute(1, 2, 0) - running_cov)
-
-        # else:
-        #     cov = running_cov.permute(2, 0, 1)
-
-     */
     torch::Tensor running_cov = torch::Tensor();
 
     float *running_cov_ptr = nullptr;
@@ -140,15 +141,17 @@ torch::Tensor get_feature_cov(torch::Tensor x, bool training = true,
     return cov;
 }
 
+/**
+ * @brief Solves a triangular system to compute the whitened tensor.
+ *
+ * Computes:
+ * x_whiten = torch.linalg.solve_triangular(
+ *     U.reshape(*shape, I, I),
+ *     x.unsqueeze(-1),
+ *     upper=True,
+ * ).squeeze(-1)
+ */
 torch::Tensor chol_solve_triangular(torch::Tensor x, torch::Tensor cov, double eps = 1e-5) {
-    /**
-     * Computes:
-     * x_whiten = torch.linalg.solve_triangular(
-     *     U.reshape(*shape, I, I),
-     *     x.unsqueeze(-1),
-     *     upper=True,
-     * ).squeeze(-1)
-     */
     auto output = torch::empty_like(x);
     float *output_ptr = output.mutable_data_ptr<float>();
     const float *x_ptr = x.const_data_ptr<float>();
