@@ -38,6 +38,13 @@ def test_matmul():
     assert out.shape == out_true.shape
     torch.testing.assert_close(out, out_true)
 
+    weight = torch.randn([1, 32, 1, 1, 2, 2])
+    x = torch.randn([1, 32, 2, 8, 2])
+
+    out = _matmul(weight, x, bias)
+    out_true = weight.matmul(x.unsqueeze(-1)).squeeze(-1) + bias
+    torch.testing.assert_close(out, out_true)
+
 
 def test_whiten_data():
     channels = 16

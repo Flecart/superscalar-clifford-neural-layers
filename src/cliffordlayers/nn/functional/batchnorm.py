@@ -173,7 +173,8 @@ def complex_batch_norm(
         weight_idx = list(range(weight.dim()))
         # TODO weight multiplication should be changed to complex product.
         weight = weight.permute(*weight_idx[2:], *weight_idx[:2])
-        x_norm = weight.matmul(x_norm[..., None]).squeeze(-1) + bias.reshape(*shape, 2)
+        x_norm = _matmul(weight, x_norm, bias.reshape(*shape, 2))
+        # x_norm = weight.matmul(x_norm[..., None]).squeeze(-1) + bias.reshape(*shape, 2)
 
     return torch.view_as_complex(x_norm)
 
@@ -233,11 +234,12 @@ def clifford_batch_norm(
         # TODO: weight multiplication should be changed to geometric product.
         weight = weight.permute(*weight_idx[2:], *weight_idx[:2])
         # original line here
-        print("before", weight.shape, x_norm[..., None].shape, bias.shape)
-        x_norm = weight.matmul(x_norm[..., None]).squeeze(-1) + bias.reshape(*shape, I)
+        # print("before", weight.shape, x_norm[..., None].shape, bias.shape)
+        # x_normx = weight.matmul(x_norm.unsqueeze(-1)).squeeze(-1) + bias.reshape(*shape, I)
+        x_norm = _matmul(weight, x_norm, bias.reshape(*shape, I))
+        # torch.testing.assert_close(x_normx, x_norm)
         # bias = bias.reshape(*shape, I)
         # print("after", weight.shape, x_norm[..., None].shape, bias.shape)
-        # x_norm2 = _matmul(weight, x_norm, bias).squeeze(-1)
-        # torch.testing.assert_close(x_norm, x_norm2)
+        # x_norm = x_normx
 
     return x_norm

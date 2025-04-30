@@ -256,6 +256,7 @@ torch::Tensor whiten_data(torch::Tensor x, bool training = true,
     return output;
 }
 
+// Optimization idea: weight is usually a sparse matrix, also bias!?!?
 torch::Tensor matmul(torch::Tensor weight, torch::Tensor x, torch::Tensor bias) {
     // here weight has dimensions 1, C, 1..., I, I
     const float *x_ptr = x.const_data_ptr<float>();
