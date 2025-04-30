@@ -9,7 +9,7 @@
 
 // FLOP = bach_size * n_blades*in_channels  * out_channels * 2
 // = n * 4*8 * 8 * 2
-double perf_cliffordlinear(const int runs, const int burn_in, const int n) {
+std::vector<long long>perf_cliffordlinear(const int runs, const int burn_in, const int n) {
     // Initialization
     const int batch_size = n;
     const int in_channels = 8;
@@ -32,8 +32,9 @@ double perf_cliffordlinear(const int runs, const int burn_in, const int n) {
         _clifford_linear_forward(input, kernel, output, in_channels, out_channels, batch_size,
                                  n_blades, bias);
     };
-    benchmark(burn_in, fun);
-    double cycles= benchmark(runs,fun);
+    burnin_loop(burn_in, fun);
+    std::vector<long long> cycles;
+    benchmark(runs,fun,cycles);
 
     free(input);
     free(kernel);

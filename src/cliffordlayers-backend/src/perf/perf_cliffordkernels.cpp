@@ -7,7 +7,7 @@
 #include "utils_benchmark.h"
 
 // FLOP = n*n
-double perf_get_1d_clifford_kernel(const int runs, const int burn_in, const int n) {
+std::vector<long long>perf_get_1d_clifford_kernel(const int runs, const int burn_in, const int n) {
     const int I = n;                    // Input channels
     const int O = n;                    // Output channels
     const int g_size = 1;               // Size of g array
@@ -24,8 +24,9 @@ double perf_get_1d_clifford_kernel(const int runs, const int burn_in, const int 
     auto fun = [=](){
         _get_1d_clifford_kernel(I, O, g, w, kernel);
     };
-    benchmark(burn_in, fun);
-    double cycles= benchmark(runs,fun);
+    burnin_loop(burn_in, fun);
+    std::vector<long long> cycles;
+    benchmark(runs,fun,cycles);
 
     free(g);
     free(w);
@@ -35,7 +36,7 @@ double perf_get_1d_clifford_kernel(const int runs, const int burn_in, const int 
 }
 
 // FLOP = n*n * 8
-double perf_get_2d_clifford_kernel(const int runs, const int burn_in, const int n) {
+std::vector<long long>perf_get_2d_clifford_kernel(const int runs, const int burn_in, const int n) {
     const int I = n;                     // Input channels
     const int O = n;                     // Output channels
     const int g_size = 2;                // Size of g array
@@ -54,8 +55,9 @@ double perf_get_2d_clifford_kernel(const int runs, const int burn_in, const int 
     auto fun = [=](){
         _get_2d_clifford_kernel(I, O, g, w, kernel);
     };
-    benchmark(burn_in, fun);
-    double cycles= benchmark(runs,fun);
+    burnin_loop(burn_in, fun);
+    std::vector<long long> cycles;
+    benchmark(runs,fun,cycles);
 
     free(g);
     free(w);
@@ -64,7 +66,7 @@ double perf_get_2d_clifford_kernel(const int runs, const int burn_in, const int 
 }
 
 // FLOP = n*n * 37
-double perf_get_3d_clifford_kernel(const int runs, const int burn_in, const int n) {
+std::vector<long long>perf_get_3d_clifford_kernel(const int runs, const int burn_in, const int n) {
     const int I = n;                     // Input channels
     const int O = n;                     // Output channels
     const int g_size = 3;                // Size of g array
@@ -82,8 +84,9 @@ double perf_get_3d_clifford_kernel(const int runs, const int burn_in, const int 
     auto fun = [=](){
         _get_3d_clifford_kernel(I, O, g, w, kernel);
     };
-    benchmark(burn_in, fun);
-    double cycles= benchmark(runs,fun);
+    burnin_loop(burn_in, fun);
+    std::vector<long long> cycles;
+    benchmark(runs,fun,cycles);
     free(g);
     free(w);
     free(kernel);

@@ -7,7 +7,7 @@
 #include "utils_benchmark.h"
 
 // FLOP = n*10*10 (10 * 2 + 1) =  n*10*10 (10 * 2 + 1)
-double perf_clifford_g3_group_norm(const int runs, const int burn_in, const int n) {
+std::vector<long long>perf_clifford_g3_group_norm(const int runs, const int burn_in, const int n) {
     const int N=n;
     const int G= 10;
     const int D = 10;
@@ -23,9 +23,10 @@ double perf_clifford_g3_group_norm(const int runs, const int burn_in, const int 
     auto fun = [=]() {
         _clifford_g3_group_norm(input, weight, bias, num_features, N, G, D, I, output);
     };
-    benchmark(burn_in, fun);
-    double cycles = benchmark(runs, fun);
+    burnin_loop(burn_in, fun);
 
+    std::vector<long long> cycles;
+    benchmark(runs,fun,cycles);
     free(input);
     free(weight);
     free(bias);

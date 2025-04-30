@@ -64,6 +64,7 @@ def plot_performances(
         plt.show()
 
 
+
 def generate_report(results: Results, save_dir=None):
     save_dir = Path(save_dir) if isinstance(save_dir, str) else save_dir
     for name, list_result in results.results.items():
@@ -77,8 +78,7 @@ def generate_report(results: Results, save_dir=None):
             filepath=save_dir / name if save_dir else None,
         )
 
-
-def generate_full_report(results: Results, output_filepath: Optional[str] = None) -> None:
+def generate_full_report(results: Results, output_filepath: Optional[str]=None) -> None:
     """
     Generate a full report with all performance plots in a single PDF or PNG file.
     Each page contains two columns of plots.
@@ -99,8 +99,9 @@ def generate_full_report(results: Results, output_filepath: Optional[str] = None
     plots_per_row = 2
     num_rows = (num_plots + plots_per_row - 1) // plots_per_row  # Ceiling division
 
+
     dim_img = 20
-    fig, axes = plt.subplots(num_rows, plots_per_row, figsize=(2 * dim_img, dim_img * num_rows), dpi=50)
+    fig, axes = plt.subplots(num_rows, plots_per_row, figsize=(2 *dim_img, dim_img * num_rows), dpi=40)
     axes = axes.flatten()  # Flatten the axes array for easier indexing
 
     # Plot each performance curve

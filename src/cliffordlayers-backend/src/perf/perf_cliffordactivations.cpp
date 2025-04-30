@@ -2,28 +2,31 @@
 #include <stdlib.h>
 #include <torch/extension.h>
 
+#include <vector>
 #include "cliffordactivations.h"
 #include "utils_benchmark.h"
 
 
 
 // FLOP = n*n *  16  (14 for the sig)
-double perf_clifford_g3_sum_vsilu(const int runs, const int burn_in, const int n) {
+std::vector<long long>  perf_clifford_g3_sum_vsilu(const int runs, const int burn_in, const int n) {
     srand(0);
     const int total_elements = n * n;
     const int last_dim_size = n;
     float *input = create_rand_vector(total_elements);
     float *output = create_rand_vector(total_elements);
     auto fun = [=](){ _clifford_g3_sum_vsilu(input, output, total_elements, last_dim_size);};
-    benchmark(burn_in, fun);
-    double cycles= benchmark(runs,fun);
+    std::vector<long long> res(runs);
+    burnin_loop(burn_in, fun);
+    std::vector<long long> cycles;
+    benchmark(runs,fun,cycles);
     free(input);
     free(output);
     return cycles ;
 }
 
 //FLOP =  n*n  *16 +n/n
-double perf_clifford_g3_mean_vsilu(const int runs, const int burn_in, const int n) {
+ std::vector<long long> perf_clifford_g3_mean_vsilu(const int runs, const int burn_in, const int n) {
     srand(0);
     const int total_elements = n * n;
     const int last_dim_size = n;
@@ -32,8 +35,9 @@ double perf_clifford_g3_mean_vsilu(const int runs, const int burn_in, const int 
     auto fun = [=](){
         _clifford_g3_mean_vsilu(input, output, total_elements, last_dim_size);
     };
-    benchmark(burn_in, fun);
-    double cycles= benchmark(runs,fun);
+    burnin_loop(burn_in, fun);
+    std::vector<long long> cycles;
+    benchmark(runs,fun,cycles);
     free(input);
     free(output);
     return cycles ;
@@ -41,7 +45,7 @@ double perf_clifford_g3_mean_vsilu(const int runs, const int burn_in, const int 
 
 // FLOP  = batch_size*channel_size*D*H *C * (3 + 14)
 // FLOP = n * n * 10*10*3*(3+14)
-double perf_clifford_g3_linear_vsilu(const int runs, const int burn_in, const int n) {
+std::vector<long long>perf_clifford_g3_linear_vsilu(const int runs, const int burn_in, const int n) {
     const int batch_size = n;
     const int channel_size = n;
     const int D = 10;
@@ -63,8 +67,9 @@ double perf_clifford_g3_linear_vsilu(const int runs, const int burn_in, const in
         _clifford_g3_linear_vsilu(input, conv_weights, conv_bias, output, batch_size, channel_size,
             D, H);
     };
-    benchmark(burn_in, fun);
-    double  cycles= benchmark(runs,fun);
+    burnin_loop(burn_in, fun);
+    std::vector<long long> cycles;
+    benchmark(runs,fun,cycles);
 
     free(input);
     free(conv_weights);

@@ -34,8 +34,8 @@ FUNCTION_TO_FLOPS = {
     "get_2d_clifford_kernel": lambda n: 4 * n * n * 7,
     # FLOP = 8 * O * I * 15
     "get_3d_clifford_kernel": lambda n: 8 * n * n * 15,
-    # FLOP = total_elements * 16 (14 for the sigmoid + 2 for other operations)
-    "clifford_g3_sum_vsilu": lambda n: n * n * 16,
+    # FLOP = total_elements * 16  (14 for the sigmoid + 2 for other operations)
+    "clifford_g3_sum_vsilu": lambda n:  n * 16,
     # FLOP = total_elements * 16 + n / n
     "clifford_g3_mean_vsilu": lambda n: n * n * 16 + n / n,
     # FLOP = batch_size * channel_size * D * H * C * (3 + 14)

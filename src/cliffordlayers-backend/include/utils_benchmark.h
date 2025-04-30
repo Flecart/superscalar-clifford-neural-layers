@@ -1,3 +1,4 @@
+#include <vector>
 #ifndef BANCH_MARK_UTILS
 #define BANCH_MARK_UTILS
 
@@ -14,14 +15,25 @@
 
 #include <functional>
 
-double benchmark(int runs,std::function<void()> fun);
-double benchmark(int runs,std::function<void()> fun){
+
+void burnin_loop(int runs,std::function<void()> fun,std::vector<long long> & cycles);
+void burnin_loop(int runs,std::function<void()> fun){
+    for (int run = 0; run < runs; run++) {
+        fun();
+    }
+}
+
+void benchmark(int runs,std::function<void()> fun,std::vector<long long> & cycles);
+void benchmark(int runs,std::function<void()> fun,std::vector<long long>& cycles){
+    if (cycles.size() != runs) {
+        cycles.resize(runs);
+    }
     #ifdef __x86_64__
-        myInt64 start, cycles = 0;
+        myInt64 start = 0;
         for (int run = 0; run < runs; run++) {
             start = start_tsc();
             fun();
-            cycles += stop_tsc(start);
+            cycles[run]=stop_tsc(start);
         }
     #endif
     #ifdef __aarch64__
@@ -30,7 +42,7 @@ double benchmark(int runs,std::function<void()> fun){
                 for (int run = 0; run < runs; run++) {
                     start = start_vct();
                     fun();
-                    cycles += stop_vct(start);
+                    cycles[run]=stop_vct(start);
                 }
         #else
             kperf_init();
@@ -40,11 +52,10 @@ double benchmark(int runs,std::function<void()> fun){
                 startperf = kperf_get_counters();
                 fun();
                 endperf = kperf_get_counters();
-                cycles += endperf.cycles - startperf.cycles;
+                cycles[run]=endperf.cycles - startperf.cycles;
             }
         #endif
     #endif
-    return (double)cycles/runs;
 }
 
 
