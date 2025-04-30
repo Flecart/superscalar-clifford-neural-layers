@@ -2,6 +2,8 @@
 
 #include <math.h>
 
+#include "linalg_utils.h"
+
 void _clifford_g3_group_norm(const float *x, const float *weight, const float *bias,
                              const int num_features, const int N, const int G, const int D,
                              const int I, float *output) {
@@ -37,19 +39,6 @@ void _clifford_g3_group_norm(const float *x, const float *weight, const float *b
     }
 }
 
-/**
- * @brief This function implements the following logic:
- *
- * if training is True or running_mean is None:
- *     mean = x.mean(dim=(B_dim, *D_dims))
- *     If running_mean is not None:
- *         running_mean += momentum * (mean.data.permute(1, 0) - running_mean)
- * else:
- *     mean = running_mean.permute(1, 0)
- *
- *
- * x = x - mean.reshape(*shape, I)
- */
 void _get_feature_mean(const float *x_ptr, float *running_mean_ptr, const int B, const int C,
                        const int D, const int I, const bool training, const float momentum,
                        float *output_ptr) {
@@ -145,96 +134,6 @@ void _get_feature_cov(const float *x_ptr, float *running_cov_ptr, const int B, c
             }
         }
     }
-}
-
-void invert_upper_triangular(const float *U, int n, float *V_ptr) {
-    for (int i = n - 1; i >= 0; i--) {
-        double diagonalElement = U[i * n + i];
-        for (int j = 0; j < n; j++) {
-            // use scalar replacement here when you optimize this.
-            V_ptr[i * n + j] /= diagonalElement;
-        }
-        for (int j = i - 1; j >= 0; j--) {
-            double multiplier = U[j * n + i];
-            for (int k = 0; k < n; k++) {
-                V_ptr[j * n + k] -= multiplier * V_ptr[i * n + k];
-            }
-        }
-    }
-}
-
-/**
- * @brief Inverts Cholesky decomposition and returns a tensor of shape [B, C, *D, I].
- *
- * The operation performed is:
- *     x_whiten = torch.linalg.solve_triangular(
- *         U.reshape(*shape, I, I),
- *         x.unsqueeze(-1),
- *         upper=True
- *     ).squeeze(-1)
- */
-int batch_triangular_solve_no_lib(const float *U,  // shape [1, C, 1 L L]
-                                  const float *x,  // shape [B, C, *D, L,1]
-                                  int B, int C, int D, int L,
-                                  float *out  // like x
-) {
-    for (int c = 0; c < C; c++) {
-        alignas(64) float U_inv[L * L];
-        invert_upper_triangular(&U[c * L * L], L, U_inv);
-        for (int b = 0; b < B; b++) {
-            for (int d = 0; d < D; d++) {
-                // now we can start the multiplication, and see if this works.
-                for (int l1 = 0; l1 < L; l1++) {
-                    double sum = 0.0f;
-                    for (int l2 = 0; l2 < L; l2++) {
-                        int idx = b * C * D * L + c * D * L + d * L + l2;
-                        sum += U_inv[l1 * L + l2] * x[idx];
-                    }
-                    int idx = b * C * D * L + c * D * L + d * L + l1;
-                    out[idx] = sum;
-                }
-            }
-        }
-    }
-    return 0;  // Indicate success
-}
-
-/**
- * @brief Performs augmented Cholesky decomposition as described in
- *        F.A. Graybill (1976), *Theory and Application of the Linear Model*.
- *
- * The input matrix must be symmetric and positive definite. The function computes
- * the upper triangular Cholesky factor \f$ C \f$ such that \f$ C^T C = M \f$, where
- * \f$ M \f$ is the original matrix. An augmentation matrix (or series of column vectors)
- * is then multiplied by \f$ C^{-T} \f$.
- *
- * @retval 0 If the input matrix is not positive definite.
- * @retval 1 On successful completion.
- *
- * @param[in]  orig Input matrix (double[n][n]) to decompose.
- * @param[in]  n    Number of rows and columns in @p orig.
- * @param[out] chol Output upper triangular matrix C. May be the same as @p orig;
- *                  in that case, the upper triangular part of @p orig is overwritten.
- * @param[in]  ofs  Index of the first element in the matrices. Typically 0 or 1.
- */
-
-int cholesky(float *orig, int n, float *chol, int ofs = 0) {
-    int i, j, k;
-    int retval = 1;
-
-    for (i = ofs; i < n + ofs; i++) {
-        chol[i * n + i] = orig[i * n + i];
-        for (k = ofs; k < i; k++) chol[i * n + i] -= chol[k * n + i] * chol[k * n + i];
-        chol[i * n + i] = sqrt(chol[i * n + i]);
-
-        for (j = i + 1; j < n + ofs; j++) {
-            chol[i * n + j] = orig[i * n + j];
-            for (k = ofs; k < i; k++) chol[i * n + j] -= chol[k * n + i] * chol[k * n + j];
-            chol[i * n + j] /= chol[i * n + i];
-        }
-    }
-
-    return retval;
 }
 
 void _chol_solve_triangular(const float *cov_ptr, const float *x_ptr, int B, int C, int D, int I,
