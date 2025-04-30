@@ -8,14 +8,12 @@ from performance_plot import generate_full_report, generate_report
 from config import FUNCTION_TO_BENCHMARK, FUNCTION_TO_FLOPS, DEBUG
 
 
-
-
 def benchmarks(config: Config) -> Results:
-
-    def process_results(n:int, func, name:str):
+    def process_results(n: int, func, name: str):
         from statistics import median
-        median_value= median(func(config.runs, config.burn_in_steps, n))
-        return  FUNCTION_TO_FLOPS[name](n) /median_value
+
+        median_value = median(func(config.runs, config.burn_in_steps, n))
+        return FUNCTION_TO_FLOPS[name](n) / median_value
 
     performance: Results = Results(
         config=config,
@@ -24,10 +22,7 @@ def benchmarks(config: Config) -> Results:
     performance.results = {}
     for name, func in FUNCTION_TO_BENCHMARK.items():
         if name in config.functions:
-            performance.results[name] = [
-                process_results(i,func,name)
-                 for i in config.n
-            ]
+            performance.results[name] = [process_results(i, func, name) for i in config.n]
     return performance
 
 
@@ -60,4 +55,4 @@ if __name__ == "__main__":
     if not args.plot:
         print(json.dumps(benchmarks(config).model_dump(), indent=2))
     else:
-        generate_full_report(benchmarks(config),'prova.png')
+        generate_full_report(benchmarks(config))

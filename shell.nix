@@ -28,7 +28,7 @@ pkgs.mkShell rec {
     # Ensure pip installs packages locally within the virtual environment
     unset PIP_USER
 
-    # Expose the necessary libraries for PyTorch compilation 
+    # Expose the necessary libraries for PyTorch compilation
     export LD_LIBRARY_PATH=${pkgs.stdenv.cc.cc.lib}/lib:$LD_LIBRARY_PATH
     alias compile='python setup.py build_ext --inplace'
 
