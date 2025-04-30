@@ -36,7 +36,6 @@ void sum_last_dim_keepdim(const float *input, int total_elements, int last_dim_s
 // FLOP = last_dim_size* outer_elements (addition) + outer_elements (div)
 // = total_element +total_element/last_dim_size
 void mean_last_dim_keepdim(const float *input, int total_elements, int last_dim_size,float* output) {
-    if (!output) return 0;
     long long outer_elements = total_elements / last_dim_size;
 
     for (long long i = 0; i < outer_elements; ++i) {
@@ -53,7 +52,6 @@ void mean_last_dim_keepdim(const float *input, int total_elements, int last_dim_
             output[input_base_idx + j] = mean;
         }
     }
-
 }
 
 // FLOP = total_element *  16  (14 for the sig)
@@ -75,7 +73,7 @@ void _clifford_g3_mean_vsilu(const float *input, float *output, int total_elemen
 
     sigmoid_elementwise(output, output, total_elements);
     for (int i = 0; i < total_elements; ++i) {
-        output[i]* = input[i] ;
+        output[i] *= input[i] ;
     }
 }
 

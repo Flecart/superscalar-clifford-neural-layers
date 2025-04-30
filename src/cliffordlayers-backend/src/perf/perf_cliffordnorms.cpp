@@ -18,7 +18,7 @@ double perf_clifford_g3_group_norm(const int runs, const int burn_in, const int 
     float* input = create_rand_vector(total_elements);
     float* weight = create_rand_vector(num_features);
     float* bias = create_rand_vector(num_features * I);
-    float* output = new float[total_elements];
+    float* output = create_rand_vector(total_elements);
 
     auto fun = [=]() {
         _clifford_g3_group_norm(input, weight, bias, num_features, N, G, D, I, output);
