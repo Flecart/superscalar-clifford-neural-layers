@@ -2,9 +2,8 @@
 #include <stdlib.h>
 #include <torch/extension.h>
 
+#include "benchmark_utils.h"
 #include "cliffordkernels.h"
-
-#include "utils_benchmark.h"
 
 // FLOP = n*n
 double perf_get_1d_clifford_kernel(const int runs, const int burn_in, const int n) {
@@ -21,11 +20,9 @@ double perf_get_1d_clifford_kernel(const int runs, const int burn_in, const int 
     if (w == NULL || g == NULL || kernel == NULL) {
         throw std::runtime_error("Memory allocation failed");
     }
-    auto fun = [=](){
-        _get_1d_clifford_kernel(I, O, g, w, kernel);
-    };
+    auto fun = [=]() { _get_1d_clifford_kernel(I, O, g, w, kernel); };
     benchmark(burn_in, fun);
-    double cycles= benchmark(runs,fun);
+    double cycles = benchmark(runs, fun);
 
     free(g);
     free(w);
@@ -51,11 +48,9 @@ double perf_get_2d_clifford_kernel(const int runs, const int burn_in, const int 
         throw std::runtime_error("Memory allocation failed");
     }
     // Burn-in phase
-    auto fun = [=](){
-        _get_2d_clifford_kernel(I, O, g, w, kernel);
-    };
+    auto fun = [=]() { _get_2d_clifford_kernel(I, O, g, w, kernel); };
     benchmark(burn_in, fun);
-    double cycles= benchmark(runs,fun);
+    double cycles = benchmark(runs, fun);
 
     free(g);
     free(w);
@@ -79,15 +74,13 @@ double perf_get_3d_clifford_kernel(const int runs, const int burn_in, const int 
     if (w == NULL || g == NULL || kernel == NULL) {
         throw std::runtime_error("Memory allocation failed");
     }
-    auto fun = [=](){
-        _get_3d_clifford_kernel(I, O, g, w, kernel);
-    };
+    auto fun = [=]() { _get_3d_clifford_kernel(I, O, g, w, kernel); };
     benchmark(burn_in, fun);
-    double cycles= benchmark(runs,fun);
+    double cycles = benchmark(runs, fun);
     free(g);
     free(w);
     free(kernel);
-    return cycles ;
+    return cycles;
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {

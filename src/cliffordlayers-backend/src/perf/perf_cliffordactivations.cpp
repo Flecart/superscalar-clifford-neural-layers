@@ -2,10 +2,8 @@
 #include <stdlib.h>
 #include <torch/extension.h>
 
+#include "benchmark_utils.h"
 #include "cliffordactivations.h"
-#include "utils_benchmark.h"
-
-
 
 // FLOP = n*n *  16  (14 for the sig)
 double perf_clifford_g3_sum_vsilu(const int runs, const int burn_in, const int n) {
@@ -14,29 +12,27 @@ double perf_clifford_g3_sum_vsilu(const int runs, const int burn_in, const int n
     const int last_dim_size = n;
     float *input = create_rand_vector(total_elements);
     float *output = create_rand_vector(total_elements);
-    auto fun = [=](){ _clifford_g3_sum_vsilu(input, output, total_elements, last_dim_size);};
+    auto fun = [=]() { _clifford_g3_sum_vsilu(input, output, total_elements, last_dim_size); };
     benchmark(burn_in, fun);
-    double cycles= benchmark(runs,fun);
+    double cycles = benchmark(runs, fun);
     free(input);
     free(output);
-    return cycles ;
+    return cycles;
 }
 
-//FLOP =  n*n  *16 +n/n
+// FLOP =  n*n  *16 +n/n
 double perf_clifford_g3_mean_vsilu(const int runs, const int burn_in, const int n) {
     srand(0);
     const int total_elements = n * n;
     const int last_dim_size = n;
     float *input = create_rand_vector(total_elements);
     float *output = create_rand_vector(total_elements);
-    auto fun = [=](){
-        _clifford_g3_mean_vsilu(input, output, total_elements, last_dim_size);
-    };
+    auto fun = [=]() { _clifford_g3_mean_vsilu(input, output, total_elements, last_dim_size); };
     benchmark(burn_in, fun);
-    double cycles= benchmark(runs,fun);
+    double cycles = benchmark(runs, fun);
     free(input);
     free(output);
-    return cycles ;
+    return cycles;
 }
 
 // FLOP  = batch_size*channel_size*D*H *C * (3 + 14)
@@ -59,19 +55,19 @@ double perf_clifford_g3_linear_vsilu(const int runs, const int burn_in, const in
     float *conv_bias = create_rand_vector(bias_size);
     float *output = create_rand_vector(output_size);
 
-    auto fun = [=](){
+    auto fun = [=]() {
         _clifford_g3_linear_vsilu(input, conv_weights, conv_bias, output, batch_size, channel_size,
-            D, H);
+                                  D, H);
     };
     benchmark(burn_in, fun);
-    double  cycles= benchmark(runs,fun);
+    double cycles = benchmark(runs, fun);
 
     free(input);
     free(conv_weights);
     free(conv_bias);
     free(output);
 
-    return cycles ;
+    return cycles;
 }
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {

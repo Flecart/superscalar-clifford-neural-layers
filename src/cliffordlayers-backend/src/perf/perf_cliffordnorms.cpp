@@ -2,17 +2,16 @@
 #include <stdlib.h>
 #include <torch/extension.h>
 
+#include "benchmark_utils.h"
 #include "cliffordnorms.h"
-
-#include "utils_benchmark.h"
 
 // FLOP = n*10*10 (10 * 2 + 1) =  n*10*10 (10 * 2 + 1)
 double perf_clifford_g3_group_norm(const int runs, const int burn_in, const int n) {
-    const int N=n;
-    const int G= 10;
+    const int N = n;
+    const int G = 10;
     const int D = 10;
-    const int I =10 ;
-    const int num_features=10;
+    const int I = 10;
+    const int num_features = 10;
     srand(0);
     const int total_elements = N * G * D * I;
     float* input = create_rand_vector(total_elements);

@@ -2,10 +2,8 @@
 #include <stdlib.h>
 #include <torch/extension.h>
 
+#include "benchmark_utils.h"
 #include "cliffordlinear.h"
-
-#include "utils_benchmark.h"
-
 
 // FLOP = bach_size * n_blades*in_channels  * out_channels * 2
 // = n * 4*8 * 8 * 2
@@ -27,13 +25,12 @@ double perf_cliffordlinear(const int runs, const int burn_in, const int n) {
     float *bias = create_rand_vector(bias_size);
     float *output = create_rand_vector(output_size);
 
-
-    auto fun = [=](){
+    auto fun = [=]() {
         _clifford_linear_forward(input, kernel, output, in_channels, out_channels, batch_size,
                                  n_blades, bias);
     };
     benchmark(burn_in, fun);
-    double cycles= benchmark(runs,fun);
+    double cycles = benchmark(runs, fun);
 
     free(input);
     free(kernel);
