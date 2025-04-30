@@ -5,9 +5,6 @@
 void _clifford_g3_group_norm(const float *x, const float *weight, const float *bias,
                              const int num_features, const int N, const int G, const int D,
                              const int I, float *output) {
-    // Implementation of the Clifford g3 group norm
-    // This is a placeholder for the actual implementation
-
     for (int n = 0; n < N; ++n) {
         for (int g = 0; g < G; ++g) {
             for (int i = 0; i < I; ++i) {
@@ -40,20 +37,22 @@ void _clifford_g3_group_norm(const float *x, const float *weight, const float *b
     }
 }
 
+/**
+ * @brief This function implements the following logic:
+ *
+ * if training is True or running_mean is None:
+ *     mean = x.mean(dim=(B_dim, *D_dims))
+ *     If running_mean is not None:
+ *         running_mean += momentum * (mean.data.permute(1, 0) - running_mean)
+ * else:
+ *     mean = running_mean.permute(1, 0)
+ *
+ *
+ * x = x - mean.reshape(*shape, I)
+ */
 void _get_feature_mean(const float *x_ptr, float *running_mean_ptr, const int B, const int C,
                        const int D, const int I, const bool training, const float momentum,
                        float *output_ptr) {
-    /**
-     * @brief This function implements
-     *  # if training or running_mean is None:
-        #     mean = x.mean(dim=(B_dim, *D_dims))
-        #     if running_mean is not None:
-        #         running_mean += momentum * (mean.data.permute(1, 0) - running_mean)
-        # else:
-        #     mean = running_mean.permute(1, 0)
-     * x = x - mean.reshape(*shape, I)
-     */
-
     alignas(64) float mean_ptr[C * I];
     if (training || running_mean_ptr == nullptr) {
         const float num_elements = D * B;
@@ -164,21 +163,21 @@ void invert_upper_triangular(const float *U, int n, float *V_ptr) {
     }
 }
 
+/**
+ * @brief Inverts Cholesky decomposition and returns a tensor of shape [B, C, *D, I].
+ *
+ * The operation performed is:
+ *     x_whiten = torch.linalg.solve_triangular(
+ *         U.reshape(*shape, I, I),
+ *         x.unsqueeze(-1),
+ *         upper=True
+ *     ).squeeze(-1)
+ */
 int batch_triangular_solve_no_lib(const float *U,  // shape [1, C, 1 L L]
                                   const float *x,  // shape [B, C, *D, L,1]
                                   int B, int C, int D, int L,
                                   float *out  // like x
 ) {
-    /**
-     * @brief     # Invert Cholesky decomposition, returns tensor of shape [B, C, *D, I]
-    # x_whiten = torch.linalg.solve_triangular(
-    #     U.reshape(*shape, I, I),
-    #     x.unsqueeze(-1),
-    #     upper=True,
-    # ).squeeze(-1)
-     *
-     */
-
     for (int c = 0; c < C; c++) {
         alignas(64) float U_inv[L * L];
         invert_upper_triangular(&U[c * L * L], L, U_inv);
@@ -200,30 +199,26 @@ int batch_triangular_solve_no_lib(const float *U,  // shape [1, C, 1 L L]
     return 0;  // Indicate success
 }
 
-int cholesky(float *orig, int n, float *chol, int ofs = 0)
-/*
-Modified from https://www.stat.uchicago.edu/~mcpeek/software/CCQLSpackage1.3/cholesky.c
-   Do the augmented cholesky decomposition as described in FA Graybill
-   (1976) Theory and Application of the Linear Model. The original matrix
-   must be symmetric positive definite. The augmentation matrix, or
-   series of column vectors, are multiplied by C^-t, where C is the
-   upper triangular cholesky matrix, ie C^t * C = M and M is the original
-   matrix. Returns with a value of 0 if M is a non-positive definite
-   matrix. Returns with a value of 1 with succesful completion.
+/**
+ * @brief Performs augmented Cholesky decomposition as described in
+ *        F.A. Graybill (1976), *Theory and Application of the Linear Model*.
+ *
+ * The input matrix must be symmetric and positive definite. The function computes
+ * the upper triangular Cholesky factor \f$ C \f$ such that \f$ C^T C = M \f$, where
+ * \f$ M \f$ is the original matrix. An augmentation matrix (or series of column vectors)
+ * is then multiplied by \f$ C^{-T} \f$.
+ *
+ * @retval 0 If the input matrix is not positive definite.
+ * @retval 1 On successful completion.
+ *
+ * @param[in]  orig Input matrix (double[n][n]) to decompose.
+ * @param[in]  n    Number of rows and columns in @p orig.
+ * @param[out] chol Output upper triangular matrix C. May be the same as @p orig;
+ *                  in that case, the upper triangular part of @p orig is overwritten.
+ * @param[in]  ofs  Index of the first element in the matrices. Typically 0 or 1.
+ */
 
-   Arguments:
-
-   orig (input) double n x n array. The matrix to take the Cholesky
-         decomposition of.
-   n    (input) integer. Number of rows and columns in orig.
-   chol (output) double n x n array. Holds the upper triangular matrix
-         C on output. The lower triangular portion remains unchanged.
-         This maybe the same as orig, in which case the upper triangular
-         portion of orig is overwritten.
-   ofs (input) integer. The index of the first element in the matrices.
-        Normally this is 0, but commonly is 1 (but may be any integer).
-*/
-{
+int cholesky(float *orig, int n, float *chol, int ofs = 0) {
     int i, j, k;
     int retval = 1;
 
