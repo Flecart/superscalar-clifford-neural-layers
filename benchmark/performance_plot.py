@@ -70,7 +70,7 @@ def generate_report(results: Results, save_dir=None):
         plot_performances(
             plot_title=f"{name}",
             performance_arrays=[np.array(list_result)],
-            n_values=np.array(results.config.n),
+            n_values=np.array(results.config.n[name]),
             labels=["baseline"],
             colors=["darkblue"],
             markers=["o"],
@@ -92,7 +92,6 @@ def generate_full_report(results: Results, output_filepath: Optional[str] = None
     """
     # Extract data from results
     performance_data = results.results
-    n_values = np.array(results.config.n)
 
     # Determine the number of plots and layout
     num_plots = len(performance_data)
@@ -107,6 +106,7 @@ def generate_full_report(results: Results, output_filepath: Optional[str] = None
     for idx, (name, list_result) in enumerate(performance_data.items()):
         ax = axes[idx]
         performance_array = np.array(list_result)
+        n_values = np.array(results.config.n[name])
         ax.plot(n_values, performance_array, marker="o", linestyle="-", color="darkblue")
         ax.set_title(name, fontsize=20, loc="left")
         ax.set_xlabel(r"$n = \text{input size}$")

@@ -1,0 +1,15 @@
+_0: &default_array [1, 2, 3, 4, 5, 6, 7, 8, 10, 20, 30, 40]
+_1: &low [1, 2, 3, 4, 5, 6, 7, 8, 10, 20, 30, 40]
+burn_in_steps: 100
+runs: 200
+result_type: "Runtime"
+debug: False
+n:
+  clifford_linear: *default_array
+  get_1d_clifford_kernel: *default_array
+  get_2d_clifford_kernel: *default_array
+  get_3d_clifford_kernel: *default_array
+  clifford_g3_sum_vsilu: *default_array
+  clifford_g3_mean_vsilu: *default_array
+  clifford_g3_linear_vsilu: *low
+  clifford_g3_group_norm: *default_array

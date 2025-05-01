@@ -11,8 +11,6 @@ from cliffordlayers._backend._perf._cliffordactivations import (
 )
 from cliffordlayers._backend._perf._cliffordnorms import _perf_clifford_g3_group_norm
 
-DEBUG = False
-
 FUNCTION_TO_BENCHMARK = {
     "clifford_linear": _perf_cliffordlinear,
     "get_1d_clifford_kernel": _perf_get_1d_clifford_kernel,
@@ -27,7 +25,7 @@ FUNCTION_TO_BENCHMARK = {
 
 FUNCTION_TO_FLOPS = {
     # FLOP = batch_size * FEATURES_OUT * FEATURES_IN
-    "clifford_linear": lambda n: n * 8 * 8 * 4,
+    "clifford_linear": lambda n: n * 8 * 8 * 4 * 2,
     # FLOP = 2 * O * I * 3
     "get_1d_clifford_kernel": lambda n: 2 * n * n * 3,
     # FLOP = 4 * O * I * 7
