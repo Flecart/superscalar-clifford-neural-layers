@@ -1,6 +1,6 @@
 from pathlib import Path
 from typing import List, Optional
-from datatypes import Results
+from datatypes import Results, ResultsType
 
 import git
 import numpy as np
@@ -108,10 +108,17 @@ def generate_full_report(results: Results, output_filepath: Optional[str] = None
         ax = axes[idx]
         performance_array = np.array(list_result)
         ax.plot(n_values, performance_array, marker="o", linestyle="-", color="darkblue")
-        ax.set_title(name, fontsize=12, loc="left")
+        ax.set_title(name, fontsize=20, loc="left")
         ax.set_xlabel(r"$n = \text{input size}$")
         ax.set_xticks(n_values)
-        ax.set_ylabel("Performance\n(flops/cycle)", rotation=0, labelpad=25, fontsize=12)
+        if results.results_type == ResultsType.PERFORMANCE:
+            ax.set_ylabel("Performance\n(flops/cycle)", rotation=0, labelpad=25, fontsize=12)
+        else:
+            ax.set_ylabel("Rountime\n(cycle)", rotation=0, labelpad=25, fontsize=12)
+
+        if results.results_type == ResultsType.PERFORMANCE:
+            ax.set_ylim(0, 5)
+
         ax.grid(True)
 
     # Hide any unused subplots

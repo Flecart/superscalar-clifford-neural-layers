@@ -39,7 +39,7 @@ FUNCTION_TO_FLOPS = {
     # FLOP = total_elements * 16 + n / n
     "clifford_g3_mean_vsilu": lambda n: n * n * 16 + n / n,
     # FLOP = batch_size * channel_size * D * H * C * (3 + 14)
-    "clifford_g3_linear_vsilu": lambda n: n * n * 10 * 10 * 3 * (3 + 14),
+    "clifford_g3_linear_vsilu": lambda n: n * 10 * 10 * 10 * 3 * (3 + 14),
     # FLOP = n*10*10 (10 * 2 + 1) =  n*10*10 (10 * 2 + 1)
     "clifford_g3_group_norm": lambda n: n * 10 * 10 * (10 * 2 + 1),
 }

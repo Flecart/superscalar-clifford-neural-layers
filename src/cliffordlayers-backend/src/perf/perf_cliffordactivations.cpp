@@ -45,10 +45,10 @@ std::vector<long long>  perf_clifford_g3_sum_vsilu(const int runs, const int bur
 }
 
 // FLOP  = batch_size*channel_size*D*H *C * (3 + 14)
-// FLOP = n * n * 10*10*3*(3+14)
+// FLOP = n * 10 * 10*10*3*(3+14)
 std::vector<long long>perf_clifford_g3_linear_vsilu(const int runs, const int burn_in, const int n) {
     const int batch_size = n;
-    const int channel_size = n;
+    const int channel_size = 10;
     const int D = 10;
     const int H = 10;
     const int C = 3;  // Hardcoded in the kernel
