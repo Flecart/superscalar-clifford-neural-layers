@@ -34,7 +34,7 @@ def test_1d_clifford_convolution():
     x = torch.randn(1, in_channels, 128, 2)
     clifford_conv = CliffordConv1d(g=[-1], in_channels=in_channels, out_channels=out_channels, kernel_size=3)
     output_clifford_conv = clifford_conv(x)
-    output_clifford_conv_true = clifford_conv.orig_forward(x)
+    output_clifford_conv_true = clifford_conv.new_forward(x)
 
     assert output_clifford_conv.shape == output_clifford_conv_true.shape
     assert torch.allclose(output_clifford_conv, output_clifford_conv_true, atol=1e-6)
@@ -55,7 +55,7 @@ def test_1d_clifford_convolution_2():
         groups=2,
     )
     output_clifford_conv = clifford_conv(x)
-    output_clifford_conv_true = clifford_conv.orig_forward(x)
+    output_clifford_conv_true = clifford_conv.new_forward(x)
 
     assert output_clifford_conv.shape == output_clifford_conv_true.shape
     assert torch.allclose(output_clifford_conv, output_clifford_conv_true, atol=1e-6)
@@ -74,7 +74,7 @@ def test_2d_clifford_convolution():
         groups=2,
     )
     output_clifford_conv = clifford_conv(x)
-    output_clifford_conv_true = clifford_conv.orig_forward(x)
+    output_clifford_conv_true = clifford_conv.new_forward(x)
 
     assert output_clifford_conv.shape == output_clifford_conv_true.shape
     assert torch.allclose(output_clifford_conv, output_clifford_conv_true, atol=1e-6)
@@ -93,7 +93,7 @@ def test_3d_clifford_convolution():
         groups=2,
     )
     output_clifford_conv = clifford_conv(x)
-    output_clifford_conv_true = clifford_conv.orig_forward(x)
+    output_clifford_conv_true = clifford_conv.new_forward(x)
 
     assert output_clifford_conv.shape == output_clifford_conv_true.shape
     assert torch.allclose(output_clifford_conv, output_clifford_conv_true, atol=1e-5)
