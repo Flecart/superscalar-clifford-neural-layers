@@ -45,7 +45,14 @@ def test_1d_clifford_convolution_2():
     out_channels = 16
     x = torch.randn(1, in_channels, 128, 2)
     clifford_conv = CliffordConv1d(
-        g=[-1], in_channels=in_channels, out_channels=out_channels, kernel_size=3, stride=2, padding=3, dilation=2
+        g=[-1],
+        in_channels=in_channels,
+        out_channels=out_channels,
+        kernel_size=3,
+        stride=2,
+        padding=3,
+        dilation=2,
+        groups=1,
     )
     output_clifford_conv = clifford_conv(x)
     output_clifford_conv_true = clifford_conv.orig_forward(x)
