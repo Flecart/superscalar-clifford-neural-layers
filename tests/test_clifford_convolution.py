@@ -52,7 +52,7 @@ def test_1d_clifford_convolution_2():
         stride=2,
         padding=3,
         dilation=2,
-        groups=1,
+        groups=2,
     )
     output_clifford_conv = clifford_conv(x)
     output_clifford_conv_true = clifford_conv.orig_forward(x)
