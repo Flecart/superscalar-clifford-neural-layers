@@ -222,13 +222,24 @@ class CliffordConv1d(_CliffordConvNd):
             b = self.bias.view(-1)
         else:
             b = torch.tensor()  # undefined tensor
+        print(b is None, "biassssss")
 
         output_blades, weight = self._get_kernel(self.weight, self.g)
         B, *_ = x.shape
         B_dim, C_dim, *D_dims, I_dim = range(len(x.shape))
         x = x.permute(B_dim, -1, C_dim, *D_dims)
         x = x.reshape(B, -1, *x.shape[3:])
+
+        print(f"input shape: {x.shape}")
+        print(f"weight shape: {weight.shape}")
+        print(f"bias shape: {b.shape}")
+        print(f"stride: {self.stride}")
+        print(f"padding: {self.padding}")
+        print(f"dilation: {self.dilation}")
+        print(f"groups: {self.groups}")
+
         output = _clifford_conv_1d_forward(x, weight, b, self.stride[0], self.padding[0], self.dilation[0], self.groups)
+        print(f"output shape: {output.shape}")
         output = output.view(B, output_blades, -1, *output.shape[2:])
         B_dim, I_dim, C_dim, *D_dims = range(len(output.shape))
         output = output.permute(B_dim, C_dim, *D_dims, I_dim)
