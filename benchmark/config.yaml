@@ -5,11 +5,6 @@ runs: 200
 result_type: "Runtime"
 debug: False
 n:
-  clifford_linear: *default_array
-  get_1d_clifford_kernel: *default_array
-  get_2d_clifford_kernel: *default_array
-  get_3d_clifford_kernel: *default_array
-  clifford_g3_sum_vsilu: *default_array
-  clifford_g3_mean_vsilu: *default_array
-  clifford_g3_linear_vsilu: *low
-  clifford_g3_group_norm: *default_array
+  activation_sum: *default_array
+  activation_mean: *default_array
+  activation_linear: *default_array

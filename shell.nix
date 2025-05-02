@@ -12,6 +12,7 @@ pkgs.mkShell rec {
     pkgs.python3Packages.matplotlib
     pkgs.gcc
     #pkgs.libclang
+    #pkgs.clang-tools
     pkgs.ruff
     pkgs.ninja
   ];
@@ -30,6 +31,8 @@ pkgs.mkShell rec {
 
     # Expose the necessary libraries for PyTorch compilation
     export LD_LIBRARY_PATH=${pkgs.stdenv.cc.cc.lib}/lib:$LD_LIBRARY_PATH
+    export LD_LIBRARY_PATH=/home/gio/projects/uni/asl/team69/.venv/lib/python3.12/site-packages/torch/lib/:$LD_LIBRARY_PATH
+
     alias compile='python setup.py build_ext --inplace'
 
   '';

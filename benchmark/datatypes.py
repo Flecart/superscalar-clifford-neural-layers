@@ -3,7 +3,7 @@ from enum import Enum
 from matplotlib.pyplot import switch_backend
 from pydantic import BaseModel
 from statistics import median, mean
-from config import FUNCTION_TO_FLOPS
+# from config import FUNCTION_TO_FLOPS
 
 class ResultsType(str, Enum):
     PERFORMANCE = "Performance"
@@ -18,30 +18,21 @@ class Config(BaseModel):
 
 class Results(BaseModel):
     config: Config
-    results: dict[str, List[float]]
+    results: dict[str,dict[str, List[float]]]
     results_type: ResultsType
 
-
-    def from_performance_to_runtime(self) -> "Results":
-        if self.results_type != ResultsType.RUNTIME:
-            return self
-        for name, value in FUNCTION_TO_FLOPS.items():
-            for i, n in enumerate(self.config.n[name]):
-                self.results[name][i] = FUNCTION_TO_FLOPS[name](n) / self.results[name][i]
-
-        self.results_type = ResultsType.PERFORMANCE
-        return self
 
 
 class ResultsFull(BaseModel):
     config: Config
-    results: dict[str, List[List[float]]]
-
+    results: dict[str,dict[str, List[List[float]]]]
 
     def _aggregate_to_result(self, aggregate_fun) -> Results:
         results = {}
-        for name, values in self.results.items():
-            results[name] = [aggregate_fun(val) for val in values]
+        for name, versions in self.results.items():
+            results[name] ={}
+            for version_name,values in versions.items():
+                results[name][version_name] = [aggregate_fun(val) for val in values]
 
         return Results(config=self.config, results=results, results_type=ResultsType.RUNTIME)
 
