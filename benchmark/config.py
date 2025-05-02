@@ -9,7 +9,6 @@ from cliffordlayers._backend._perf._cliffordactivations import (
     _perf_clifford_g3_mean_vsilu,
     _perf_clifford_g3_linear_vsilu,
 )
-from cliffordlayers._backend._perf._cliffordnorms import _perf_clifford_g3_group_norm
 
 DEBUG = False
 
@@ -21,7 +20,6 @@ FUNCTION_TO_BENCHMARK = {
     "clifford_g3_sum_vsilu": _perf_clifford_g3_sum_vsilu,
     "clifford_g3_mean_vsilu": _perf_clifford_g3_mean_vsilu,
     "clifford_g3_linear_vsilu": _perf_clifford_g3_linear_vsilu,
-    "clifford_g3_group_norm": _perf_clifford_g3_group_norm,
 }
 
 
@@ -40,7 +38,5 @@ FUNCTION_TO_FLOPS = {
     "clifford_g3_mean_vsilu": lambda n: n * n * 16 + n / n,
     # FLOP = batch_size * channel_size * D * H * C * (3 + 14)
     "clifford_g3_linear_vsilu": lambda n: n * n * 10 * 10 * 3 * (3 + 14),
-    # FLOP = n*10*10 (10 * 2 + 1) =  n*10*10 (10 * 2 + 1)
-    "clifford_g3_group_norm": lambda n: n * 10 * 10 * (10 * 2 + 1),
 }
 assert FUNCTION_TO_BENCHMARK.keys() == FUNCTION_TO_FLOPS.keys()

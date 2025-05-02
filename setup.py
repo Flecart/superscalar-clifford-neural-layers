@@ -9,13 +9,11 @@ cliffordlinear_bindings_path = os.path.join("src", "cliffordlayers-backend", "sr
 cliffordactivations_bindings_path = os.path.join(
     "src", "cliffordlayers-backend", "src", "bindings", "cliffordactivations.cpp"
 )
-cliffordnorms_bindings_path = os.path.join("src", "cliffordlayers-backend", "src", "bindings", "cliffordnorms.cpp")
 
 # Core
 cliffordkernels_core_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "cliffordkernels.cpp")
 cliffordlinear_core_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "cliffordlinear.cpp")
 cliffordactivations_core_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "cliffordactivations.cpp")
-cliffordnorms_core_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "cliffordnorms.cpp")
 linalg_utils_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "linalg_utils.cpp")
 
 # Performance testing
@@ -24,7 +22,6 @@ cliffordkernels_perf_path = os.path.join("src", "cliffordlayers-backend", "src",
 cliffordactivations_pref_path = os.path.join(
     "src", "cliffordlayers-backend", "src", "perf", "perf_cliffordactivations.cpp"
 )
-cliffordnorms_pref_path = os.path.join("src", "cliffordlayers-backend", "src", "perf", "perf_cliffordnorms.cpp")
 
 includes_path = os.path.abspath(os.path.join("src", "cliffordlayers-backend", "include"))
 
@@ -54,11 +51,6 @@ setuptools.setup(
             include_dirs=[includes_path],
         ),
         CppExtension(
-            name="cliffordlayers._backend._cliffordnorms",
-            sources=[cliffordnorms_bindings_path, cliffordnorms_core_path, linalg_utils_path],
-            include_dirs=[includes_path],
-        ),
-        CppExtension(
             name="cliffordlayers._backend._perf._cliffordlinear",
             sources=[cliffordlinear_perf_path, cliffordlinear_core_path],
             include_dirs=[includes_path],
@@ -73,12 +65,6 @@ setuptools.setup(
         CppExtension(
             name="cliffordlayers._backend._perf._cliffordactivations",
             sources=[cliffordactivations_pref_path, cliffordactivations_core_path],
-            include_dirs=[includes_path],
-            extra_compile_args=benchmark_compile_args,
-        ),
-        CppExtension(
-            name="cliffordlayers._backend._perf._cliffordnorms",
-            sources=[cliffordnorms_pref_path, cliffordnorms_core_path, linalg_utils_path],
             include_dirs=[includes_path],
             extra_compile_args=benchmark_compile_args,
         ),
