@@ -18,6 +18,8 @@ from ...cliffordkernels import (
 from ...signature import CliffordSignature
 from ..functional.utils import clifford_convnd
 
+from cliffordlayers._backend._cliffordconv import _clifford_conv_1d_forward
+
 
 class _CliffordConvNd(nn.Module):
     """Base class for all Clifford convolution modules."""
@@ -215,7 +217,47 @@ class CliffordConv1d(_CliffordConvNd):
         *_, I = x.shape
         if not (I == self.n_blades):
             raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
-        return super().forward(x, F.conv1d)
+
+        if self.bias is not None:
+            b = self.bias.view(-1)
+        else:
+            b = torch.tensor()  # undefined tensor
+
+        output_blades, weight = self._get_kernel(self.weight, self.g)
+        B, *_ = x.shape
+        B_dim, C_dim, *D_dims, I_dim = range(len(x.shape))
+        x = x.permute(B_dim, -1, C_dim, *D_dims)
+        x = x.reshape(B, -1, *x.shape[3:])
+        output = _clifford_conv_1d_forward(x, weight, b, self.stride[0], self.padding[0], self.dilation[0], self.groups)
+        output = output.view(B, output_blades, -1, *output.shape[2:])
+        B_dim, I_dim, C_dim, *D_dims = range(len(output.shape))
+        output = output.permute(B_dim, C_dim, *D_dims, I_dim)
+
+        return output
+
+    def orig_forward(self, x: torch.Tensor) -> torch.Tensor:
+        *_, I = x.shape
+        if not (I == self.n_blades):
+            raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
+
+        if self.bias is not None:
+            b = self.bias.view(-1)
+        else:
+            b = None
+
+        # we will need to inline the get kernel part.
+        B, *_ = x.shape
+        B_dim, C_dim, *D_dims, I_dim = range(len(x.shape))
+        x = x.permute(B_dim, -1, C_dim, *D_dims)
+        x = x.reshape(B, -1, *x.shape[3:])
+        output_blades, weight = self._get_kernel(self.weight, self.g)
+        output = F.conv1d(
+            x, weight, bias=b, stride=self.stride, padding=self.padding, dilation=self.dilation, groups=self.groups
+        )
+        output = output.view(B, output_blades, -1, *output.shape[2:])
+        B_dim, I_dim, C_dim, *D_dims = range(len(output.shape))
+        output = output.permute(B_dim, C_dim, *D_dims, I_dim)
+        return output
 
 
 class CliffordConv2d(_CliffordConvNd):

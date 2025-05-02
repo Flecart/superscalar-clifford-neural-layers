@@ -10,13 +10,16 @@ cliffordactivations_bindings_path = os.path.join(
     "src", "cliffordlayers-backend", "src", "bindings", "cliffordactivations.cpp"
 )
 cliffordnorms_bindings_path = os.path.join("src", "cliffordlayers-backend", "src", "bindings", "cliffordnorms.cpp")
+cliffordconv_bindings_path = os.path.join("src", "cliffordlayers-backend", "src", "bindings", "cliffordconv.cpp")
 
 # Core
 cliffordkernels_core_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "cliffordkernels.cpp")
 cliffordlinear_core_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "cliffordlinear.cpp")
 cliffordactivations_core_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "cliffordactivations.cpp")
 cliffordnorms_core_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "cliffordnorms.cpp")
+cliffordconv_core_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "cliffordconv.cpp")
 linalg_utils_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "linalg_utils.cpp")
+
 
 # Performance testing
 cliffordlinear_perf_path = os.path.join("src", "cliffordlayers-backend", "src", "perf", "perf_cliffordlinear.cpp")
@@ -81,6 +84,11 @@ setuptools.setup(
             sources=[cliffordnorms_pref_path, cliffordnorms_core_path, linalg_utils_path],
             include_dirs=[includes_path],
             extra_compile_args=benchmark_compile_args,
+        ),
+        CppExtension(
+            name="cliffordlayers._backend._cliffordconv",
+            sources=[cliffordconv_bindings_path, cliffordconv_core_path],
+            include_dirs=[includes_path],
         ),
     ][::-1],
     cmdclass={"build_ext": BuildExtension},
