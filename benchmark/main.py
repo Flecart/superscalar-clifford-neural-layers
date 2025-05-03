@@ -32,7 +32,7 @@ if __name__ == "__main__":
     if args.debug:
         config.debug = args.debug
 
-    if isinstance(args.functions, list[str]):
+    if isinstance(args.functions, list):
         for value in config.n.keys():
             if not any([value in f for f in args.function]):
                 del config.n[value]

@@ -42,58 +42,79 @@ void benchmark(int runs, std::function<void()> fun, std::vector<long long>& cycl
 #endif
 }
 
-const std::string ACTIVATION_SUM = "activation_sum";
-const std::string ACTIVATION_MEAN = "activation_mean";
-const std::string ACTIVATION_LINEAR = "activation_linear";
-const std::string LINEAR_1D = "linear_1d";
-const std::string LINEAR_2D = "linear_2d";
-const std::string LINEAR_3D = "linear_3d";
+const std::string CLIFFORD_G3_SUM_VSILU = "clifford_g3_sum_vsilu";
+const std::string CLIFFORD_G3_MEAN_VSILU = "clifford_g3_mean_vsilu";
+const std::string CLIFFORD_G3_LINEAR_VSILU = "clifford_g3_linear_vsilu";
+const std::string CLIFFORD_LINEAR_1D_FORWARD = "clifford_linear_1d_forward";
+const std::string CLIFFORD_LINEAR_2D_FORWARD = "clifford_linear_2d_forward";
+const std::string CLIFFORD_LINEAR_3D_FORWARD = "clifford_linear_3d_forward";
 
-std::vector<long long> benchmark_function(std::string function_name, std::string version,
-                                          int matrix_size, int num_runs) {
-    std::array<std::function<void()>, 2> packed_functions;
+std::vector<long long> benchmark_function(const std::string& function_name,
+                                          const std::string& version, int matrix_size,
+                                          int num_runs) {
+    using function_pair = std::array<std::function<void()>, 2>;
 
-    if (function_name == ACTIVATION_SUM) {
-        packed_functions = data_activation(matrix_size, map_clifford_g3_sum_vsilu[version]);
-    } else if (function_name == ACTIVATION_MEAN) {
-        packed_functions = data_activation(matrix_size, map_clifford_g3_mean_vsilu[version]);
-    } else if (function_name == ACTIVATION_LINEAR) {
-        packed_functions =
-            data_activation_linear(matrix_size, map_clifford_g3_linear_vsilu[version]);
-    } else if (function_name == LINEAR_1D) {
-        packed_functions = data_linear(matrix_size, 2, map_clifford_linear_1d_forward[version]);
-    } else if (function_name == LINEAR_2D) {
-        packed_functions = data_linear(matrix_size, 4, map_clifford_linear_2d_forward[version]);
-    } else if (function_name == LINEAR_3D) {
-        packed_functions = data_linear(matrix_size, 8, map_clifford_linear_3d_forward[version]);
-    } else {
+    // Dispatch table: maps function names to the correct callable
+    static const std::unordered_map<std::string,
+                                    std::function<function_pair(int, const std::string&)>>
+        dispatch_table = {{CLIFFORD_G3_SUM_VSILU,
+                           [](int size, const std::string& ver) {
+                               return data_activation(size, map_clifford_g3_sum_vsilu.at(ver));
+                           }},
+                          {CLIFFORD_G3_MEAN_VSILU,
+                           [](int size, const std::string& ver) {
+                               return data_activation(size, map_clifford_g3_mean_vsilu.at(ver));
+                           }},
+                          {CLIFFORD_G3_LINEAR_VSILU,
+                           [](int size, const std::string& ver) {
+                               return data_activation_linear(size,
+                                                             map_clifford_g3_linear_vsilu.at(ver));
+                           }},
+                          {CLIFFORD_LINEAR_1D_FORWARD,
+                           [](int size, const std::string& ver) {
+                               return data_linear(size, 2, map_clifford_linear_1d_forward.at(ver));
+                           }},
+                          {CLIFFORD_LINEAR_2D_FORWARD,
+                           [](int size, const std::string& ver) {
+                               return data_linear(size, 4, map_clifford_linear_2d_forward.at(ver));
+                           }},
+                          {CLIFFORD_LINEAR_3D_FORWARD, [](int size, const std::string& ver) {
+                               return data_linear(size, 8, map_clifford_linear_3d_forward.at(ver));
+                           }}};
+
+    auto it = dispatch_table.find(function_name);
+    if (it == dispatch_table.end()) {
         throw std::invalid_argument("Unknown function name: " + function_name);
     }
 
-    std::function<void()> cleanup_function = packed_functions[1],
-                          function_to_benchmark = packed_functions[0];
+    function_pair packed_functions = it->second(matrix_size, version);
+    std::function<void()> function_to_benchmark = packed_functions[0];
+    std::function<void()> cleanup_function = packed_functions[1];
+
     std::vector<long long> benchmark_cycles;
     benchmark(num_runs, function_to_benchmark, benchmark_cycles);
     cleanup_function();
+
     return benchmark_cycles;
 }
 
 std::vector<std::string> list_functions() {
-    return {ACTIVATION_SUM, ACTIVATION_MEAN, ACTIVATION_LINEAR, LINEAR_1D, LINEAR_2D, LINEAR_3D};
+    return {CLIFFORD_G3_SUM_VSILU,      CLIFFORD_G3_MEAN_VSILU,     CLIFFORD_G3_LINEAR_VSILU,
+            CLIFFORD_LINEAR_1D_FORWARD, CLIFFORD_LINEAR_2D_FORWARD, CLIFFORD_LINEAR_3D_FORWARD};
 }
 
 std::vector<std::string> list_function_version(std::string function) {
-    if (function == ACTIVATION_SUM) {
+    if (function == CLIFFORD_G3_SUM_VSILU) {
         return keys(map_clifford_g3_sum_vsilu);
-    } else if (function == ACTIVATION_MEAN) {
+    } else if (function == CLIFFORD_G3_MEAN_VSILU) {
         return keys(map_clifford_g3_mean_vsilu);
-    } else if (function == ACTIVATION_LINEAR) {
+    } else if (function == CLIFFORD_G3_LINEAR_VSILU) {
         return keys(map_clifford_g3_linear_vsilu);
-    } else if (function == LINEAR_1D) {
+    } else if (function == CLIFFORD_LINEAR_1D_FORWARD) {
         return keys(map_clifford_linear_1d_forward);
-    } else if (function == LINEAR_2D) {
+    } else if (function == CLIFFORD_LINEAR_2D_FORWARD) {
         return keys(map_clifford_linear_2d_forward);
-    } else if (function == LINEAR_3D) {
+    } else if (function == CLIFFORD_LINEAR_3D_FORWARD) {
         return keys(map_clifford_linear_3d_forward);
     } else {
         throw std::invalid_argument("Unknown function: " + function);
