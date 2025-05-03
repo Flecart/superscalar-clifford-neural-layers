@@ -13,7 +13,11 @@ from ...cliffordkernels import (
 )
 from ...signature import CliffordSignature
 
-from cliffordlayers._backend._cliffordlinear import _clifford_linear_forward, _clifford_linear_1d_forward
+from cliffordlayers._backend._cliffordlinear import (
+    _clifford_linear_forward,
+    _clifford_linear_1d_forward,
+    _clifford_linear_2d_forward,
+)
 
 
 class CliffordLinear(nn.Module):
@@ -85,6 +89,8 @@ class CliffordLinear(nn.Module):
         # TODO: temporary if else: when 2d and 3d forward will be implemented set the correct one in __init__
         if self.dim == 1:
             output = _clifford_linear_1d_forward(x, self.weight, self.g, self.bias)
+        elif self.dim == 2:
+            output = _clifford_linear_2d_forward(x, self.weight, self.g, self.bias)
         else:
             _, weight = self._get_kernel(self.weight, self.g)
             output = _clifford_linear_forward(x, weight, self.bias.view(-1))

@@ -77,3 +77,63 @@ void _clifford_linear_1d_forward(const int B, const int I, const int N /* = 2*/,
         }
     }
 }
+
+void _clifford_linear_2d_forward(const int B, const int I, const int N /* = 4*/, const int O,
+                                 const float *x_ptr, const float *w_ptr, const float *g_ptr,
+                                 const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
+    // Compute kernel
+    const float *w0 = w_ptr + 0 * O * I;
+    const float *w1 = w_ptr + 1 * O * I;
+    const float *w2 = w_ptr + 2 * O * I;
+    const float *w3 = w_ptr + 3 * O * I;
+    float g0 = g_ptr[0];
+    float g1 = g_ptr[1];
+
+    for (int o = 0; o < O; ++o) {
+        int row_base0 = o * N * I;
+        int row_base1 = (O + o) * N * I;
+        int row_base2 = (2 * O + o) * N * I;
+        int row_base3 = (3 * O + o) * N * I;
+
+        for (int i = 0; i < I; ++i) {
+            kernel_ptr[row_base0 + 0 * I + i] = w0[o * I + i];
+            kernel_ptr[row_base0 + 1 * I + i] = g0 * w1[o * I + i];
+            kernel_ptr[row_base0 + 2 * I + i] = g1 * w2[o * I + i];
+            kernel_ptr[row_base0 + 3 * I + i] = -g0 * g1 * w3[o * I + i];
+
+            kernel_ptr[row_base1 + 0 * I + i] = w1[o * I + i];
+            kernel_ptr[row_base1 + 1 * I + i] = w0[o * I + i];
+            kernel_ptr[row_base1 + 2 * I + i] = -g1 * w3[o * I + i];
+            kernel_ptr[row_base1 + 3 * I + i] = g1 * w2[o * I + i];
+
+            kernel_ptr[row_base2 + 0 * I + i] = w2[o * I + i];
+            kernel_ptr[row_base2 + 1 * I + i] = g0 * w3[o * I + i];
+            kernel_ptr[row_base2 + 2 * I + i] = w0[o * I + i];
+            kernel_ptr[row_base2 + 3 * I + i] = -g0 * w1[o * I + i];
+
+            kernel_ptr[row_base3 + 0 * I + i] = w3[o * I + i];
+            kernel_ptr[row_base3 + 1 * I + i] = w2[o * I + i];
+            kernel_ptr[row_base3 + 2 * I + i] = -w1[o * I + i];
+            kernel_ptr[row_base3 + 3 * I + i] = w0[o * I + i];
+        }
+    }
+
+    // Compute forward pass
+    for (int b = 0; b < B; b++) {
+        const float *current_x_ptr = &x_ptr[b * N * I];
+        float *current_out_ptr = &out_ptr[b * N * O];
+        for (int n = 0; n < N; n++) {
+            for (int i = 0; i < O; i++) {
+                float accumulator = 0.0f;
+                for (int j = 0; j < N * I; j++) {
+                    accumulator +=
+                        kernel_ptr[N * I * (n * O + i) + j] * current_x_ptr[(j % I) * N + (j / I)];
+                }
+                if (bias_ptr != nullptr) {
+                    accumulator += bias_ptr[n * O + i];
+                }
+                current_out_ptr[N * i + n] = accumulator;
+            }
+        }
+    }
+}
