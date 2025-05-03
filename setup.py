@@ -5,7 +5,7 @@ from torch.utils.cpp_extension import BuildExtension, CppExtension, include_path
 import pathlib
 from pathlib import Path
 
-debug_compile_args = ["-g", "-O0",  "-fno-omit-frame-pointer"]
+debug_compile_args = ["-g", "-O0", "-fno-omit-frame-pointer"]
 debug_link_args = ["-fsanitize=address"]
 
 base_dir = Path("src", "cliffordlayers-backend", "src")
@@ -36,7 +36,7 @@ ext_module.append(
         name="cliffordlayers._backend._perf._benchmark",
         sources=perf_file + all_core,
         include_dirs=include_dir,
-        extra_compile_args= debug_compile_args
+        extra_compile_args=debug_compile_args,
     )
 )
 
