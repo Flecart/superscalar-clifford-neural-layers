@@ -41,3 +41,41 @@ void _clifford_linear_forward(const float *input, const float *kernel, float *ou
         }
     }
 }
+
+void _clifford_linear_1d_forward(const int B, const int I, const int N /* = 2*/, const int O,
+                                 const float *x_ptr, const float *w_ptr, const float *g_ptr,
+                                 const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
+    // Compute kernel
+    for (int o = 0; o < O; o++) {
+        for (int i = 0; i < I; i++) {
+            kernel_ptr[o * N * I + i] = w_ptr[0 * O * I + o * I + i];
+            kernel_ptr[o * N * I + (I + i)] = g_ptr[0] * w_ptr[1 * O * I + o * I + i];
+        }
+
+        for (int i = 0; i < I; ++i) {
+            kernel_ptr[(O + o) * N * I + i] = w_ptr[1 * O * I + o * I + i];
+            kernel_ptr[(O + o) * N * I + (I + i)] = w_ptr[0 * O * I + o * I + i];
+        }
+    }
+
+    // Compute forward pass
+    for (int b = 0; b < B; b++) {
+        const float *current_x_ptr = &x_ptr[b * N * I];
+        float *current_out_ptr = &out_ptr[b * N * O];
+        for (int i = 0; i < O; i++) {
+            float accumulator1 = 0.0f;
+            float accumulator2 = 0.0f;
+            for (int j = 0; j < N * I; j++) {
+                accumulator1 += kernel_ptr[N * I * i + j] * current_x_ptr[(j % I) * N + (j / I)];
+                accumulator2 +=
+                    kernel_ptr[N * I * (O + i) + j] * current_x_ptr[(j % I) * N + (j / I)];
+            }
+            if (bias_ptr != nullptr) {
+                accumulator1 += bias_ptr[i];
+                accumulator2 += bias_ptr[O + i];
+            }
+            current_out_ptr[N * i] = accumulator1;
+            current_out_ptr[N * i + 1] = accumulator2;
+        }
+    }
+}

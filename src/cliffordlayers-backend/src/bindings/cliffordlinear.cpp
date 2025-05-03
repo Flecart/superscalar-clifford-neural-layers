@@ -32,7 +32,34 @@ torch::Tensor clifford_linear_forward(torch::Tensor x, torch::Tensor kernel,
     return output;
 }
 
+torch::Tensor clifford_linear_1d_forward(torch::Tensor x, torch::Tensor w, torch::Tensor g,
+                                         torch::Tensor bias = {}) {
+    enforce_cpu_and_contiguous(x, w, g, bias);
+
+    const int B = x.size(0);
+    const int I = x.size(1);
+    const int N = x.size(2);  // this is always 2 for 1D
+    const int O = w.size(1);
+    const int kernel_size = N * O * N * I;
+
+    auto output = torch::empty({B, O, N}, x.options());
+    const float *x_ptr = x.const_data_ptr<float>();
+    const float *w_ptr = w.data_ptr<float>();
+    const float *g_ptr = g.data_ptr<float>();
+    float *kernel_ptr = (float *)malloc(kernel_size * sizeof(float));
+    const float *bias_ptr = bias.const_data_ptr<float>();
+    if (!bias.defined()) bias_ptr = nullptr;
+    float *out_ptr = output.mutable_data_ptr<float>();
+
+    _clifford_linear_1d_forward(B, I, N, O, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
+
+    free(kernel_ptr);
+    return output;
+}
+
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def("_clifford_linear_forward", &clifford_linear_forward,
-          "Clifford lienar layer forward function");
+          "Clifford linear layer forward function");
+    m.def("_clifford_linear_1d_forward", &clifford_linear_1d_forward,
+          "Clifford linear 1D layer forward function");
 }
