@@ -1,6 +1,5 @@
 #include "cliffordactivations.h"
 
-
 inline float sigmoid(float x) { return 1.0f / (1.0f + expf(-x)); }
 
 inline void sigmoid_elementwise(const float *input, float *const output, const int length) {
@@ -9,7 +8,8 @@ inline void sigmoid_elementwise(const float *input, float *const output, const i
     }
 }
 
-void sum_last_dim_keepdim(const float *input, int total_elements, int last_dim_size, float* output) {
+void sum_last_dim_keepdim(const float *input, int total_elements, int last_dim_size,
+                          float *output) {
     long long outer_elements = total_elements / last_dim_size;
     for (long long i = 0; i < outer_elements; ++i) {
         float current_sum = 0.0f;
@@ -21,31 +21,21 @@ void sum_last_dim_keepdim(const float *input, int total_elements, int last_dim_s
             output[input_base_idx + j] = current_sum;
         }
     }
-
 }
 
-void _clifford_g3_sum_vsilu_base(const float *input, float *output, int total_elements,
-                            int last_dim_size) {
-
+void _clifford_g3_sum_vsilu_baseline(const float *input, float *output, int total_elements,
+                                     int last_dim_size) {
     sum_last_dim_keepdim(input, total_elements, last_dim_size, output);
     sigmoid_elementwise(output, output, total_elements);
     for (int i = 0; i < total_elements; ++i) {
-        output[i] *= input[i] ;
+        output[i] *= input[i];
     }
 }
 
-void _clifford_g3_sum_vsilu_advance(const float *input, float *output, int total_elements,
-                            int last_dim_size) {
-    for (int i = 0; i < total_elements; ++i) {
-        output[i] *= input[i] ;
-    }
-}
 void _clifford_g3_sum_vsilu(const float *input, float *output, int total_elements,
                             int last_dim_size) {
-    _clifford_g3_sum_vsilu_base(input, output,  total_elements, last_dim_size) ;
+    _clifford_g3_sum_vsilu_baseline(input, output, total_elements, last_dim_size);
 }
 
-std::map<std::string,f_activation> map_clifford_g3_sum_vsilu = {
-    {"base",_clifford_g3_sum_vsilu_base},
-    {"advance",_clifford_g3_sum_vsilu_advance}
-};
+std::map<std::string, f_activation> map_clifford_g3_sum_vsilu = {
+    {"baseline", _clifford_g3_sum_vsilu_baseline}};

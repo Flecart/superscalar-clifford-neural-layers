@@ -1,8 +1,9 @@
 #include "cliffordconv.h"
 
-void _clifford_conv_1d_forward_base(const float *input, const float *kernel_ptr, const float *bias_ptr,
-                               int stride, int padding, int dilation, int groups, int CI, int CO,
-                               int LO, int LI, int K, int B, float *output_ptr) {
+void _clifford_conv_1d_forward_baseline(const float *input, const float *kernel_ptr,
+                                        const float *bias_ptr, int stride, int padding,
+                                        int dilation, int groups, int CI, int CO, int LO, int LI,
+                                        int K, int B, float *output_ptr) {
     // we assume that c in and out are divisible by groups
 
     int CI_group = CI / groups;
@@ -39,7 +40,6 @@ void _clifford_conv_1d_forward_base(const float *input, const float *kernel_ptr,
 void _clifford_conv_1d_forward(const float *input, const float *kernel_ptr, const float *bias_ptr,
                                int stride, int padding, int dilation, int groups, int CI, int CO,
                                int LO, int LI, int K, int B, float *output_ptr) {
-    _clifford_conv_1d_forward_base(input, kernel_ptr, bias_ptr,
-                                stride, padding, dilation,  groups,  CI,  CO,
-                                 LO,  LI,  K,  B,  output_ptr);
+    _clifford_conv_1d_forward_baseline(input, kernel_ptr, bias_ptr, stride, padding, dilation,
+                                       groups, CI, CO, LO, LI, K, B, output_ptr);
 }

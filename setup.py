@@ -1,12 +1,14 @@
-import os
 import platform
 import setuptools
-from torch.utils.cpp_extension import BuildExtension, CppExtension, include_paths
-import pathlib
+from torch.utils.cpp_extension import BuildExtension, CppExtension
 from pathlib import Path
 
 debug_compile_args = ["-g", "-O0", "-fno-omit-frame-pointer"]
 debug_link_args = ["-fsanitize=address"]
+# Enable PMU (only on mac M architecture)
+benchmark_compile_args = None
+if platform.system() == "Darwin" and platform.machine() == "arm64":
+    benchmark_compile_args = ["-DPMU"]
 
 base_dir = Path("src", "cliffordlayers-backend", "src")
 include_dir = [str(Path("src", "cliffordlayers-backend", "include").resolve())]
@@ -29,21 +31,16 @@ for binding in (base_dir / "bindings").iterdir():
 
 
 all_core = list(
-    str(file) for core_sub in (base_dir / "core").iterdir()
-    if core_sub.is_dir()
-    for file in core_sub.iterdir()
+    str(file) for core_sub in (base_dir / "core").iterdir() if core_sub.is_dir() for file in core_sub.iterdir()
 )
-all_core += list([
-    str(core_sub) for core_sub in (base_dir / "core").iterdir()
-    if core_sub.is_file()
-])
+all_core += list(str(core_sub) for core_sub in (base_dir / "core").iterdir() if core_sub.is_file())
 perf_file = list(str(file) for file in (base_dir / "perf").iterdir())
 ext_module.append(
     CppExtension(
         name="cliffordlayers._backend._perf._benchmark",
         sources=perf_file + all_core,
         include_dirs=include_dir,
-        extra_compile_args=debug_compile_args,
+        extra_compile_args=debug_compile_args + benchmark_compile_args,
     )
 )
 

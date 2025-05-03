@@ -1,11 +1,10 @@
 #include "cliffordactivations.h"
 
-
 inline float sigmoid(float x) { return 1.0f / (1.0f + expf(-x)); }
 
-void _clifford_g3_linear_vsilu_base(const float *input, const float *conv_weights,
-                               const float *conv_bias, float *output, int batch_size,
-                               int channel_size, int D, int H) {
+void _clifford_g3_linear_vsilu_baseline(const float *input, const float *conv_weights,
+                                        const float *conv_bias, float *output, int batch_size,
+                                        int channel_size, int D, int H) {
     const int C = 3;  // hardcoded in linear vsilu
 
     for (int i = 0; i < batch_size; ++i) {
@@ -31,14 +30,12 @@ void _clifford_g3_linear_vsilu_base(const float *input, const float *conv_weight
     }
 }
 
-
 void _clifford_g3_linear_vsilu(const float *input, const float *conv_weights,
-                                const float *conv_bias, float *output, int batch_size,
-                                int channel_size, int D, int H) {
-    _clifford_g3_linear_vsilu_base(input, conv_weights, conv_bias, output, batch_size,
-                                channel_size,  D,  H);
+                               const float *conv_bias, float *output, int batch_size,
+                               int channel_size, int D, int H) {
+    _clifford_g3_linear_vsilu_baseline(input, conv_weights, conv_bias, output, batch_size,
+                                       channel_size, D, H);
 }
 
-std::map<std::string,f_activation_linear> map_clifford_g3_linear_vsilu = {
-    {"base",_clifford_g3_linear_vsilu_base}
-};
+std::map<std::string, f_activation_linear> map_clifford_g3_linear_vsilu = {
+    {"baseline", _clifford_g3_linear_vsilu_baseline}};

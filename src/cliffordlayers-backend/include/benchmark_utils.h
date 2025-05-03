@@ -1,5 +1,5 @@
-#ifndef BANCH_MARK_UTILS
-#define BANCH_MARK_UTILS
+#ifndef BENCHMARK_UTILS_H
+#define BENCHMARK_UTILS_H
 
 #ifdef __x86_64__
 #include "tsc.h"
@@ -12,13 +12,13 @@
 #endif
 #endif
 
-#include <vector>
-#include <string>
-#include <map>
 #include <functional>
+#include <map>
+#include <string>
+#include <vector>
 
 template <typename T>
-std::vector<std::string> keys(const std::map<std::string, T>& m){
+std::vector<std::string> keys(const std::map<std::string, T>& m) {
     std::vector<std::string> v;
     v.reserve(m.size());
     for (const auto& [key, _] : m) {
@@ -27,7 +27,7 @@ std::vector<std::string> keys(const std::map<std::string, T>& m){
     return v;
 }
 
-void burnin_loop(int runs,std::function<void()> fun,std::vector<long long> & cycles);
+void burnin_loop(int runs, std::function<void()> fun, std::vector<long long>& cycles);
 
-void benchmark(int runs,std::function<void()> fun,std::vector<long long> & cycles);
-#endif
+void benchmark(int runs, std::function<void()> fun, std::vector<long long>& cycles);
+#endif /* BENCHMARK_UTILS_H */

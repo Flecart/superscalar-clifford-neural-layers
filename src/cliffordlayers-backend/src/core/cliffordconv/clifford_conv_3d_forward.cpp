@@ -1,10 +1,11 @@
 #include "cliffordconv.h"
 
-void _clifford_conv_3d_forward_base(const float *input, const float *kernel_ptr, const float *bias_ptr,
-                               int stride1, int stride2, int stride3, int padding1, int padding2,
-                               int padding3, int dilation1, int dilation2, int dilation3,
-                               int groups, int CI, int CO, int LO1, int LO2, int LO3, int LI1,
-                               int LI2, int LI3, int K1, int K2, int K3, int B, float *output_ptr) {
+void _clifford_conv_3d_forward_base(const float *input, const float *kernel_ptr,
+                                    const float *bias_ptr, int stride1, int stride2, int stride3,
+                                    int padding1, int padding2, int padding3, int dilation1,
+                                    int dilation2, int dilation3, int groups, int CI, int CO,
+                                    int LO1, int LO2, int LO3, int LI1, int LI2, int LI3, int K1,
+                                    int K2, int K3, int B, float *output_ptr) {
     int CI_group = CI / groups;
     int CO_group = CO / groups;
 
@@ -57,10 +58,7 @@ void _clifford_conv_3d_forward(const float *input, const float *kernel_ptr, cons
                                int padding3, int dilation1, int dilation2, int dilation3,
                                int groups, int CI, int CO, int LO1, int LO2, int LO3, int LI1,
                                int LI2, int LI3, int K1, int K2, int K3, int B, float *output_ptr) {
-
- _clifford_conv_3d_forward_base( input,  kernel_ptr,  bias_ptr,
-                                stride1,  stride2,  stride3,  padding1,  padding2,
-                                padding3,  dilation1,  dilation2,  dilation3,
-                                groups,  CI,  CO,  LO1,  LO2,  LO3,  LI1,
-                                LI2,  LI3,  K1,  K2,  K3,  B, output_ptr) ;
- }
+    _clifford_conv_3d_forward_base(input, kernel_ptr, bias_ptr, stride1, stride2, stride3, padding1,
+                                   padding2, padding3, dilation1, dilation2, dilation3, groups, CI,
+                                   CO, LO1, LO2, LO3, LI1, LI2, LI3, K1, K2, K3, B, output_ptr);
+}

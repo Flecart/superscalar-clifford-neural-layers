@@ -1,8 +1,9 @@
 import yaml
 import argparse
+import torch  # noqa: F401
 from performance_plot import generate_full_report
 from config import FUNCTIONS_VERSION
-from datatypes import Config, Results, ResultsFull, ResultsType
+from datatypes import Config, ResultsType
 from benchmark import benchmark_config
 import json
 
@@ -31,7 +32,7 @@ if __name__ == "__main__":
     if args.debug:
         config.debug = args.debug
 
-    if type(args.functions) == list[str]:
+    if isinstance(args.functions, list[str]):
         for value in config.n.keys():
             if not any([value in f for f in args.function]):
                 del config.n[value]
