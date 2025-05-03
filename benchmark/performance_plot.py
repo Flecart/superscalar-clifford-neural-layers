@@ -15,7 +15,6 @@ def get_git_commit_hash() -> str:
     return commit_hash
 
 
-
 def generate_full_report(results: Results, output_filepath: Optional[str] = None) -> None:
     """
     Generate a full report with all performance plots in a single PDF or PNG file.
