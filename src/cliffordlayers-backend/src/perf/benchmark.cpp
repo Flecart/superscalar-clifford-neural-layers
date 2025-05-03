@@ -6,6 +6,9 @@
 const std::string ACTIVATION_SUM = "activation_sum";
 const std::string ACTIVATION_MEAN = "activation_mean";
 const std::string ACTIVATION_LINEAR = "activation_linear";
+const std::string LINEAR_1D = "linear_1d";
+const std::string LINEAR_2D = "linear_2d";
+const std::string LINEAR_3D = "linear_3d";
 
 std::vector<long long> benchmark_function(std::string function_name, std::string version, int matrix_size, int num_runs) {
     std::array<std::function<void()>, 2> packed_functions;
@@ -16,6 +19,12 @@ std::vector<long long> benchmark_function(std::string function_name, std::string
         packed_functions = data_activation(matrix_size, map_clifford_g3_mean_vsilu[version]);
     } else if (function_name == ACTIVATION_LINEAR) {
         packed_functions = data_activation_linear(matrix_size, map_clifford_g3_linear_vsilu[version]);
+    }else if(function_name == LINEAR_1D){
+        packed_functions = data_linear(matrix_size,2, map_clifford_linear_1d_forward[version]);
+    }else if(function_name == LINEAR_2D){
+        packed_functions = data_linear(matrix_size,4, map_clifford_linear_2d_forward[version]);
+    }else if(function_name == LINEAR_3D){
+        packed_functions = data_linear(matrix_size,8, map_clifford_linear_3d_forward[version]);
     } else {
         throw std::invalid_argument("Unknown function name: " + function_name);
     }
@@ -29,7 +38,7 @@ std::vector<long long> benchmark_function(std::string function_name, std::string
 }
 
 std::vector<std::string> list_functions(){
-    return {ACTIVATION_SUM, ACTIVATION_MEAN, ACTIVATION_LINEAR};
+    return {ACTIVATION_SUM, ACTIVATION_MEAN, ACTIVATION_LINEAR,LINEAR_1D, LINEAR_2D, LINEAR_3D };
 }
 
 
@@ -40,6 +49,12 @@ std::vector<std::string> list_function_version(std::string function){
         return keys(map_clifford_g3_mean_vsilu);
     } else if (function == ACTIVATION_LINEAR) {
         return keys(map_clifford_g3_linear_vsilu);
+    }else if(function == LINEAR_1D){
+        return keys( map_clifford_linear_1d_forward);
+    }else if(function == LINEAR_2D){
+        return keys( map_clifford_linear_2d_forward);
+    }else if(function == LINEAR_3D){
+        return keys( map_clifford_linear_3d_forward);
     } else {
         throw std::invalid_argument("Unknown function: " + function);
     }

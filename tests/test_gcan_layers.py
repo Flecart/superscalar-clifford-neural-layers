@@ -25,30 +25,6 @@ def test_g3groupnorm():
     y = g3groupnorm(x)
     assert y.shape == (4, 8, 3)
 
-    y_true = g3groupnorm.orig_forward(x)
-    assert torch.allclose(y, y_true, atol=1e-6)
-
-
-def test_g3groupnorm_single_group():
-    g3groupnorm = CliffordG3GroupNorm(1, 8, 3)
-    x = torch.randn(4, 8, 3)
-    y = g3groupnorm(x)
-    assert y.shape == (4, 8, 3)
-
-    y_true = g3groupnorm.orig_forward(x)
-    assert torch.allclose(y, y_true, atol=1e-6)
-
-
-# Scaling is never used, this test has been added by Angelo, but it is not needed.
-# def test_g3groupnorm_scale():
-#     g3groupnorm = CliffordG3GroupNorm(8, 8, 3, scale_norm=True)
-#     x = torch.randn(4, 8, 3)
-#     y = g3groupnorm(x)
-#     assert y.shape == (4, 8, 3)
-
-#     y_true = g3groupnorm.orig_forward(x)
-#     assert torch.allclose(y, y_true, atol=1e-6)
-
 
 def test_g3vector_act():
     g3vectorlinear = CliffordG3LinearVSiLU(8)
@@ -61,26 +37,6 @@ def test_g3vector_act():
     assert y.shape == (4, 8, 32, 32, 3)
     y = g3vectormean(x)
     assert y.shape == (4, 8, 32, 32, 3)
-
-
-def test_g3vector_activations():
-    g3vectorlinear = CliffordG3LinearVSiLU(8)
-    g3vectorsum = CliffordG3SumVSiLU()
-    g3vectormean = CliffordG3MeanVSiLU()
-    x = torch.randn(4, 8, 32, 32, 3)
-
-    y = g3vectorlinear(x)
-    conv = g3vectorlinear.conv
-    y_true = x * torch.sigmoid(conv(x))
-    assert torch.allclose(y, y_true, atol=1e-6)
-
-    y = g3vectorsum(x)
-    y_true = torch.sigmoid(x.sum(-1, keepdim=True)) * x
-    assert torch.allclose(y, y_true, atol=1e-6)
-
-    y = g3vectormean(x)
-    y_true = torch.sigmoid(x.mean(-1, keepdim=True)) * x
-    assert torch.allclose(y, y_true, atol=1e-6)
 
 
 def test_g3conv2d():

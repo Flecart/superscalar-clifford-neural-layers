@@ -3,6 +3,7 @@
 
 #include "cliffordactivations.h"
 #include "cliffordkernels.h"
+#include "cliffordlinear.h"
 #include <cstdlib>
 #include <array>
 #include <functional>
@@ -15,5 +16,6 @@ std::array<std::function<void()>, 2> data_activation_linear(int n, f_activation_
 
 std::array<std::function<void()>, 2> data_activation(int n, f_activation call_fun);
 
+std::array<std::function<void()>,2>  data_linear(int n,int N,f_linear call_fun) ;
 
 #endif // DATA_CREATION_H

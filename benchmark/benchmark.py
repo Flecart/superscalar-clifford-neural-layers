@@ -15,13 +15,13 @@ from cliffordlayers._backend._perf._benchmark import (
 
 
 def benchmark_version(config: Config, name: str, version: str) -> List[List[float]]:
-    start = time.time()
     res = []
     for n in config.n[name]:
+        start = time.time()
         res.append(benchmark_function(name, version, config.runs, n))
-    if config.debug:
-        end = time.time()
-        print(name, ":", version, " was executed in : ", end - start, "s")
+        if config.debug:
+            end = time.time()
+            print(name, ":", version, " was executed in : ", end - start, "s"," with n :", n)
     return res
 
 

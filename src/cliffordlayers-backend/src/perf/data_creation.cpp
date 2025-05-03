@@ -40,7 +40,7 @@ std::array<std::function<void()>,2>  data_activation_linear(int n,f_activation_l
     float *output = create_rand_vector(input_size);
 
     auto fun = [=](){
-        _clifford_g3_linear_vsilu(input, conv_weights, conv_bias, output, batch_size, channel_size,
+        call_fun(input, conv_weights, conv_bias, output, batch_size, channel_size,
             D, H);
     };
     return {fun, [=](){
@@ -48,5 +48,31 @@ std::array<std::function<void()>,2>  data_activation_linear(int n,f_activation_l
         free(conv_weights);
         free(conv_bias);
         free(output);
+    }};
+}
+
+
+
+std::array<std::function<void()>,2>  data_linear(int n,int N,f_linear call_fun) {
+    const int B = n ;
+    int I = 100;
+    const int O = 100;
+    float *x_ptr =create_rand_vector(B*I*N) ;
+    float *w_ptr = create_rand_vector(O*I*N);
+    float *g_ptr = create_rand_vector(1) ;
+    float *bias_ptr =create_rand_vector( N*O);
+    float *kernel_ptr = create_rand_vector(N*O*N*I);
+    float *out_ptr= create_rand_vector(B*O*N);
+
+    auto fun = [=](){
+        call_fun(B,I,N,O,x_ptr,w_ptr,g_ptr,bias_ptr,kernel_ptr,out_ptr);
+    };
+    return {fun, [=](){
+        free(x_ptr);
+        free(w_ptr);
+        free(g_ptr);
+        free(bias_ptr);
+        free(kernel_ptr);
+        free(out_ptr);
     }};
 }

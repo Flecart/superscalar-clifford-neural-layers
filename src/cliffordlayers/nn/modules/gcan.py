@@ -12,10 +12,6 @@ from cliffordlayers._backend._cliffordactivations import (
     _clifford_g3_linear_vsilu,
 )
 
-from cliffordlayers._backend._cliffordnorms import (
-    _clifford_g3_group_norm,
-)
-
 
 def get_clifford_left_kernel(M, w, flatten=True):
     """
@@ -399,14 +395,7 @@ class CliffordG3LinearVSiLU(nn.Module):
     def forward(self, input):
         weights = self.conv.weight
         bias = self.conv.bias
-        # print(weights.shape, bias.shape)
-
-        output = _clifford_g3_linear_vsilu(input, weights, bias)
-        # output = input * torch.sigmoid(self/.conv(input))
-        # print(output.shape, answer.shape)
-        # print(output[0,0,0,0])
-        # print(answer[0,0,0,0])
-        return output
+        return _clifford_g3_linear_vsilu(input, weights, bias)
 
 
 class CliffordG3SumVSiLU(nn.Module):
@@ -454,19 +443,6 @@ class CliffordG3GroupNorm(nn.Module):
         self.num_features = num_features
 
     def forward(self, x):
-        assert not self.scale_norm, "Scaling not implemented, it is not used in the whole codebase."
-
-        N, C, *D, I = x.size()
-        G = self.num_groups
-        assert C % G == 0
-        assert self.num_blades == I
-
-        x = x.view(N, G, -1, I)
-
-        x = _clifford_g3_group_norm(x, self.weight, self.bias, self.num_features)
-        return x.view(N, C, *D, I)
-
-    def orig_forward(self, x):
         N, C, *D, I = x.size()
         G = self.num_groups
         assert C % G == 0

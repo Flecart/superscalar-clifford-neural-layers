@@ -18,6 +18,7 @@ for binding in (base_dir / "bindings").iterdir():
         core = [str(base_dir / "core" / binding.name)]
     else:
         core = list(str(file) for file in (base_dir / "core" / binding.stem).iterdir())
+
     ext_module.append(
         CppExtension(
             name="cliffordlayers._backend._" + binding.stem,
@@ -28,8 +29,14 @@ for binding in (base_dir / "bindings").iterdir():
 
 
 all_core = list(
-    str(file) for core_sub in (base_dir / "core").iterdir() if core_sub.is_dir() for file in core_sub.iterdir()
+    str(file) for core_sub in (base_dir / "core").iterdir()
+    if core_sub.is_dir()
+    for file in core_sub.iterdir()
 )
+all_core += list([
+    str(core_sub) for core_sub in (base_dir / "core").iterdir()
+    if core_sub.is_file()
+])
 perf_file = list(str(file) for file in (base_dir / "perf").iterdir())
 ext_module.append(
     CppExtension(
