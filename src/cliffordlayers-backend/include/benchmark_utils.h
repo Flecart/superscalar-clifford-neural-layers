@@ -1,5 +1,5 @@
-#ifndef BANCH_MARK_UTILS
-#define BANCH_MARK_UTILS
+#ifndef BENCHMARK_UTILS_H
+#define BENCHMARK_UTILS_H
 
 #ifdef __x86_64__
 #include "tsc.h"
@@ -13,52 +13,21 @@
 #endif
 
 #include <functional>
+#include <map>
+#include <string>
+#include <vector>
 
-double benchmark(int runs, std::function<void()> fun);
-double benchmark(int runs, std::function<void()> fun) {
-#ifdef __x86_64__
-    myInt64 start, cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        start = start_tsc();
-        fun();
-        cycles += stop_tsc(start);
+template <typename T>
+std::vector<std::string> keys(const std::map<std::string, T>& m) {
+    std::vector<std::string> v;
+    v.reserve(m.size());
+    for (const auto& [key, _] : m) {
+        v.push_back(key);
     }
-#endif
-#ifdef __aarch64__
-#ifdef PMU
-    kperf_init();
-    struct performance_counters startperf, endperf;
-    long cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        startperf = kperf_get_counters();
-        fun();
-        endperf = kperf_get_counters();
-        cycles += endperf.cycles - startperf.cycles;
-    }
-#else
-    TIMESTAMP start, cycles = 0;
-    for (int run = 0; run < runs; run++) {
-        start = start_vct();
-        fun();
-        cycles += stop_vct(start);
-    }
-#endif
-#endif
-    return (double)cycles / runs;
+    return v;
 }
 
-void fill_vector(float *x, int n);
-void fill_vector(float *x, int n) {
-    for (int i = 0; i < n; i++) {
-        x[i] = (float)(rand()) / ((float)RAND_MAX);
-    }
-}
+void burnin_loop(int runs, std::function<void()> fun, std::vector<long long>& cycles);
 
-float *create_rand_vector(int total_elements);
-float *create_rand_vector(int total_elements) {
-    float *output = (float *)malloc(total_elements * sizeof(float));
-    fill_vector(output, total_elements);
-    return output;
-}
-
-#endif
+void benchmark(int runs, std::function<void()> fun, std::vector<long long>& cycles);
+#endif /* BENCHMARK_UTILS_H */

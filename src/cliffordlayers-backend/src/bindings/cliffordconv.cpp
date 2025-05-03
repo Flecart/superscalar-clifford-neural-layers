@@ -113,9 +113,9 @@ torch::Tensor clifford_conv3d_forward(torch::Tensor x, torch::Tensor kernel,
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def("_clifford_conv_1d_forward", &clifford_conv_1d_forward,
-          "Clifford lienar layer forward function");
+          "Clifford convolutional 1D layer forward function");
     m.def("_clifford_conv_2d_forward", &clifford_conv_2d_forward,
-          "Clifford conv 2d forward function");
+          "Clifford convolutional 2D layer forward function");
     m.def("_clifford_conv_3d_forward", &clifford_conv3d_forward,
-          "Clifford conv 3d forward function");
+          "Clifford convolutional 3D layer forward function");
 }

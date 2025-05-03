@@ -1,81 +1,49 @@
-import os
 import platform
 import setuptools
 from torch.utils.cpp_extension import BuildExtension, CppExtension
+from pathlib import Path
 
-# Bindings
-cliffordkernels_bindings_path = os.path.join("src", "cliffordlayers-backend", "src", "bindings", "cliffordkernels.cpp")
-cliffordlinear_bindings_path = os.path.join("src", "cliffordlayers-backend", "src", "bindings", "cliffordlinear.cpp")
-cliffordactivations_bindings_path = os.path.join(
-    "src", "cliffordlayers-backend", "src", "bindings", "cliffordactivations.cpp"
-)
-cliffordconv_bindings_path = os.path.join("src", "cliffordlayers-backend", "src", "bindings", "cliffordconv.cpp")
-
-# Core
-cliffordkernels_core_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "cliffordkernels.cpp")
-cliffordlinear_core_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "cliffordlinear.cpp")
-cliffordactivations_core_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "cliffordactivations.cpp")
-cliffordconv_core_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "cliffordconv.cpp")
-linalg_utils_path = os.path.join("src", "cliffordlayers-backend", "src", "core", "linalg_utils.cpp")
-
-
-# Performance testing
-cliffordlinear_perf_path = os.path.join("src", "cliffordlayers-backend", "src", "perf", "perf_cliffordlinear.cpp")
-cliffordkernels_perf_path = os.path.join("src", "cliffordlayers-backend", "src", "perf", "perf_cliffordkernels.cpp")
-cliffordactivations_pref_path = os.path.join(
-    "src", "cliffordlayers-backend", "src", "perf", "perf_cliffordactivations.cpp"
-)
-
-includes_path = os.path.abspath(os.path.join("src", "cliffordlayers-backend", "include"))
-
-debug_compile_args = ["-g", "-O0", "-fsanitize=address", "-fno-omit-frame-pointer"]
+debug_compile_args = ["-g", "-O0", "-fno-omit-frame-pointer"]
 debug_link_args = ["-fsanitize=address"]
-
 # Enable PMU (only on mac M architecture)
 benchmark_compile_args = None
 if platform.system() == "Darwin" and platform.machine() == "arm64":
     benchmark_compile_args = ["-DPMU"]
 
+base_dir = Path("src", "cliffordlayers-backend", "src")
+include_dir = [str(Path("src", "cliffordlayers-backend", "include").resolve())]
+
+ext_module = []
+
+for binding in (base_dir / "bindings").iterdir():
+    if (base_dir / "core" / binding.name).exists():
+        core = [str(base_dir / "core" / binding.name)]
+    else:
+        core = list(str(file) for file in (base_dir / "core" / binding.stem).iterdir())
+
+    ext_module.append(
+        CppExtension(
+            name="cliffordlayers._backend._" + binding.stem,
+            sources=[str(binding)] + core,
+            include_dirs=include_dir,
+        )
+    )
+
+all_core = list(
+    str(file) for core_sub in (base_dir / "core").iterdir() if core_sub.is_dir() for file in core_sub.iterdir()
+)
+all_core += list(str(core_sub) for core_sub in (base_dir / "core").iterdir() if core_sub.is_file())
+perf_file = list(str(file) for file in (base_dir / "perf").iterdir())
+ext_module.append(
+    CppExtension(
+        name="cliffordlayers._backend._perf._benchmark",
+        sources=perf_file + all_core,
+        include_dirs=include_dir,
+        extra_compile_args=debug_compile_args + benchmark_compile_args,
+    )
+)
+
 setuptools.setup(
-    ext_modules=[
-        CppExtension(
-            name="cliffordlayers._backend._cliffordkernels",
-            sources=[cliffordkernels_bindings_path, cliffordkernels_core_path],
-            include_dirs=[includes_path],
-        ),
-        CppExtension(
-            name="cliffordlayers._backend._cliffordlinear",
-            sources=[cliffordlinear_bindings_path, cliffordlinear_core_path],
-            include_dirs=[includes_path],
-        ),
-        CppExtension(
-            name="cliffordlayers._backend._cliffordactivations",
-            sources=[cliffordactivations_bindings_path, cliffordactivations_core_path],
-            include_dirs=[includes_path],
-        ),
-        CppExtension(
-            name="cliffordlayers._backend._perf._cliffordlinear",
-            sources=[cliffordlinear_perf_path, cliffordlinear_core_path],
-            include_dirs=[includes_path],
-            extra_compile_args=benchmark_compile_args,
-        ),
-        CppExtension(
-            name="cliffordlayers._backend._perf._cliffordkernels",
-            sources=[cliffordkernels_perf_path, cliffordkernels_core_path],
-            include_dirs=[includes_path],
-            extra_compile_args=benchmark_compile_args,
-        ),
-        CppExtension(
-            name="cliffordlayers._backend._perf._cliffordactivations",
-            sources=[cliffordactivations_pref_path, cliffordactivations_core_path],
-            include_dirs=[includes_path],
-            extra_compile_args=benchmark_compile_args,
-        ),
-        CppExtension(
-            name="cliffordlayers._backend._cliffordconv",
-            sources=[cliffordconv_bindings_path, cliffordconv_core_path],
-            include_dirs=[includes_path],
-        ),
-    ][::-1],
+    ext_modules=ext_module,
     cmdclass={"build_ext": BuildExtension},
 )
