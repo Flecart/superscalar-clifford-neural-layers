@@ -6,17 +6,11 @@ import math
 import torch
 from torch import nn
 
-from ...cliffordkernels import (
-    get_1d_clifford_kernel,
-    get_2d_clifford_kernel,
-    get_3d_clifford_kernel,
-)
 from ...signature import CliffordSignature
-
 from cliffordlayers._backend._cliffordlinear import (
-    _clifford_linear_forward,
     _clifford_linear_1d_forward,
     _clifford_linear_2d_forward,
+    _clifford_linear_3d_forward,
 )
 
 
@@ -46,11 +40,11 @@ class CliffordLinear(nn.Module):
         self.n_blades = sig.n_blades
 
         if self.dim == 1:
-            self._get_kernel = get_1d_clifford_kernel
+            self._clifford_linear_forward = _clifford_linear_1d_forward
         elif self.dim == 2:
-            self._get_kernel = get_2d_clifford_kernel
+            self._clifford_linear_forward = _clifford_linear_2d_forward
         elif self.dim == 3:
-            self._get_kernel = get_3d_clifford_kernel
+            self._clifford_linear_forward = _clifford_linear_3d_forward
         else:
             raise NotImplementedError(
                 f"Clifford linear layers are not implemented for {self.dim} dimensions. Wrong Clifford signature."
@@ -83,15 +77,8 @@ class CliffordLinear(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         # Reshape x such that the Clifford kernel can be applied.
-        B, _, I = x.shape
+        _, _, I = x.shape
         if not (I == self.n_blades):
             raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
-        # TODO: temporary if else: when 2d and 3d forward will be implemented set the correct one in __init__
-        if self.dim == 1:
-            output = _clifford_linear_1d_forward(x, self.weight, self.g, self.bias)
-        elif self.dim == 2:
-            output = _clifford_linear_2d_forward(x, self.weight, self.g, self.bias)
-        else:
-            _, weight = self._get_kernel(self.weight, self.g)
-            output = _clifford_linear_forward(x, weight, self.bias.view(-1))
-        return output
+
+        return self._clifford_linear_forward(x, self.weight, self.g, self.bias)
