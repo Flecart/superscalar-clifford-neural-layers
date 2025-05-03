@@ -18,6 +18,12 @@ from ...cliffordkernels import (
 from ...signature import CliffordSignature
 from ..functional.utils import clifford_convnd
 
+from cliffordlayers._backend._cliffordconv import (
+    _clifford_conv_1d_forward,
+    _clifford_conv_2d_forward,
+    _clifford_conv_3d_forward,
+)
+
 
 class _CliffordConvNd(nn.Module):
     """Base class for all Clifford convolution modules."""
@@ -211,11 +217,57 @@ class CliffordConv1d(_CliffordConvNd):
         if not self.dim == 1:
             raise NotImplementedError("Wrong Clifford signature for CliffordConv1d.")
 
+    def new_forward(self, x: torch.Tensor) -> torch.Tensor:
+        *_, I = x.shape
+        if not (I == self.n_blades):
+            raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
+
+        if self.bias is not None:
+            b = self.bias.view(-1)
+        else:
+            b = torch.tensor()  # undefined tensor
+
+        output_blades, weight = self._get_kernel(self.weight, self.g)
+        B, *_ = x.shape
+        B_dim, C_dim, *D_dims, I_dim = range(len(x.shape))
+        x = x.permute(B_dim, -1, C_dim, *D_dims)
+        x = x.reshape(B, -1, *x.shape[3:])
+        print("----")
+        print(x.shape)
+        print(weight.shape)
+        print(b.shape)
+        print( self.stride[0], self.padding[0], self.dilation[0], self.groups)
+        print("----")
+        output = _clifford_conv_1d_forward(x, weight, b, self.stride[0], self.padding[0], self.dilation[0], self.groups)
+        output = output.view(B, output_blades, -1, *output.shape[2:])
+        B_dim, I_dim, C_dim, *D_dims = range(len(output.shape))
+        output = output.permute(B_dim, C_dim, *D_dims, I_dim)
+
+        return output
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         *_, I = x.shape
         if not (I == self.n_blades):
             raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
-        return super().forward(x, F.conv1d)
+
+        if self.bias is not None:
+            b = self.bias.view(-1)
+        else:
+            b = None
+
+        # we will need to inline the get kernel part.
+        B, *_ = x.shape
+        B_dim, C_dim, *D_dims, I_dim = range(len(x.shape))
+        x = x.permute(B_dim, -1, C_dim, *D_dims)
+        x = x.reshape(B, -1, *x.shape[3:])
+        output_blades, weight = self._get_kernel(self.weight, self.g)
+        output = F.conv1d(
+            x, weight, bias=b, stride=self.stride, padding=self.padding, dilation=self.dilation, groups=self.groups
+        )
+        output = output.view(B, output_blades, -1, *output.shape[2:])
+        B_dim, I_dim, C_dim, *D_dims = range(len(output.shape))
+        output = output.permute(B_dim, C_dim, *D_dims, I_dim)
+        return output
 
 
 class CliffordConv2d(_CliffordConvNd):
@@ -270,11 +322,52 @@ class CliffordConv2d(_CliffordConvNd):
         if not self.dim == 2:
             raise NotImplementedError("Wrong Clifford signature for CliffordConv2d.")
 
+    def new_forward(self, x: torch.Tensor) -> torch.Tensor:
+        *_, I = x.shape
+        if not (I == self.n_blades):
+            raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
+
+        if self.bias is not None:
+            b = self.bias.view(-1)
+        else:
+            b = torch.tensor()  # undefined tensor
+
+        output_blades, weight = self._get_kernel(self.weight, self.g)
+        B, *_ = x.shape
+        B_dim, C_dim, *D_dims, I_dim = range(len(x.shape))
+        x = x.permute(B_dim, -1, C_dim, *D_dims)
+        x = x.reshape(B, -1, *x.shape[3:])
+
+        output = _clifford_conv_2d_forward(x, weight, b, self.stride, self.padding, self.dilation, self.groups)
+        output = output.view(B, output_blades, -1, *output.shape[2:])
+        B_dim, I_dim, C_dim, *D_dims = range(len(output.shape))
+        output = output.permute(B_dim, C_dim, *D_dims, I_dim)
+
+        return output
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         *_, I = x.shape
         if not (I == self.n_blades):
             raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
-        return super().forward(x, F.conv2d)
+
+        if self.bias is not None:
+            b = self.bias.view(-1)
+        else:
+            b = None
+
+        # we will need to inline the get kernel part.
+        B, *_ = x.shape
+        B_dim, C_dim, *D_dims, I_dim = range(len(x.shape))
+        x = x.permute(B_dim, -1, C_dim, *D_dims)
+        x = x.reshape(B, -1, *x.shape[3:])
+        output_blades, weight = self._get_kernel(self.weight, self.g)
+        output = F.conv2d(
+            x, weight, bias=b, stride=self.stride, padding=self.padding, dilation=self.dilation, groups=self.groups
+        )
+        output = output.view(B, output_blades, -1, *output.shape[2:])
+        B_dim, I_dim, C_dim, *D_dims = range(len(output.shape))
+        output = output.permute(B_dim, C_dim, *D_dims, I_dim)
+        return output
 
 
 class CliffordConv3d(_CliffordConvNd):
@@ -326,8 +419,58 @@ class CliffordConv3d(_CliffordConvNd):
         if not self.dim == 3:
             raise NotImplementedError("Wrong Clifford signature for CliffordConv3d.")
 
+    def new_forward(self, x: torch.Tensor) -> torch.Tensor:
+        *_, I = x.shape
+        if not (I == self.n_blades):
+            raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
+
+        if self.bias is not None:
+            b = self.bias.view(-1)
+        else:
+            b = torch.tensor()  # undefined tensor
+
+        output_blades, weight = self._get_kernel(self.weight, self.g)
+        B, *_ = x.shape
+        B_dim, C_dim, *D_dims, I_dim = range(len(x.shape))
+        x = x.permute(B_dim, -1, C_dim, *D_dims)
+        x = x.reshape(B, -1, *x.shape[3:])
+
+        print(f"input shape: {x.shape}")
+        print(f"weight shape: {weight.shape}")
+        print(f"bias shape: {b.shape}")
+        print(f"stride: {self.stride}")
+        print(f"padding: {self.padding}")
+        print(f"dilation: {self.dilation}")
+        print(f"groups: {self.groups}")
+
+        output = _clifford_conv_3d_forward(x, weight, b, self.stride, self.padding, self.dilation, self.groups)
+        print(f"output shape: {output.shape}")
+        output = output.view(B, output_blades, -1, *output.shape[2:])
+        B_dim, I_dim, C_dim, *D_dims = range(len(output.shape))
+        output = output.permute(B_dim, C_dim, *D_dims, I_dim)
+
+        return output
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         *_, I = x.shape
         if not (I == self.n_blades):
             raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
-        return super().forward(x, F.conv3d)
+
+        if self.bias is not None:
+            b = self.bias.view(-1)
+        else:
+            b = None
+
+        # we will need to inline the get kernel part.
+        B, *_ = x.shape
+        B_dim, C_dim, *D_dims, I_dim = range(len(x.shape))
+        x = x.permute(B_dim, -1, C_dim, *D_dims)
+        x = x.reshape(B, -1, *x.shape[3:])
+        output_blades, weight = self._get_kernel(self.weight, self.g)
+        output = F.conv3d(
+            x, weight, bias=b, stride=self.stride, padding=self.padding, dilation=self.dilation, groups=self.groups
+        )
+        output = output.view(B, output_blades, -1, *output.shape[2:])
+        B_dim, I_dim, C_dim, *D_dims = range(len(output.shape))
+        output = output.permute(B_dim, C_dim, *D_dims, I_dim)
+        return output

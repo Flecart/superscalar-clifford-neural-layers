@@ -37,7 +37,7 @@ void _clifford_g3_mean_vsilu_base(const float *input, float *output, int total_e
 
 void _clifford_g3_mean_vsilu(const float *input, float *output, int total_elements,
                              int last_dim_size) {
-    _clifford_g3_mean_vsilu(input,output,  total_elements,last_dim_size) ;
+    _clifford_g3_mean_vsilu_base(input,output,  total_elements,last_dim_size) ;
 }
 std::map<std::string,f_activation> map_clifford_g3_mean_vsilu = {
     {"base",_clifford_g3_mean_vsilu_base},

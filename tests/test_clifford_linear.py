@@ -23,8 +23,6 @@ def test_complex_layer():
     b_c = torch.view_as_complex(clifford_linear.bias.permute(1, 0).contiguous())
     input_c = torch.view_as_complex(x)
     output_c = F.linear(input_c, w_c, b_c)
-    print(output_clifford_linear[0])
-    print(torch.view_as_real(output_c)[0])
     torch.testing.assert_close(torch.view_as_real(output_c), output_clifford_linear)
 
 
@@ -41,6 +39,8 @@ def test_clifford_linear_vs_clifford_convolution_1d():
     )
     clifford_linear.bias = nn.Parameter(clifford_conv.bias)
     output_clifford_linear = clifford_linear(x)
+    print(output_clifford_conv[0])
+    print(output_clifford_linear[0])
     torch.testing.assert_close(output_clifford_conv.squeeze(), output_clifford_linear)
 
 
