@@ -1,6 +1,5 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
-#include "cliffordactivations.h"
 #include "benchmark_utils.h"
 #include "data_creation.h"
 

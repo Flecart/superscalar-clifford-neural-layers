@@ -4,6 +4,7 @@ from performance_plot import generate_full_report
 from config import FUNCTIONS_VERSION
 from datatypes import Config, Results, ResultsFull, ResultsType
 from benchmark import benchmark_config
+import json
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Benchmarking script for Clifford Layers.")

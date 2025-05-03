@@ -1,10 +1,11 @@
-_0: &default_array [1, 2, 3, 4, 5, 6, 7, 8, 10, 20, 30, 40]
-_1: &low [1, 2, 3, 4, 5, 6, 7, 8, 10, 20, 30, 40]
+# _0: &default_array [1, 2, 3, 4, 5, 6, 7, 8, 10, 20, 30, 40]
+# _1: &low [1, 2, 3, 4, 5, 6]
+_2: &high [1000]
 burn_in_steps: 100
-runs: 200
+runs: 100
 result_type: "Runtime"
 debug: False
 n:
-  activation_sum: *default_array
-  activation_mean: *default_array
-  activation_linear: *default_array
+  activation_sum: *high
+  # activation_mean: *default_array
+  # activation_linear: *low

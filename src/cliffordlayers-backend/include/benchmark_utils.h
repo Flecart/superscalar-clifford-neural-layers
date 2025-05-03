@@ -18,7 +18,14 @@
 #include <functional>
 
 template <typename T>
-std::vector<std::string> keys(const std::map<std::string, T>& m);
+std::vector<std::string> keys(const std::map<std::string, T>& m){
+    std::vector<std::string> v;
+    v.reserve(m.size());
+    for (const auto& [key, _] : m) {
+        v.push_back(key);
+    }
+    return v;
+}
 
 void burnin_loop(int runs,std::function<void()> fun,std::vector<long long> & cycles);
 
