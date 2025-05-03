@@ -236,7 +236,7 @@ class CliffordConv1d(_CliffordConvNd):
         print(x.shape)
         print(weight.shape)
         print(b.shape)
-        print( self.stride[0], self.padding[0], self.dilation[0], self.groups)
+        print(self.stride[0], self.padding[0], self.dilation[0], self.groups)
         print("----")
         output = _clifford_conv_1d_forward(x, weight, b, self.stride[0], self.padding[0], self.dilation[0], self.groups)
         output = output.view(B, output_blades, -1, *output.shape[2:])
