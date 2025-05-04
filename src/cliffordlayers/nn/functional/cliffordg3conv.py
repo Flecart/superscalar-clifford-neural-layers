@@ -1,5 +1,3 @@
-## This file is now not used anymore, but it is kept for reference.
-
 import torch
 import torch.nn.functional as F
 from torch.nn.modules.utils import _single, _pair, _triple

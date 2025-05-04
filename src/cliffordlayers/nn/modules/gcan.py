@@ -319,7 +319,7 @@ class CliffordG3Conv2d(_CliffordG3ConvNd):
             self.padding,
             self.dilation,
             self.groups,
-            transposed=True,
+            transposed=False,
         )
         e_0 = x[:, : self.out_channels, :, :]
         e_1 = x[:, self.out_channels : self.out_channels * 2, :, :]

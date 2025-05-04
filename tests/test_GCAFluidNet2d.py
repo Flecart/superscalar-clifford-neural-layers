@@ -34,31 +34,31 @@ def test_gca_resnet():
 
 
 def test_gca_unet():
-    x = torch.randn(1, 4, 16, 16, 3)
+    x = torch.randn(1, 4, 32, 32, 3)
     in_channels = 4
     out_channels = 1
 
     model = CliffordG3UNet2d(
         in_channels=in_channels,
         out_channels=out_channels,
-        hidden_channels=16,
+        hidden_channels=32,
         norm=True,
     )
 
     out = model(x)
-    assert out.shape == (1, out_channels, 16, 16, 3)
+    assert out.shape == (1, out_channels, 32, 32, 3)
 
     del model
     del out  # free some cuda/RAM
     model = CliffordG3UNet2d(
         in_channels=in_channels,
         out_channels=out_channels,
-        hidden_channels=16,
+        hidden_channels=32,
         norm=False,
     )
 
     out = model(x)
-    assert out.shape == (1, out_channels, 16, 16, 3)
+    assert out.shape == (1, out_channels, 32, 32, 3)
 
 
 if __name__ == "__main__":

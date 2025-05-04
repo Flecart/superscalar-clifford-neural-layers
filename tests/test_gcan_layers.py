@@ -16,7 +16,11 @@ def test_g3convtranspose2d():
     g3convtranspose2d = CliffordG3ConvTranspose2d(8, 8)
     x = torch.randn(4, 8, 32, 32, 3)
     y = g3convtranspose2d(x)
+    new_y = g3convtranspose2d.new_forward(x)
+
     assert y.shape == (4, 8, 32, 32, 3)
+    assert new_y.shape == y.shape
+    assert torch.allclose(y, new_y, atol=1e-6)
 
 
 def test_g3groupnorm():
@@ -53,8 +57,11 @@ def test_g3conv2d():
 
     x = torch.randn(4, 3, 3, 3, 3)
     output = conv(x)
+    new_output = conv.new_forward(x)
 
     assert output.shape == (4, 4, 3, 3, 3)
+    assert new_output.shape == (4, 4, 3, 3, 3)
+    assert torch.allclose(output, new_output, atol=1e-6)
 
 
 def test_pga_conjugate_linear():
