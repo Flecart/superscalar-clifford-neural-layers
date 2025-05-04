@@ -37,9 +37,6 @@ dev = [
 homepage = "https://microsoft.github.io/cliffordlayers"
 repository = "https://github.com/microsoft/cliffordlayers"
 
-# [tool.setuptools.packages.find]
-# where = ["src"]
-
 [tool.setuptools_scm]
 
 [tool.ruff]

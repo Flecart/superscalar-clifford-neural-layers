@@ -18,7 +18,11 @@ python setup.py build_ext --inplace
 ```
 
 ## Run Tests
-
 ```bash
 pytest
+```
+
+## Run Benchmark
+```bash
+python benchmark/main.py --plot --debug
 ```
