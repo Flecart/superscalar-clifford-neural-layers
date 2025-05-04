@@ -1,5 +1,7 @@
 #include "cliffordkernels.h"
 
+#include <cmath>
+
 // FLOPS = O*I
 void _get_1d_clifford_kernel(const int I, const int O, const float *g_ptr, const float *w_ptr,
                              float *kernel_ptr) {
@@ -163,20 +165,41 @@ void _get_3d_clifford_kernel(const int I, const int O, const float *g, const flo
 }
 
 void _get_clifford_g3_kernel(const int I, const int O, const float *w, float *kernel) {
-    // scale = weights[4]
+    const float *w0 = w + 0 * O * I;
+    const float *w1 = w + 1 * O * I;
+    const float *w2 = w + 2 * O * I;
+    const float *w3 = w + 3 * O * I;
+    const float *w4 = w + 4 * O * I;
+    const float *w5 = w + 5 * O * I;
 
     // square_1 = weights[0] * weights[0]
     // square_2 = weights[1] * weights[1]
     // square_3 = weights[2] * weights[2]
     // square_4 = weights[3] * weights[3]
-    //
+
     // norm = torch.sqrt(square_1 + square_2 + square_3 + square_4 + 0.0001)
-    //
+
     // weight_1_n = weights[0] / norm
     // weight_2_n = weights[1] / norm
     // weight_3_n = weights[2] / norm
     // weight_4_n = weights[3] / norm
-    //
+    float w1_n[O * I], w2_n[O * I], w3_n[O * I], w4_n[O * I];
+    for (int o = 0; o < O; ++o) {
+        for (int i = 0; i < I; ++i) {
+            float s1_ = w0[o * I + i] * w0[o * I + i];
+            float s2_ = w1[o * I + i] * w1[o * I + i];
+            float s3_ = w2[o * I + i] * w2[o * I + i];
+            float s4_ = w3[o * I + i] * w3[o * I + i];
+
+            double norm = sqrtf(s1_ + s2_ + s3_ + s4_ + 0.0001);
+
+            w1_n[o * I + i] = w0[o * I + i] / norm;
+            w2_n[o * I + i] = w1[o * I + i] / norm;
+            w3_n[o * I + i] = w2[o * I + i] / norm;
+            w4_n[o * I + i] = w3[o * I + i] / norm;
+        }
+    }
+
     // norm_factor = 2.0
     // square_2 = norm_factor * (weight_2_n * weight_2_n)
     // square_3 = norm_factor * (weight_3_n * weight_3_n)
@@ -188,31 +211,57 @@ void _get_clifford_g3_kernel(const int I, const int O, const float *w, float *ke
     // rot23 = norm_factor * weight_2_n * weight_3_n
     // rot24 = norm_factor * weight_2_n * weight_4_n
     // rot34 = norm_factor * weight_3_n * weight_4_n
-    //
-    // rot_kernel2 = torch.cat(
-    //     [
+    float norm_factor = 2.0;
+    float s2[O * I], s3[O * I], s4[O * I];
+    float rot12[O * I], rot13[O * I], rot14[O * I], rot23[O * I], rot24[O * I], rot34[O * I];
+    for (int o = 0; o < O; ++o) {
+        for (int i = 0; i < I; ++i) {
+            s2[o * I + i] = norm_factor * (w2_n[o * I + i] * w2_n[o * I + i]);
+            s3[o * I + i] = norm_factor * (w3_n[o * I + i] * w3_n[o * I + i]);
+            s4[o * I + i] = norm_factor * (w4_n[o * I + i] * w4_n[o * I + i]);
+
+            rot12[o * I + i] = norm_factor * w1_n[o * I + i] * w2_n[o * I + i];
+            rot13[o * I + i] = norm_factor * w1_n[o * I + i] * w3_n[o * I + i];
+            rot14[o * I + i] = norm_factor * w1_n[o * I + i] * w4_n[o * I + i];
+            rot23[o * I + i] = norm_factor * w2_n[o * I + i] * w3_n[o * I + i];
+            rot24[o * I + i] = norm_factor * w2_n[o * I + i] * w4_n[o * I + i];
+            rot34[o * I + i] = norm_factor * w3_n[o * I + i] * w4_n[o * I + i];
+        }
+    }
+
+    // scale = weights[4]
+    // rot_kernel2 = torch.cat([
     //         scale * (1.0 - (square_3 + square_4)),
     //         scale * (rot23 - rot14),
     //         scale * (rot24 + rot13),
-    //     ],
-    //     dim=1,
-    // )
-    // rot_kernel3 = torch.cat(
-    //     [
+    // ],dim=1,)
+    // rot_kernel3 = torch.cat([
     //         scale * (rot23 + rot14),
     //         scale * (1.0 - (square_2 + square_4)),
     //         scale * (rot34 - rot12),
-    //     ],
-    //     dim=1,
-    // )
-    // rot_kernel4 = torch.cat(
-    //     [
+    // ],dim=1,)
+    // rot_kernel4 = torch.cat([
     //         scale * (rot24 - rot13),
     //         scale * (rot34 + rot12),
     //         scale * (1.0 - (square_2 + square_3)),
-    //     ],
-    //     dim=1,
-    // )
-    //
+    // ],dim=1,)
     // kernel = torch.cat([rot_kernel2, rot_kernel3, rot_kernel4], dim=0)
+    for (int o = 0; o < O; ++o) {
+        int row_base0 = (0 * O + o) * 3 * I;
+        int row_base1 = (1 * O + o) * 3 * I;
+        int row_base2 = (2 * O + o) * 3 * I;
+        for (int i = 0; i < I; ++i) {
+            kernel[row_base0 + 0 * I + i] = w4[o * I + i] * (1.0 - (s3[o * I + i] + s4[o * I + i]));
+            kernel[row_base0 + 1 * I + i] = w4[o * I + i] * (rot23[o * I + i] - rot14[o * I + i]);
+            kernel[row_base0 + 2 * I + i] = w4[o * I + i] * (rot24[o * I + i] + rot13[o * I + i]);
+
+            kernel[row_base1 + 0 * I + i] = w4[o * I + i] * (rot23[o * I + i] + rot14[o * I + i]);
+            kernel[row_base1 + 1 * I + i] = w4[o * I + i] * (1.0 - (s2[o * I + i] + s4[o * I + i]));
+            kernel[row_base1 + 2 * I + i] = w4[o * I + i] * (rot34[o * I + i] - rot12[o * I + i]);
+
+            kernel[row_base2 + 0 * I + i] = w4[o * I + i] * (rot24[o * I + i] - rot13[o * I + i]);
+            kernel[row_base2 + 1 * I + i] = w4[o * I + i] * (rot34[o * I + i] + rot12[o * I + i]);
+            kernel[row_base2 + 2 * I + i] = w4[o * I + i] * (1.0 - (s2[o * I + i] + s3[o * I + i]));
+        }
+    }
 }

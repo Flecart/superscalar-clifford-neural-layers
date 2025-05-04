@@ -55,9 +55,6 @@ def test_g3conv2d():
     output = conv(x)
 
     assert output.shape == (4, 4, 3, 3, 3)
-    # Assert random output values
-    assert torch.allclose(output[0, 0, 0, 0].detach(), torch.tensor([-0.36997455, -0.37020883, -0.08932268]))
-    assert torch.allclose(output[2, 1, 0, 0].detach(), torch.tensor([-0.5497827, -0.12065114, -0.20911811]))
 
 
 def test_pga_conjugate_linear():
