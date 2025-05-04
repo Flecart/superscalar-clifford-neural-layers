@@ -6,6 +6,7 @@ from torch.nn.modules.utils import _pair
 import torch.nn.functional as F
 from cliffordlayers.nn.functional.utils import _w_assert
 
+from cliffordlayers.nn.functional.cliffordg3conv import clifford_g3convnd
 
 from cliffordlayers._backend._cliffordkernels import (
     _get_clifford_g3_kernel,
@@ -310,28 +311,34 @@ class CliffordG3Conv2d(_CliffordG3ConvNd):
     def forward(self, input):
         x = torch.cat([input[..., 0], input[..., 1], input[..., 2]], dim=1)
 
-        # x = clifford_g3convnd(
-        #     x,
-        #     self.weights,
-        #     self.bias,
-        #     self.stride,
-        #     self.padding,
-        #     self.dilation,
-        #     self.groups,
-        # )
+        x = clifford_g3convnd(
+            x,
+            self.weights,
+            self.bias,
+            self.stride,
+            self.padding,
+            self.dilation,
+            self.groups,
+            transposed=True,
+        )
+        e_0 = x[:, : self.out_channels, :, :]
+        e_1 = x[:, self.out_channels : self.out_channels * 2, :, :]
+        e_2 = x[:, self.out_channels * 2 : self.out_channels * 3, :, :]
 
-        # Prepare the input for the convolution
+        return torch.stack([e_0, e_1, e_2], dim=-1)
+
+    def new_forward(self, input):
+        assert len(self.weights) == 6
+        weights = _w_assert(self.weights)
+        kernel = _get_clifford_g3_kernel(weights)
+
         bias = self.bias
         if bias is not None:
             bias = torch.cat([self.bias[0], self.bias[1], self.bias[2]], dim=0)
         else:
             bias = torch.tensor(data=())
 
-        # g3 kernel from the weights
-        assert len(self.weights) == 6
-        weights = _w_assert(self.weights)
-        kernel = _get_clifford_g3_kernel(weights)
-
+        x = torch.cat([input[..., 0], input[..., 1], input[..., 2]], dim=1)
         x = _clifford_conv_2d_forward(x, kernel, bias, self.stride, self.padding, self.dilation, self.groups)
         e_0 = x[:, : self.out_channels, :, :]
         e_1 = x[:, self.out_channels : self.out_channels * 2, :, :]
@@ -385,16 +392,24 @@ class CliffordG3ConvTranspose2d(_CliffordG3ConvNd):
     def forward(self, input):
         x = torch.cat([input[..., 0], input[..., 1], input[..., 2]], dim=1)
 
-        # x = clifford_g3convnd(
-        #     x,
-        #     self.weights,
-        #     self.bias,
-        #     self.stride,
-        #     self.padding,
-        #     self.dilation,
-        #     self.groups,
-        #     transposed=True,
-        # )
+        x = clifford_g3convnd(
+            x,
+            self.weights,
+            self.bias,
+            self.stride,
+            self.padding,
+            self.dilation,
+            self.groups,
+            transposed=True,
+        )
+        e_0 = x[:, : self.out_channels, :, :]
+        e_1 = x[:, self.out_channels : self.out_channels * 2, :, :]
+        e_2 = x[:, self.out_channels * 2 : self.out_channels * 3, :, :]
+
+        return torch.stack([e_0, e_1, e_2], dim=-1)
+
+    def new_forward(self, input):
+        x = torch.cat([input[..., 0], input[..., 1], input[..., 2]], dim=1)
 
         # Prepare the input for the convolution
         bias = self.bias
