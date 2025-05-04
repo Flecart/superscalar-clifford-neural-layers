@@ -3,8 +3,10 @@ import math
 import torch
 from torch import nn
 from torch.nn.modules.utils import _pair
+import torch.nn.functional as F
 
-from cliffordlayers.nn.functional.cliffordg3conv import clifford_g3convnd
+
+from cliffordlayers.nn.functional.cliffordg3conv import get_clifford_g3_kernel
 
 from cliffordlayers._backend._cliffordactivations import (
     _clifford_g3_sum_vsilu,
@@ -301,16 +303,26 @@ class CliffordG3Conv2d(_CliffordG3ConvNd):
     def forward(self, input):
         x = torch.cat([input[..., 0], input[..., 1], input[..., 2]], dim=1)
 
-        x = clifford_g3convnd(
-            x,
-            self.weights,
-            self.bias,
-            self.stride,
-            self.padding,
-            self.dilation,
-            self.groups,
-        )
+        # x = clifford_g3convnd(
+        #     x,
+        #     self.weights,
+        #     self.bias,
+        #     self.stride,
+        #     self.padding,
+        #     self.dilation,
+        #     self.groups,
+        # )
 
+        kernel = get_clifford_g3_kernel(self.weights)
+        bias = self.bias
+        if bias is not None:
+            bias = torch.cat([self.bias[0], self.bias[1], self.bias[2]], dim=0)
+
+        padding = self.padding if isinstance(self.padding, str) else _pair(self.padding)
+
+        x = F.conv2d(
+            x, kernel, bias, _pair(self.stride), padding=padding, dilation=_pair(self.dilation), groups=self.groups
+        )
         e_0 = x[:, : self.out_channels, :, :]
         e_1 = x[:, self.out_channels : self.out_channels * 2, :, :]
         e_2 = x[:, self.out_channels * 2 : self.out_channels * 3, :, :]
@@ -363,16 +375,28 @@ class CliffordG3ConvTranspose2d(_CliffordG3ConvNd):
     def forward(self, input):
         x = torch.cat([input[..., 0], input[..., 1], input[..., 2]], dim=1)
 
-        x = clifford_g3convnd(
-            x,
-            self.weights,
-            self.bias,
-            self.stride,
-            self.padding,
-            self.dilation,
-            self.groups,
-            transposed=True,
+        # x = clifford_g3convnd(
+        #     x,
+        #     self.weights,
+        #     self.bias,
+        #     self.stride,
+        #     self.padding,
+        #     self.dilation,
+        #     self.groups,
+        #     transposed=True,
+        # )
+
+        kernel = get_clifford_g3_kernel(self.weights)
+        bias = self.bias
+        if bias is not None:
+            bias = torch.cat([self.bias[0], self.bias[1], self.bias[2]], dim=0)
+
+        padding = self.padding if isinstance(self.padding, str) else _pair(self.padding)
+
+        x = F.conv_transpose2d(
+            x, kernel, bias, _pair(self.stride), padding=padding, dilation=_pair(self.dilation), groups=self.groups
         )
+
         e_0 = x[:, : self.out_channels, :, :]
         e_1 = x[:, self.out_channels : self.out_channels * 2, :, :]
         e_2 = x[:, self.out_channels * 2 : self.out_channels * 3, :, :]
