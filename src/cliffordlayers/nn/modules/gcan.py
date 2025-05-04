@@ -4,9 +4,12 @@ import torch
 from torch import nn
 from torch.nn.modules.utils import _pair
 import torch.nn.functional as F
+from cliffordlayers.nn.functional.utils import _w_assert
 
 
-from cliffordlayers.nn.functional.cliffordg3conv import get_clifford_g3_kernel
+from cliffordlayers._backend._cliffordkernels import (
+    _get_clifford_g3_kernel,
+)
 
 from cliffordlayers._backend._cliffordactivations import (
     _clifford_g3_sum_vsilu,
@@ -317,13 +320,18 @@ class CliffordG3Conv2d(_CliffordG3ConvNd):
         #     self.groups,
         # )
 
+        # Prepare the input for the convolution
         bias = self.bias
         if bias is not None:
             bias = torch.cat([self.bias[0], self.bias[1], self.bias[2]], dim=0)
         else:
             bias = torch.tensor(data=())
 
-        kernel = get_clifford_g3_kernel(self.weights)
+        # g3 kernel from the weights
+        assert len(self.weights) == 6
+        weights = _w_assert(self.weights)
+        kernel = _get_clifford_g3_kernel(weights)
+
         x = _clifford_conv_2d_forward(x, kernel, bias, self.stride, self.padding, self.dilation, self.groups)
         e_0 = x[:, : self.out_channels, :, :]
         e_1 = x[:, self.out_channels : self.out_channels * 2, :, :]
@@ -388,12 +396,16 @@ class CliffordG3ConvTranspose2d(_CliffordG3ConvNd):
         #     transposed=True,
         # )
 
-        kernel = get_clifford_g3_kernel(self.weights)
+        # Prepare the input for the convolution
         bias = self.bias
         if bias is not None:
             bias = torch.cat([self.bias[0], self.bias[1], self.bias[2]], dim=0)
-
         padding = self.padding if isinstance(self.padding, str) else _pair(self.padding)
+
+        # g3 kernel from the weights
+        assert len(self.weights) == 6
+        weights = _w_assert(self.weights)
+        kernel = _get_clifford_g3_kernel(weights)
 
         x = F.conv_transpose2d(
             x, kernel, bias, _pair(self.stride), padding=padding, dilation=_pair(self.dilation), groups=self.groups
