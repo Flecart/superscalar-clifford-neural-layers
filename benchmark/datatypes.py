@@ -1,6 +1,5 @@
 from typing import List
 from enum import Enum
-from matplotlib.pyplot import switch_backend
 from pydantic import BaseModel
 from statistics import median, mean
 
