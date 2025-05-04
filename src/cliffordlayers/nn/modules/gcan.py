@@ -14,6 +14,10 @@ from cliffordlayers._backend._cliffordactivations import (
     _clifford_g3_linear_vsilu,
 )
 
+from cliffordlayers._backend._cliffordconv import (
+    _clifford_conv_2d_forward,
+)
+
 
 def get_clifford_left_kernel(M, w, flatten=True):
     """
@@ -313,16 +317,14 @@ class CliffordG3Conv2d(_CliffordG3ConvNd):
         #     self.groups,
         # )
 
-        kernel = get_clifford_g3_kernel(self.weights)
         bias = self.bias
         if bias is not None:
             bias = torch.cat([self.bias[0], self.bias[1], self.bias[2]], dim=0)
+        else:
+            bias = torch.tensor(data=())
 
-        padding = self.padding if isinstance(self.padding, str) else _pair(self.padding)
-
-        x = F.conv2d(
-            x, kernel, bias, _pair(self.stride), padding=padding, dilation=_pair(self.dilation), groups=self.groups
-        )
+        kernel = get_clifford_g3_kernel(self.weights)
+        x = _clifford_conv_2d_forward(x, kernel, bias, self.stride, self.padding, self.dilation, self.groups)
         e_0 = x[:, : self.out_channels, :, :]
         e_1 = x[:, self.out_channels : self.out_channels * 2, :, :]
         e_2 = x[:, self.out_channels * 2 : self.out_channels * 3, :, :]
