@@ -10,4 +10,6 @@ void _get_2d_clifford_kernel(const int I, const int O, const float *g_ptr, const
 void _get_3d_clifford_kernel(const int I, const int O, const float *g_ptr, const float *w_ptr,
                              float *kernel_ptr);
 
+void _get_clifford_g3_kernel(const int I, const int O, const float *w_ptr, float *kernel_ptr);
+
 #endif /* CLIFFORD_KERNELS_H */

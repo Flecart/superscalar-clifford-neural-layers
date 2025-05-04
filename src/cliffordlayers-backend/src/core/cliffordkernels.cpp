@@ -161,3 +161,58 @@ void _get_3d_clifford_kernel(const int I, const int O, const float *g, const flo
         }
     }
 }
+
+void _get_clifford_g3_kernel(const int I, const int O, const float *w, float *kernel) {
+    // scale = weights[4]
+
+    // square_1 = weights[0] * weights[0]
+    // square_2 = weights[1] * weights[1]
+    // square_3 = weights[2] * weights[2]
+    // square_4 = weights[3] * weights[3]
+    //
+    // norm = torch.sqrt(square_1 + square_2 + square_3 + square_4 + 0.0001)
+    //
+    // weight_1_n = weights[0] / norm
+    // weight_2_n = weights[1] / norm
+    // weight_3_n = weights[2] / norm
+    // weight_4_n = weights[3] / norm
+    //
+    // norm_factor = 2.0
+    // square_2 = norm_factor * (weight_2_n * weight_2_n)
+    // square_3 = norm_factor * (weight_3_n * weight_3_n)
+    // square_4 = norm_factor * (weight_4_n * weight_4_n)
+    //
+    // rot12 = norm_factor * weight_1_n * weight_2_n
+    // rot13 = norm_factor * weight_1_n * weight_3_n
+    // rot14 = norm_factor * weight_1_n * weight_4_n
+    // rot23 = norm_factor * weight_2_n * weight_3_n
+    // rot24 = norm_factor * weight_2_n * weight_4_n
+    // rot34 = norm_factor * weight_3_n * weight_4_n
+    //
+    // rot_kernel2 = torch.cat(
+    //     [
+    //         scale * (1.0 - (square_3 + square_4)),
+    //         scale * (rot23 - rot14),
+    //         scale * (rot24 + rot13),
+    //     ],
+    //     dim=1,
+    // )
+    // rot_kernel3 = torch.cat(
+    //     [
+    //         scale * (rot23 + rot14),
+    //         scale * (1.0 - (square_2 + square_4)),
+    //         scale * (rot34 - rot12),
+    //     ],
+    //     dim=1,
+    // )
+    // rot_kernel4 = torch.cat(
+    //     [
+    //         scale * (rot24 - rot13),
+    //         scale * (rot34 + rot12),
+    //         scale * (1.0 - (square_2 + square_3)),
+    //     ],
+    //     dim=1,
+    // )
+    //
+    // kernel = torch.cat([rot_kernel2, rot_kernel3, rot_kernel4], dim=0)
+}
