@@ -418,16 +418,15 @@ class CliffordG3ConvTranspose2d(_CliffordG3ConvNd):
         else:
             bias = torch.tensor(data=())
 
-        padding = self.padding if isinstance(self.padding, str) else _pair(self.padding)
-
-        # g3 kernel from the weights
         assert len(self.weights) == 6
         weights = _w_assert(self.weights)
         kernel = _get_clifford_g3_kernel(weights)
 
-        x = _clifford_conv_2d_trans_forward(
-            x, kernel, bias, _pair(self.stride), padding, _pair(self.dilation), self.groups
-        )
+        x = _clifford_conv_2d_trans_forward(x, kernel, bias, self.stride, self.padding, self.dilation, self.groups)
+
+        # x = F.conv_transpose2d(
+        #     x, kernel, bias, stride=_pair(self.stride), padding=padding, dilation=_pair(self.dilation), groups=self.groups
+        # )
 
         e_0 = x[:, : self.out_channels, :, :]
         e_1 = x[:, self.out_channels : self.out_channels * 2, :, :]

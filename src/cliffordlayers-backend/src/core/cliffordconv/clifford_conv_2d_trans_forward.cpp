@@ -7,74 +7,51 @@
 
 #include "cliffordconv.h"
 
-void *_clifford_conv_2d_trans_forward_base(const float *input, const float *kernel_ptr,
-                                           const float *bias_ptr, int stride1, int stride2,
-                                           int padding1, int padding2, int dilation1, int dilation2,
-                                           int groups, int CI, int CO, int LO1, int LO2, int LI1,
-                                           int LI2, int K1, int K2, int B, float *output_ptr) {
-    // Calculate dimensions for groups
-    int CO_group = CO / groups;
-    int CI_group = CI / groups;
+// _clifford_conv_2d_trans_forward(input_ptr, kernel_ptr, bias_ptr, sH, sW,
+//     pH, pW, dH, dW, groups, C_in, C_out,
+//     H_out, H_in, W_out, W_in, kH, kW, N, output_ptr);
 
-    // Initialize output with zeros
-    for (int i = 0; i < B * CO * LO1 * LO2; i++) {
-        output_ptr[i] = 0.0f;
-    }
+void *_clifford_conv_2d_trans_forward_base(const float *input_ptr, const float *kernel_ptr,
+                                           const float *bias_ptr, int sH, int sW, int pH, int pW,
+                                           int dH, int dW, int groups, int C_in, int C_out,
+                                           int H_out, int H_in, int W_out, int W_in, int kH, int kW,
+                                           int N, float *output_ptr) {
+    int C_out_per_g = C_out / groups;
+    int C_in_per_g = C_in / groups;
 
-    // Add bias if provided
-    if (bias_ptr != nullptr) {
-        for (int b = 0; b < B; b++) {
-            for (int co = 0; co < CO; co++) {
-                float bias_val = bias_ptr[co];
-                for (int lo1 = 0; lo1 < LO1; lo1++) {
-                    for (int lo2 = 0; lo2 < LO2; lo2++) {
-                        int out_idx = b * CO * LO1 * LO2 + co * LO1 * LO2 + lo1 * LO2 + lo2;
-                        output_ptr[out_idx] = bias_val;
-                    }
-                }
-            }
-        }
-    }
+    /* Zero-initialize the output buffer */
+    size_t total = (size_t)N * C_out * H_out * W_out;
+    memset(output_ptr, 0, total * sizeof(float));
 
-    // Perform transposed convolution
-    for (int b = 0; b < B; b++) {
-        for (int g = 0; g < groups; g++) {
-            for (int ci = 0; ci < CI_group; ci++) {
-                for (int co = 0; co < CO_group; co++) {
-                    for (int li1 = 0; li1 < LI1; li1++) {
-                        for (int li2 = 0; li2 < LI2; li2++) {
-                            // Get input value
-                            float input_val =
-                                input[b * CI * LI1 * LI2 + (g * CI_group + ci) * LI1 * LI2 +
-                                      li1 * LI2 + li2];
+    for (int n = 0; n < N; ++n) {
+        for (int g = 0; g < groups; ++g) {
+            int in_start = g * C_in_per_g;
+            int out_start = g * C_out_per_g;
 
-                            // Iterate over kernel dimensions
-                            for (int k1 = 0; k1 < K1; k1++) {
-                                for (int k2 = 0; k2 < K2; k2++) {
-                                    // Calculate output position
-                                    // For transposed conv: output_pos = stride * input_pos -
-                                    // padding + k * dilation + output_padding
-                                    int lo1_start = li1 * stride1 - padding1 + k1 * dilation1;
-                                    int lo2_start = li2 * stride2 - padding2 + k2 * dilation2;
+            for (int ci = 0; ci < C_in_per_g; ++ci) {
+                int global_ci = in_start + ci;
+                for (int hi = 0; hi < H_in; ++hi) {
+                    for (int wi = 0; wi < W_in; ++wi) {
+                        float val = input_ptr[((n * C_in + global_ci) * H_in + hi) * W_in + wi];
+                        if (val == 0.f) continue;
 
-                                    // Check if output position is valid
-                                    if (lo1_start >= 0 && lo1_start < LO1 && lo2_start >= 0 &&
-                                        lo2_start < LO2) {
-                                        // Get kernel value (with reversed indices for transposed
-                                        // conv)
-                                        float kernel_val =
-                                            kernel_ptr[(g * CO_group + co) * CI_group * K1 * K2 +
-                                                       ci * K1 * K2 + (K1 - 1 - k1) * K2 +
-                                                       (K2 - 1 - k2)];
+                        int h0 = hi * sH - pH;
+                        int w0 = wi * sW - pW;
 
-                                        // Get output index
-                                        int out_idx = b * CO * LO1 * LO2 +
-                                                      (g * CO_group + co) * LO1 * LO2 +
-                                                      lo1_start * LO2 + lo2_start;
+                        for (int kh = 0; kh < kH; ++kh) {
+                            int ho = h0 + kh * dH;
+                            for (int kw = 0; kw < kW; ++kw) {
+                                int wo = w0 + kw * dW;
 
-                                        // Add contribution to output
-                                        output_ptr[out_idx] += input_val * kernel_val;
-                                    }
+                                for (int co = 0; co < C_out_per_g; ++co) {
+                                    float w =
+                                        kernel_ptr[((global_ci * C_out_per_g + co) * kH + kh) * kW +
+                                                   kw];
+                                    float *out_elem =
+                                        &output_ptr[((n * C_out + (out_start + co)) * H_out + ho) *
+                                                        W_out +
+                                                    wo];
+                                    *out_elem += val * w;
                                 }
                             }
                         }
@@ -83,14 +60,28 @@ void *_clifford_conv_2d_trans_forward_base(const float *input, const float *kern
             }
         }
     }
+
+    // Add bias if provided
+    if (bias_ptr) {
+        for (int n = 0; n < N; ++n) {
+            for (int co = 0; co < C_out; ++co) {
+                float b = bias_ptr[co];
+                for (int h = 0; h < H_out; ++h) {
+                    for (int w = 0; w < W_out; ++w) {
+                        output_ptr[((n * C_out + co) * H_out + h) * W_out + w] += b;
+                    }
+                }
+            }
+        }
+    }
 }
 
-void _clifford_conv_2d_trans_forward(const float *input, const float *kernel_ptr,
-                                     const float *bias_ptr, int stride1, int stride2, int padding1,
-                                     int padding2, int dilation1, int dilation2, int groups, int CI,
-                                     int CO, int LO1, int LO2, int LI1, int LI2, int K1, int K2,
-                                     int B, float *output_ptr) {
-    _clifford_conv_2d_trans_forward_base(input, kernel_ptr, bias_ptr, stride1, stride2, padding1,
-                                         padding2, dilation1, dilation2, groups, CI, CO, LO1, LO2,
-                                         LI1, LI2, K1, K2, B, output_ptr);
+void _clifford_conv_2d_trans_forward(const float *input_ptr, const float *kernel_ptr,
+                                     const float *bias_ptr, int sH, int sW, int pH, int pW, int dH,
+                                     int dW, int groups, int C_in, int C_out, int H_out, int H_in,
+                                     int W_out, int W_in, int kH, int kW, int N,
+                                     float *output_ptr) {
+    _clifford_conv_2d_trans_forward_base(input_ptr, kernel_ptr, bias_ptr, sH, sW, pH, pW, dH, dW,
+                                         groups, C_in, C_out, H_out, H_in, W_out, W_in, kH, kW, N,
+                                         output_ptr);
 }
