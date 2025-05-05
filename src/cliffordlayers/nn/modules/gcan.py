@@ -3,7 +3,6 @@ import math
 import torch
 from torch import nn
 from torch.nn.modules.utils import _pair
-import torch.nn.functional as F
 from cliffordlayers.nn.functional.utils import _w_assert
 
 from cliffordlayers.nn.functional.cliffordg3conv import clifford_g3convnd
@@ -20,6 +19,7 @@ from cliffordlayers._backend._cliffordactivations import (
 
 from cliffordlayers._backend._cliffordconv import (
     _clifford_conv_2d_forward,
+    _clifford_conv_2d_trans_forward,
 )
 
 
@@ -415,6 +415,9 @@ class CliffordG3ConvTranspose2d(_CliffordG3ConvNd):
         bias = self.bias
         if bias is not None:
             bias = torch.cat([self.bias[0], self.bias[1], self.bias[2]], dim=0)
+        else:
+            bias = torch.tensor(data=())
+
         padding = self.padding if isinstance(self.padding, str) else _pair(self.padding)
 
         # g3 kernel from the weights
@@ -422,8 +425,8 @@ class CliffordG3ConvTranspose2d(_CliffordG3ConvNd):
         weights = _w_assert(self.weights)
         kernel = _get_clifford_g3_kernel(weights)
 
-        x = F.conv_transpose2d(
-            x, kernel, bias, _pair(self.stride), padding=padding, dilation=_pair(self.dilation), groups=self.groups
+        x = _clifford_conv_2d_trans_forward(
+            x, kernel, bias, _pair(self.stride), padding, _pair(self.dilation), self.groups
         )
 
         e_0 = x[:, : self.out_channels, :, :]
