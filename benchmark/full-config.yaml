@@ -1,0 +1,14 @@
+_0: &default_array [32, 64, 128, 256, 512, 1024]
+_1: &low [8,16,32, 64, 128]
+# _2: &high [1000]
+burn_in_steps: 100
+runs: 100
+result_type: "Runtime"
+debug: False
+n:
+  clifford_g3_sum_vsilu: *low
+  clifford_g3_mean_vsilu: *low
+  clifford_g3_linear_vsilu: *low
+  clifford_linear_1d_forward: *low
+  clifford_linear_2d_forward: *low
+  clifford_linear_3d_forward: *low

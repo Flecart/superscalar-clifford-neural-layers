@@ -10,7 +10,6 @@ class ResultsType(str, Enum):
     PERFORMANCE = "Performance"
     RUNTIME = "Runtime"
 
-
 class Config(BaseModel):
     n: dict[str, list[int]]
     burn_in_steps: int
@@ -23,6 +22,19 @@ class Results(BaseModel):
     config: Config
     results: dict[str, dict[str, List[float]]]
     results_type: ResultsType
+
+    def to_speedup(self):
+        output = {}
+        for fun,others in self.results.items():
+            if 'baseline' not in others:
+                continue
+            cycle_baseline = others['baseline']
+            output[fun] = {}
+            for version,values in others.items():
+                output[fun][version] = [
+                   i/j for i,j in zip(cycle_baseline,values)
+                ]
+        return output
 
 
 class ResultsFull(BaseModel):

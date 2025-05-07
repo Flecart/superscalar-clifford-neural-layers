@@ -48,7 +48,8 @@ if __name__ == "__main__":
     if config.result_type == ResultsType.PERFORMANCE:
         results = results.from_performance_to_runtime()
 
+
     if not args.plot:
-        print(json.dumps(results.model_dump(), indent=2))
+        print(json.dumps(results.to_speedup(), indent=2))
     else:
         generate_full_report(results)
