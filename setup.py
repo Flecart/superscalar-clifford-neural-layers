@@ -21,6 +21,9 @@ for binding in (base_dir / "bindings").iterdir():
     else:
         core = list(str(file) for file in (base_dir / "core" / binding.stem).iterdir())
 
+    if binding.stem == 'cliffordlinear':
+        core.append(str(base_dir/'core'/'cliffordkernels.cpp'))
+
     ext_module.append(
         CppExtension(
             name="cliffordlayers._backend._" + binding.stem,
