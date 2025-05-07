@@ -6,7 +6,7 @@ from pathlib import Path
 debug_compile_args = ["-g", "-O0", "-fno-omit-frame-pointer"]
 debug_link_args = ["-fsanitize=address"]
 # Enable PMU (only on mac M architecture)
-benchmark_compile_args = None
+benchmark_compile_args = []
 if platform.system() == "Darwin" and platform.machine() == "arm64":
     benchmark_compile_args = ["-DPMU"]
 
