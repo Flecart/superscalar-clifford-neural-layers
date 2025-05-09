@@ -7,6 +7,9 @@ void _get_1d_clifford_kernel(const int I, const int O, const float *g_ptr, const
 void _get_2d_clifford_kernel(const int I, const int O, const float *g_ptr, const float *w_ptr,
                              float *kernel_ptr);
 
+void _get_2d_clifford_rotation_kernel(const int I, const int O, const float *g, const float *w,
+                                      float *kernel_ptr);
+
 void _get_3d_clifford_kernel(const int I, const int O, const float *g_ptr, const float *w_ptr,
                              float *kernel_ptr);
 

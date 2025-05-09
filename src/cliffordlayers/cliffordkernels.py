@@ -10,6 +10,7 @@ from cliffordlayers.nn.functional.utils import _w_assert
 from cliffordlayers._backend._cliffordkernels import (
     _get_1d_clifford_kernel,
     _get_2d_clifford_kernel,
+    _get_2d_clifford_rotation_kernel,
     _get_3d_clifford_kernel,
 )
 
@@ -84,63 +85,8 @@ def get_2d_clifford_rotation_kernel(
     assert g[0] == -1 and g[1] == -1, "Wrong signature of Clifford algebra. Signature not suitable for rotation kernel."
     w = _w_assert(w)
     assert len(w) == 6
+    k = _get_2d_clifford_rotation_kernel(w, g)
 
-    # Adding scalar output kernel.
-    k0 = torch.cat([w[0], -w[1], -w[2], -w[3]], dim=1)
-
-    # Rotational kernel from here onwards.
-    s0 = w[0] * w[0]
-    s1 = w[1] * w[1]
-    s2 = w[2] * w[2]
-    s3 = w[3] * w[3]
-    norm = torch.sqrt(s0 + s1 + s2 + s3 + 0.0001)
-    w0_n = w[0] / norm
-    w1_n = w[1] / norm
-    w2_n = w[2] / norm
-    w3_n = w[3] / norm
-
-    norm_factor = 2.0
-    s1 = norm_factor * (w1_n * w1_n)
-    s2 = norm_factor * (w2_n * w2_n)
-    s3 = norm_factor * (w3_n * w3_n)
-    rot01 = norm_factor * w0_n * w1_n
-    rot02 = norm_factor * w0_n * w2_n
-    rot03 = norm_factor * w0_n * w3_n
-    rot12 = norm_factor * w1_n * w2_n
-    rot13 = norm_factor * w1_n * w3_n
-    rot23 = norm_factor * w2_n * w3_n
-
-    scale = w[4]
-    zero_kernel = w[5]
-
-    k1 = torch.cat(
-        [
-            zero_kernel,
-            scale * (1.0 - (s2 + s3)),
-            scale * (rot12 - rot03),
-            scale * (rot13 + rot02),
-        ],
-        dim=1,
-    )
-    k2 = torch.cat(
-        [
-            zero_kernel,
-            scale * (rot12 + rot03),
-            scale * (1.0 - (s1 + s3)),
-            scale * (rot23 - rot01),
-        ],
-        dim=1,
-    )
-    k3 = torch.cat(
-        [
-            zero_kernel,
-            scale * (rot13 - rot02),
-            scale * (rot23 + rot01),
-            scale * (1.0 - (s1 + s2)),
-        ],
-        dim=1,
-    )
-    k = torch.cat([k0, k1, k2, k3], dim=0)
     return 4, k
 
 

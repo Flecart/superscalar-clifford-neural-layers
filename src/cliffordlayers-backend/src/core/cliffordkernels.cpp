@@ -62,6 +62,140 @@ void _get_2d_clifford_kernel(const int I, const int O, const float *g_ptr, const
     }
 }
 
+// FLOPS: O*I*(4+4+4+6+12+21) = O*I*51
+void _get_2d_clifford_rotation_kernel(const int I, const int O, const float *g, const float *w,
+                                      float *kernel) {
+    const int N = 4;  // n_blades
+    const int KERNEL_COLS = N * I;
+
+    const float *w0 = w + 0 * O * I;
+    const float *w1 = w + 1 * O * I;
+    const float *w2 = w + 2 * O * I;
+    const float *w3 = w + 3 * O * I;
+    const float *w4 = w + 4 * O * I;
+    const float *w5 = w + 5 * O * I;
+
+    // Adding scalar output kernel
+    // FLOPS = None
+    // k0 = torch.cat([w[0], -w[1], -w[2], -w[3]], dim=1)
+    for (int o = 0; o < O; ++o) {
+        int row_base0 = o * KERNEL_COLS;
+        for (int i = 0; i < I; ++i) {
+            kernel[row_base0 + 0 * I + i] = w0[o * I + i];
+            kernel[row_base0 + 1 * I + i] = -w1[o * I + i];
+            kernel[row_base0 + 2 * I + i] = -w2[o * I + i];
+            kernel[row_base0 + 3 * I + i] = -w3[o * I + i];
+        }
+    }
+
+    // Rotational kernel from here onwards
+    // FLOPS = 4 * O * I
+    // s0 = w[0] * w[0]
+    // s1 = w[1] * w[1]
+    // s2 = w[2] * w[2]
+    // s3 = w[3] * w[3]
+
+    // FLOPS = 4 * O * I
+    // norm = torch.sqrt(s0 + s1 + s2 + s3 + 0.0001)
+
+    // FLOPS = 4 * O * I
+    // w0_n = w[0] / norm
+    // w1_n = w[1] / norm
+    // w2_n = w[2] / norm
+    // w3_n = w[3] / norm
+    float w0_n[O * I], w1_n[O * I], w2_n[O * I], w3_n[O * I];
+    for (int o = 0; o < O; ++o) {
+        for (int i = 0; i < I; ++i) {
+            float s0_ = w0[o * I + i] * w0[o * I + i];
+            float s1_ = w1[o * I + i] * w1[o * I + i];
+            float s2_ = w2[o * I + i] * w2[o * I + i];
+            float s3_ = w3[o * I + i] * w3[o * I + i];
+
+            float norm = sqrt(s0_ + s1_ + s2_ + s3_ + 0.0001);
+
+            w0_n[o * I + i] = w0[o * I + i] / norm;
+            w1_n[o * I + i] = w1[o * I + i] / norm;
+            w2_n[o * I + i] = w2[o * I + i] / norm;
+            w3_n[o * I + i] = w3[o * I + i] / norm;
+        }
+    }
+
+    // norm_factor = 2.0
+    // FLOPS = 6 * O * I
+    // s1 = norm_factor * (w1_n * w1_n)
+    // s2 = norm_factor * (w2_n * w2_n)
+    // s3 = norm_factor * (w3_n * w3_n)
+
+    // FLOPS = 12 * O * I
+    // rot01 = norm_factor * w0_n * w1_n
+    // rot02 = norm_factor * w0_n * w2_n
+    // rot03 = norm_factor * w0_n * w3_n
+    // rot12 = norm_factor * w1_n * w2_n
+    // rot13 = norm_factor * w1_n * w3_n
+    // rot23 = norm_factor * w2_n * w3_n
+    float norm_factor = 2.0;
+    float s1[O * I], s2[O * I], s3[O * I];
+    float rot01[O * I], rot02[O * I], rot03[O * I], rot12[O * I], rot13[O * I], rot23[O * I];
+    for (int o = 0; o < O; ++o) {
+        for (int i = 0; i < I; ++i) {
+            s1[o * I + i] = norm_factor * (w1_n[o * I + i] * w1_n[o * I + i]);
+            s2[o * I + i] = norm_factor * (w2_n[o * I + i] * w2_n[o * I + i]);
+            s3[o * I + i] = norm_factor * (w3_n[o * I + i] * w3_n[o * I + i]);
+
+            rot01[o * I + i] = norm_factor * w0_n[o * I + i] * w1_n[o * I + i];
+            rot02[o * I + i] = norm_factor * w0_n[o * I + i] * w2_n[o * I + i];
+            rot03[o * I + i] = norm_factor * w0_n[o * I + i] * w3_n[o * I + i];
+            rot12[o * I + i] = norm_factor * w1_n[o * I + i] * w2_n[o * I + i];
+            rot13[o * I + i] = norm_factor * w1_n[o * I + i] * w3_n[o * I + i];
+            rot23[o * I + i] = norm_factor * w2_n[o * I + i] * w3_n[o * I + i];
+        }
+    }
+
+    // FLOPS = 21 * O * I
+    // scale = w[4]
+    // zero_kernel = w[5]
+    // k1 = torch.cat([
+    //     zero_kernel,
+    //     scale * (1.0 - (s2 + s3)),
+    //     scale * (rot12 - rot03),
+    //     scale * (rot13 + rot02),
+    // ],dim=1,)
+    // k2 = torch.cat([
+    //     zero_kernel,
+    //     scale * (rot12 + rot03),
+    //     scale * (1.0 - (s1 + s3)),
+    //     scale * (rot23 - rot01),
+    // ],dim=1,)
+    // k3 = torch.cat([
+    //     zero_kernel,
+    //     scale * (rot13 - rot02),
+    //     scale * (rot23 + rot01),
+    //     scale * (1.0 - (s1 + s2)),
+    // ],dim=1,)
+    // k = torch.cat([k0, k1, k2, k3], dim=0)
+    for (int o = 0; o < O; ++o) {
+        int row_base1 = (O + o) * KERNEL_COLS;
+        int row_base2 = (2 * O + o) * KERNEL_COLS;
+        int row_base3 = (3 * O + o) * KERNEL_COLS;
+        for (int i = 0; i < I; ++i) {
+            kernel[row_base1 + 0 * I + i] = w5[o * I + i];
+            kernel[row_base1 + 1 * I + i] = w4[o * I + i] * (1.0 - (s2[o * I + i] + s3[o * I + i]));
+            kernel[row_base1 + 2 * I + i] = w4[o * I + i] * (rot12[o * I + i] - rot03[o * I + i]);
+            kernel[row_base1 + 3 * I + i] = w4[o * I + i] * (rot13[o * I + i] + rot02[o * I + i]);
+
+            kernel[row_base2 + 0 * I + i] = w5[o * I + i];
+            kernel[row_base2 + 1 * I + i] = w4[o * I + i] * (rot12[o * I + i] + rot03[o * I + i]);
+            kernel[row_base2 + 2 * I + i] = w4[o * I + i] * (1.0 - (s1[o * I + i] + s3[o * I + i]));
+            kernel[row_base2 + 3 * I + i] = w4[o * I + i] * (rot23[o * I + i] - rot01[o * I + i]);
+
+            kernel[row_base3 + 0 * I + i] = w5[o * I + i];
+            kernel[row_base3 + 1 * I + i] = w4[o * I + i] * (rot13[o * I + i] - rot02[o * I + i]);
+            kernel[row_base3 + 2 * I + i] = w4[o * I + i] * (rot23[o * I + i] + rot01[o * I + i]);
+            kernel[row_base3 + 3 * I + i] = w4[o * I + i] * (1.0 - (s1[o * I + i] + s2[o * I + i]));
+        }
+    }
+}
+
 // FLOP = O*I * 37
 void _get_3d_clifford_kernel(const int I, const int O, const float *g, const float *w,
                              float *kernel) {

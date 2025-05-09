@@ -6,7 +6,7 @@ from pathlib import Path
 debug_compile_args = ["-g", "-O0", "-fno-omit-frame-pointer"]
 debug_link_args = ["-fsanitize=address"]
 # Enable PMU (only on mac M architecture)
-benchmark_compile_args = None
+benchmark_compile_args = []
 if platform.system() == "Darwin" and platform.machine() == "arm64":
     benchmark_compile_args = ["-DPMU"]
 
@@ -20,6 +20,9 @@ for binding in (base_dir / "bindings").iterdir():
         core = [str(base_dir / "core" / binding.name)]
     else:
         core = list(str(file) for file in (base_dir / "core" / binding.stem).iterdir())
+
+    if binding.stem == 'cliffordlinear':
+        core.append(str(base_dir/'core'/'cliffordkernels.cpp'))
 
     ext_module.append(
         CppExtension(
