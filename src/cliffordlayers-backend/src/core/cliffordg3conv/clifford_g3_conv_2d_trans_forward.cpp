@@ -16,7 +16,6 @@ void _clifford_g3_conv_2d_trans_forward_base(const float *input_ptr, float *kern
     int C_in_per_g = C_in / groups;
 
     // TODO: _get_clifford_g3_kernel
-    _get_clifford_g3_kernel(kH, kW, w_ptr, kernel_ptr);
 
     size_t total = (size_t)N * C_out * H_out * W_out;
     memset(output_ptr, 0, total * sizeof(float));

@@ -14,7 +14,6 @@ void _clifford_g3_conv_2d_forward_base(const float *input, float *kernel_ptr, co
     int CO_group = CO / groups;
 
     // TODO: _get_clifford_g3_kernel
-    _get_clifford_g3_kernel(K1, K2, w_ptr, kernel_ptr);
 
     for (int b = 0; b < B; b++) {
         for (int g = 0; g < groups; g++) {
