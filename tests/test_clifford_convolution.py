@@ -33,8 +33,8 @@ def test_1d_clifford_convolution():
     out_channels = 16
     x = torch.randn(1, in_channels, 128, 2)
     clifford_conv = CliffordConv1d(g=[-1], in_channels=in_channels, out_channels=out_channels, kernel_size=3)
-    output_clifford_conv = clifford_conv(x)
-    output_clifford_conv_true = clifford_conv.new_forward(x)
+    output_clifford_conv = clifford_conv.forward_backend(x)
+    output_clifford_conv_true = clifford_conv(x)
 
     assert output_clifford_conv.shape == output_clifford_conv_true.shape
     assert torch.allclose(output_clifford_conv, output_clifford_conv_true, atol=1e-6)
@@ -54,8 +54,8 @@ def test_1d_clifford_convolution_2():
         dilation=2,
         groups=2,
     )
-    output_clifford_conv = clifford_conv(x)
-    output_clifford_conv_true = clifford_conv.new_forward(x)
+    output_clifford_conv = clifford_conv.forward_backend(x)
+    output_clifford_conv_true = clifford_conv(x)
 
     assert output_clifford_conv.shape == output_clifford_conv_true.shape
     assert torch.allclose(output_clifford_conv, output_clifford_conv_true, atol=1e-6)
@@ -73,8 +73,8 @@ def test_2d_clifford_convolution():
         padding=1,
         groups=2,
     )
-    output_clifford_conv = clifford_conv(x)
-    output_clifford_conv_true = clifford_conv.new_forward(x)
+    output_clifford_conv = clifford_conv.forward_backend(x)
+    output_clifford_conv_true = clifford_conv(x)
 
     assert output_clifford_conv.shape == output_clifford_conv_true.shape
     assert torch.allclose(output_clifford_conv, output_clifford_conv_true, atol=1e-6)
@@ -92,8 +92,8 @@ def test_3d_clifford_convolution():
         padding=1,
         groups=2,
     )
-    output_clifford_conv = clifford_conv(x)
-    output_clifford_conv_true = clifford_conv.new_forward(x)
+    output_clifford_conv = clifford_conv.forward_backend(x)
+    output_clifford_conv_true = clifford_conv(x)
 
     assert output_clifford_conv.shape == output_clifford_conv_true.shape
     assert torch.allclose(output_clifford_conv, output_clifford_conv_true, atol=1e-5)
