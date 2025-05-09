@@ -5,7 +5,7 @@
 #include "cliffordg3conv.h"
 #include "cliffordkernels.h"
 
-void _clifford_g3_conv_2d_forward_base(const float *input, const float *kernel_ptr,
+void _clifford_g3_conv_2d_forward_base(const float *input, float *kernel_ptr, const float *w_ptr,
                                        const float *bias_ptr, int stride1, int stride2,
                                        int padding1, int padding2, int dilation1, int dilation2,
                                        int groups, int CI, int CO, int LO1, int LO2, int LI1,
@@ -14,6 +14,7 @@ void _clifford_g3_conv_2d_forward_base(const float *input, const float *kernel_p
     int CO_group = CO / groups;
 
     // TODO: _get_clifford_g3_kernel
+    _get_clifford_g3_kernel(K1, K2, w_ptr, kernel_ptr);
 
     for (int b = 0; b < B; b++) {
         for (int g = 0; g < groups; g++) {
@@ -51,12 +52,12 @@ void _clifford_g3_conv_2d_forward_base(const float *input, const float *kernel_p
     }
 }
 
-void _clifford_g3_conv_2d_forward(const float *input, const float *kernel_ptr,
+void _clifford_g3_conv_2d_forward(const float *input, float *kernel_ptr, const float *w_ptr,
                                   const float *bias_ptr, int stride1, int stride2, int padding1,
                                   int padding2, int dilation1, int dilation2, int groups, int CI,
                                   int CO, int LO1, int LO2, int LI1, int LI2, int K1, int K2, int B,
                                   float *output_ptr) {
-    _clifford_g3_conv_2d_forward_base(input, kernel_ptr, bias_ptr, stride1, stride2, padding1,
-                                      padding2, dilation1, dilation2, groups, CI, CO, LO1, LO2, LI1,
-                                      LI2, K1, K2, B, output_ptr);
+    _clifford_g3_conv_2d_forward_base(input, kernel_ptr, w_ptr, bias_ptr, stride1, stride2,
+                                      padding1, padding2, dilation1, dilation2, groups, CI, CO, LO1,
+                                      LO2, LI1, LI2, K1, K2, B, output_ptr);
 }
