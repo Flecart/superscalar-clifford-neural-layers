@@ -37,7 +37,7 @@ def test_1d_clifford_convolution():
     output_clifford_conv_true = clifford_conv(x)
 
     assert output_clifford_conv.shape == output_clifford_conv_true.shape
-    assert torch.allclose(output_clifford_conv, output_clifford_conv_true, atol=1e-6)
+    torch.testing.assert_close(output_clifford_conv, output_clifford_conv_true)
 
 
 def test_1d_clifford_convolution_2():
@@ -58,7 +58,7 @@ def test_1d_clifford_convolution_2():
     output_clifford_conv_true = clifford_conv(x)
 
     assert output_clifford_conv.shape == output_clifford_conv_true.shape
-    assert torch.allclose(output_clifford_conv, output_clifford_conv_true, atol=1e-6)
+    torch.testing.assert_close(output_clifford_conv, output_clifford_conv_true)
 
 
 def test_2d_clifford_convolution():
@@ -77,7 +77,7 @@ def test_2d_clifford_convolution():
     output_clifford_conv_true = clifford_conv(x)
 
     assert output_clifford_conv.shape == output_clifford_conv_true.shape
-    assert torch.allclose(output_clifford_conv, output_clifford_conv_true, atol=1e-6)
+    torch.testing.assert_close(output_clifford_conv, output_clifford_conv_true)
 
 
 def test_3d_clifford_convolution():
@@ -96,7 +96,7 @@ def test_3d_clifford_convolution():
     output_clifford_conv_true = clifford_conv(x)
 
     assert output_clifford_conv.shape == output_clifford_conv_true.shape
-    assert torch.allclose(output_clifford_conv, output_clifford_conv_true, atol=1e-5)
+    torch.testing.assert_close(output_clifford_conv, output_clifford_conv_true)
 
 
 def test_Clifford1d_conv_shapes():
@@ -179,3 +179,7 @@ def test_Clifford3d_conv_shapes():
     )
     x_out = clifford_conv(x)
     assert x.shape == x_out.shape
+
+
+if __name__ == "__main__":
+    test_3d_clifford_convolution()

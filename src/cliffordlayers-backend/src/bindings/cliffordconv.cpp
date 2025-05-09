@@ -74,44 +74,48 @@ torch::Tensor clifford_conv_2d_forward(torch::Tensor x, torch::Tensor w, torch::
     return output;
 }
 
-torch::Tensor clifford_conv_3d_forward(torch::Tensor x, torch::Tensor kernel,
+torch::Tensor clifford_conv_3d_forward(torch::Tensor x, torch::Tensor w, torch::Tensor g,
                                        torch::Tensor bias = {},
                                        std::tuple<int, int, int> stride = {1, 1, 1},
                                        std::tuple<int, int, int> padding = {0, 0, 0},
                                        std::tuple<int, int, int> dilation = {1, 1, 1},
                                        int groups = 1) {
-    enforce_cpu_and_contiguous(x, kernel, bias);
+    enforce_cpu_and_contiguous(x, w, g, bias);
     int B = x.size(0);
     int CI = x.size(1);
     int LI1 = x.size(2);
     int LI2 = x.size(3);
     int LI3 = x.size(4);
-    int CO = kernel.size(0);
-    int K0 = kernel.size(2);
-    int K1 = kernel.size(3);
-    int K2 = kernel.size(4);
+    int N = x.size(5);
+    int CO = w.size(1);
+    int K1 = w.size(3);
+    int K2 = w.size(4);
+    int K3 = w.size(5);
 
-    int LO1 = ((LI1 + 2 * std::get<0>(padding) - (std::get<0>(dilation) * (K0 - 1) + 1)) /
+    int LO1 = ((LI1 + 2 * std::get<0>(padding) - (std::get<0>(dilation) * (K1 - 1) + 1)) /
                    std::get<0>(stride) +
                1);
-    int LO2 = ((LI2 + 2 * std::get<1>(padding) - (std::get<1>(dilation) * (K1 - 1) + 1)) /
+    int LO2 = ((LI2 + 2 * std::get<1>(padding) - (std::get<1>(dilation) * (K2 - 1) + 1)) /
                    std::get<1>(stride) +
                1);
-    int LO3 = ((LI3 + 2 * std::get<2>(padding) - (std::get<2>(dilation) * (K2 - 1) + 1)) /
+    int LO3 = ((LI3 + 2 * std::get<2>(padding) - (std::get<2>(dilation) * (K3 - 1) + 1)) /
                    std::get<2>(stride) +
                1);
+    const int kernel_size = N * CO * N * (CI / groups) * K1 * K2 * K3;
 
-    auto output = torch::empty({B, CO, LO1, LO2, LO3}, x.options());
+    auto output = torch::empty({B, CO, LO1, LO2, LO3, N}, x.options());
     const float *x_ptr = x.data_ptr<float>();
-    const float *kernel_ptr = kernel.data_ptr<float>();
+    const float *w_ptr = w.data_ptr<float>();
+    const float *g_ptr = g.data_ptr<float>();
     const float *bias_ptr = bias.defined() ? bias.data_ptr<float>() : nullptr;
-    float *output_ptr = output.data_ptr<float>();
+    float *kernel_ptr = (float *)malloc(kernel_size * sizeof(float));
+    float *out_ptr = output.data_ptr<float>();
 
-    _clifford_conv_3d_forward(x_ptr, kernel_ptr, bias_ptr, std::get<0>(stride), std::get<1>(stride),
-                              std::get<2>(stride), std::get<0>(padding), std::get<1>(padding),
-                              std::get<2>(padding), std::get<0>(dilation), std::get<1>(dilation),
-                              std::get<2>(dilation), groups, CI, CO, LO1, LO2, LO3, LI1, LI2, LI3,
-                              K0, K1, K2, B, output_ptr);
+    _clifford_conv_3d_forward(B, CI, LI1, LI2, LI3, N, CO, LO1, LO2, LO3, K1, K2, K3,
+                              std::get<0>(stride), std::get<1>(stride), std::get<2>(stride),
+                              std::get<0>(padding), std::get<1>(padding), std::get<2>(padding),
+                              std::get<0>(dilation), std::get<1>(dilation), std::get<2>(dilation),
+                              groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
     return output;
 }
 
