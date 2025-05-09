@@ -76,7 +76,8 @@ torch::Tensor clifford_g3_conv_2d_trans_forward(torch::Tensor x, torch::Tensor k
     int dH = std::get<0>(dilation);
     int dW = std::get<1>(dilation);
 
-    // compute output (LO) dims for transpose
+    // compute H_out and W_out dims for transposed conv, this is different from
+    // the normal conv
     int H_out = (H_in - 1) * sH - 2 * pH + dH * (kH - 1) + 1;
     int W_out = (W_in - 1) * sW - 2 * pW + dW * (kW - 1) + 1;
 
@@ -87,7 +88,6 @@ torch::Tensor clifford_g3_conv_2d_trans_forward(torch::Tensor x, torch::Tensor k
     const float *bias_ptr = bias.defined() ? bias.data_ptr<float>() : nullptr;
     float *output_ptr = output.data_ptr<float>();
 
-    // call your C‐function for transposed conv:
     _clifford_g3_conv_2d_trans_forward(input_ptr, kernel_ptr, bias_ptr, sH, sW, pH, pW, dH, dW,
                                        groups, C_in, C_out, H_out, H_in, W_out, W_in, kH, kW, N,
                                        output_ptr);
