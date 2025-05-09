@@ -1,25 +1,22 @@
-// tests: test_gcan_layers
-// 2D convolutional layer where the features are vectors in G3.
-
-// CliffordG3Conv2d::forward
+// tests: test_gcan_layers, test_GCAFluidNet2d.py
+// 2D transposed convolutional layer where the features are vectors in G3.
+// gcan: CliffordG3ConvTranspose2d::forward
 
 #include <algorithm>
 
-#include "cliffordconv.h"
+#include "cliffordg3conv.h"
+#include "cliffordkernels.h"
 
-// _clifford_conv_2d_trans_forward(input_ptr, kernel_ptr, bias_ptr, sH, sW,
-//     pH, pW, dH, dW, groups, C_in, C_out,
-//     H_out, H_in, W_out, W_in, kH, kW, N, output_ptr);
-
-void *_clifford_conv_2d_trans_forward_base(const float *input_ptr, const float *kernel_ptr,
-                                           const float *bias_ptr, int sH, int sW, int pH, int pW,
-                                           int dH, int dW, int groups, int C_in, int C_out,
-                                           int H_out, int H_in, int W_out, int W_in, int kH, int kW,
-                                           int N, float *output_ptr) {
+void *_clifford_g3_conv_2d_trans_forward_base(const float *input_ptr, const float *kernel_ptr,
+                                              const float *bias_ptr, int sH, int sW, int pH, int pW,
+                                              int dH, int dW, int groups, int C_in, int C_out,
+                                              int H_out, int H_in, int W_out, int W_in, int kH,
+                                              int kW, int N, float *output_ptr) {
     int C_out_per_g = C_out / groups;
     int C_in_per_g = C_in / groups;
 
-    /* Zero-initialize the output buffer */
+    // TODO: _get_clifford_g3_kernel
+
     size_t total = (size_t)N * C_out * H_out * W_out;
     memset(output_ptr, 0, total * sizeof(float));
 
@@ -61,7 +58,7 @@ void *_clifford_conv_2d_trans_forward_base(const float *input_ptr, const float *
         }
     }
 
-    // Add bias if provided
+    // Add bias
     if (bias_ptr) {
         for (int n = 0; n < N; ++n) {
             for (int co = 0; co < C_out; ++co) {
@@ -76,12 +73,12 @@ void *_clifford_conv_2d_trans_forward_base(const float *input_ptr, const float *
     }
 }
 
-void _clifford_conv_2d_trans_forward(const float *input_ptr, const float *kernel_ptr,
-                                     const float *bias_ptr, int sH, int sW, int pH, int pW, int dH,
-                                     int dW, int groups, int C_in, int C_out, int H_out, int H_in,
-                                     int W_out, int W_in, int kH, int kW, int N,
-                                     float *output_ptr) {
-    _clifford_conv_2d_trans_forward_base(input_ptr, kernel_ptr, bias_ptr, sH, sW, pH, pW, dH, dW,
-                                         groups, C_in, C_out, H_out, H_in, W_out, W_in, kH, kW, N,
-                                         output_ptr);
+void _clifford_g3_conv_2d_trans_forward(const float *input_ptr, const float *kernel_ptr,
+                                        const float *bias_ptr, int sH, int sW, int pH, int pW,
+                                        int dH, int dW, int groups, int C_in, int C_out, int H_out,
+                                        int H_in, int W_out, int W_in, int kH, int kW, int N,
+                                        float *output_ptr) {
+    _clifford_g3_conv_2d_trans_forward_base(input_ptr, kernel_ptr, bias_ptr, sH, sW, pH, pW, dH, dW,
+                                            groups, C_in, C_out, H_out, H_in, W_out, W_in, kH, kW,
+                                            N, output_ptr);
 }
