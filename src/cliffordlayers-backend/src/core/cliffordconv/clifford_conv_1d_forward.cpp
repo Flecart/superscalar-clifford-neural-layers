@@ -16,9 +16,9 @@ void _clifford_conv_1d_forward_baseline(const int B, const int CI, const int LI,
     const int x_stride_ci_base = LI * N;
     const int x_stride_b = CI * LI * N;
 
-    const int output_stride_lo = N;
-    const int output_stride_co_base = LO * N;
-    const int output_stride_b = CO * LO * N;
+    const int out_stride_lo = N;
+    const int out_stride_co_base = LO * N;
+    const int out_stride_b = CO * LO * N;
 
     _get_1d_clifford_kernel((CI / groups) * K, CO, g_ptr, w_ptr, kernel_ptr);
 
@@ -58,10 +58,10 @@ void _clifford_conv_1d_forward_baseline(const int B, const int CI, const int LI,
                             }
                         }
                     }
-                    int output_write_idx = (int)b_idx * output_stride_b +
-                                           (int)co_base_idx * output_stride_co_base +
-                                           (int)lo_idx * output_stride_lo + n_out_idx;
-                    out_ptr[output_write_idx] = sum + bias_val;
+                    int out_write_idx = (int)b_idx * out_stride_b +
+                                        (int)co_base_idx * out_stride_co_base +
+                                        (int)lo_idx * out_stride_lo + n_out_idx;
+                    out_ptr[out_write_idx] = sum + bias_val;
                 }
             }
         }
