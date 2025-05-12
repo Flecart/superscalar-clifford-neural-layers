@@ -323,7 +323,7 @@ class CliffordG3Conv2d(_CliffordG3ConvNd):
 
         return torch.stack([e_0, e_1, e_2], dim=-1)
 
-    def forward_torch(self, x):
+    def forward_backend(self, x):
         bias = torch.tensor(data=()) if self.bias is None else self.bias
         return _clifford_g3_conv_2d_forward(
             x, _w_assert(self.weights), _w_assert(bias), self.stride, self.padding, self.dilation, self.groups
@@ -391,7 +391,7 @@ class CliffordG3ConvTranspose2d(_CliffordG3ConvNd):
 
         return torch.stack([e_0, e_1, e_2], dim=-1)
 
-    def forward_torch(self, x):
+    def forward_backend(self, x):
         bias = torch.tensor(data=()) if self.bias is None else self.bias
         return _clifford_g3_conv_2d_trans_forward(
             x, _w_assert(self.weights), _w_assert(bias), self.stride, self.padding, self.dilation, self.groups
