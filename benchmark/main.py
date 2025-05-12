@@ -5,7 +5,6 @@ from performance_plot import generate_full_report
 from config import FUNCTIONS_VERSION
 from datatypes import Config, ResultsType
 from benchmark import benchmark_config
-import json
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Benchmarking script for Clifford Layers.")
@@ -33,8 +32,8 @@ if __name__ == "__main__":
         config.debug = args.debug
 
     if isinstance(args.functions, list):
-        for value in config.n.keys():
-            if not any([value in f for f in args.function]):
+        for value in list(config.n.keys()):
+            if not any(value in f for f in args.functions):
                 del config.n[value]
 
     if args.performance:
@@ -48,11 +47,10 @@ if __name__ == "__main__":
     if config.result_type == ResultsType.PERFORMANCE:
         results = results.from_performance_to_runtime()
 
-
     if not args.plot:
         print("Results:")
-        for  fun, res in  results.to_speedup().items():
-            print(fun,end= " : ")
-            print(", ".join([f"{version}:{val[0]}x" for version,val in res.items()]))
+        for fun, res in results.to_speedup().items():
+            print(fun, end=" : ")
+            print(", ".join([f"{version}:{val[0]}x" for version, val in res.items()]))
     else:
         generate_full_report(results)
