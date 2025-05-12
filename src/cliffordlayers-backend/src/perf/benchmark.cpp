@@ -51,6 +51,8 @@ const std::string CLIFFORD_LINEAR_3D_FORWARD = "clifford_linear_3d_forward";
 const std::string CLIFFORD_CONV_1D_FORWARD = "clifford_conv_1d_forward";
 const std::string CLIFFORD_CONV_2D_FORWARD = "clifford_conv_2d_forward";
 const std::string CLIFFORD_CONV_3D_FORWARD = "clifford_conv_3d_forward";
+const std::string CLIFFORD_G3_CONV_2D_FORWARD = "clifford_g3_conv_2d_forward";
+const std::string CLIFFORD_G3_CONV_2D_TRANS_FORWARD = "clifford_g3_conv_2d_trans_forward";
 
 std::vector<long long> benchmark_function(const std::string& function_name,
                                           const std::string& version, int matrix_size,
@@ -95,8 +97,15 @@ std::vector<long long> benchmark_function(const std::string& function_name,
                           {CLIFFORD_CONV_3D_FORWARD,
                             [](int size, const std::string& ver) {
                                 return data_conv_3d_forward(size, map_clifford_conv_3d_forward.at(ver));
-                            }
-                          }
+                            }},
+                          {CLIFFORD_G3_CONV_2D_FORWARD,
+                           [](int size, const std::string& ver) {
+                               return data_conv_clifford_g3_conv(size, map_clifford_g3_conv_2d_forward.at(ver));
+                           }},
+                          {CLIFFORD_G3_CONV_2D_TRANS_FORWARD,
+                           [](int size, const std::string& ver) {
+                               return data_conv_clifford_g3_conv(size, map_clifford_g3_conv_2d_trans_forward.at(ver));
+                           }}
         };
 
 
@@ -119,7 +128,9 @@ std::vector<long long> benchmark_function(const std::string& function_name,
 std::vector<std::string> list_functions() {
     return {CLIFFORD_G3_SUM_VSILU,      CLIFFORD_G3_MEAN_VSILU,     CLIFFORD_G3_LINEAR_VSILU,
             CLIFFORD_LINEAR_1D_FORWARD, CLIFFORD_LINEAR_2D_FORWARD, CLIFFORD_LINEAR_3D_FORWARD,
-            CLIFFORD_CONV_1D_FORWARD,   CLIFFORD_CONV_2D_FORWARD,   CLIFFORD_CONV_3D_FORWARD};
+            CLIFFORD_CONV_1D_FORWARD,   CLIFFORD_CONV_2D_FORWARD,   CLIFFORD_CONV_3D_FORWARD,
+            CLIFFORD_G3_CONV_2D_FORWARD, CLIFFORD_G3_CONV_2D_TRANS_FORWARD
+    };
 }
 
 
@@ -142,6 +153,10 @@ std::vector<std::string> list_function_version(std::string function) {
         return keys(map_clifford_conv_2d_forward);
     } else if (function == CLIFFORD_CONV_3D_FORWARD) {
         return keys(map_clifford_conv_3d_forward);
+    } else if (function == CLIFFORD_G3_CONV_2D_FORWARD) {
+        return keys(map_clifford_g3_conv_2d_forward);
+    } else if (function == CLIFFORD_G3_CONV_2D_TRANS_FORWARD) {
+        return keys(map_clifford_g3_conv_2d_trans_forward);
     } else {
         throw std::invalid_argument("Unknown function: " + function);
     }

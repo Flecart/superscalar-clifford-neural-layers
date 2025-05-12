@@ -35,7 +35,7 @@ def generate_full_report(results: Results, output_filepath: Optional[str] = None
     num_rows = (num_plots + plots_per_row - 1) // plots_per_row  # Ceiling division
 
     dim_img = 20
-    fig, axes = plt.subplots(num_rows, plots_per_row, figsize=(2 * dim_img, dim_img * num_rows), dpi=40)
+    fig, axes = plt.subplots(num_rows, plots_per_row, figsize=(2 * dim_img, dim_img * num_rows), dpi=100)
     axes = axes.flatten()  # Flatten the axes array for easier indexing
 
     # Plot each performance curve

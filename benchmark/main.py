@@ -37,7 +37,7 @@ if __name__ == "__main__":
             if not any([f in value for f in args.functions]):
                 to_del.append(value)
         for val in to_del:
-           del config.n[val]
+            del config.n[val]
 
     if args.performance:
         config.result_type = ResultsType.PERFORMANCE
@@ -53,7 +53,10 @@ if __name__ == "__main__":
     if not args.plot:
         print("Results:")
         for fun, res in results.to_speedup().items():
-            print(fun, end=" : ")
-            print(", ".join([f"{version}:{val[0]}x" for version, val in res.items()]))
+            print(fun, end=" :\n")
+            for version, val in res.items():
+                print(f"\t{version} : ", end="")
+                print(', '.join([f"{n}: {v:.2f}x" for n,v in zip(config.n[fun],val) ]))
+
     else:
         generate_full_report(results)
