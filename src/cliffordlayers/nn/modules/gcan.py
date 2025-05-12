@@ -334,6 +334,7 @@ class CliffordG3Conv2d(_CliffordG3ConvNd):
             bias = torch.tensor(data=())
 
         x = torch.cat([input[..., 0], input[..., 1], input[..., 2]], dim=1)
+        print(x.shape)
         x = _clifford_g3_conv_2d_forward(x, weights, bias, self.stride, self.padding, self.dilation, self.groups)
         e_0 = x[:, : self.out_channels, :, :]
         e_1 = x[:, self.out_channels : self.out_channels * 2, :, :]
