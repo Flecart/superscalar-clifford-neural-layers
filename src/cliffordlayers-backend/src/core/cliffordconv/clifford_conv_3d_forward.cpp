@@ -120,3 +120,7 @@ void _clifford_conv_3d_forward(const int B, const int CI, const int LI1, const i
                                        dilation1, dilation2, dilation3, groups, x_ptr, w_ptr, g_ptr,
                                        bias_ptr, kernel_ptr, out_ptr);
 }
+
+std::map<std::string,f_signature_clifford_conv_3d_forward> map_clifford_conv_3d_forward={
+    {"baseline", _clifford_conv_3d_forward_baseline},
+};

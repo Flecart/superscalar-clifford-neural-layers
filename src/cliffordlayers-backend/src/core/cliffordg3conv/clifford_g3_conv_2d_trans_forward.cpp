@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cstring>
 
 #include "cliffordg3conv.h"
 #include "cliffordkernels.h"
