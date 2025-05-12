@@ -15,35 +15,64 @@ void _clifford_g3_conv_2d_forward_baseline(
 
     _get_clifford_g3_kernel((CI / groups) * K1 * K2, CO, w_ptr, kernel_ptr);
 
+    const int input_stride_li2 = N;
+    const int input_stride_li1 = LI2 * N;
+    const int input_stride_ci_base = LI1 * LI2 * N;
+    const int input_stride_b = CI * LI1 * LI2 * N;
+
+    const int output_stride_lo2 = N;
+    const int output_stride_lo1 = LO2 * N;
+    const int output_stride_co_base = LO1 * LO2 * N;
+    const int output_stride_b = CO * LO1 * LO2 * N;
+
     for (int b = 0; b < B; b++) {
         for (int g = 0; g < groups; g++) {
             for (int co = 0; co < NCO_group; co++) {
+                int abs_kernel_out_ch_idx = g * NCO_group + co;
+                int n_out_idx = (CO == 0) ? 0 : abs_kernel_out_ch_idx / CO;
+                int co_base_idx = (CO == 0) ? 0 : abs_kernel_out_ch_idx % CO;
+
                 float bias = 0;
                 if (bias_ptr != nullptr) {
-                    bias = bias_ptr[g * NCO_group + co];
+                    if (abs_kernel_out_ch_idx < NCO) {
+                        bias = bias_ptr[abs_kernel_out_ch_idx];
+                    }
                 }
 
                 for (int lo1 = 0; lo1 < LO1; lo1++) {
                     for (int lo2 = 0; lo2 < LO2; lo2++) {
                         float sum = 0;
                         for (int ci = 0; ci < NCI_group; ci++) {
+                            int abs_kernel_in_ch_idx = g * NCI_group + ci;
+                            int n_in_idx = (CI == 0) ? 0 : abs_kernel_in_ch_idx / CI;
+                            int ci_base_idx = (CI == 0) ? 0 : abs_kernel_in_ch_idx % CI;
+
                             for (int k1 = 0; k1 < K1; k1++) {
                                 for (int k2 = 0; k2 < K2; k2++) {
                                     int li1 = lo1 * stride1 + k1 * dilation1 - padding1;
                                     int li2 = lo2 * stride2 + k2 * dilation2 - padding2;
+
                                     if (li1 >= 0 && li1 < LI1 && li2 >= 0 && li2 < LI2) {
-                                        sum +=
-                                            x_ptr[b * NCI * LI1 * LI2 +
-                                                  (g * NCI_group + ci) * LI1 * LI2 + li1 * LI2 +
-                                                  li2] *
-                                            kernel_ptr[(g * NCO_group + co) * NCI_group * K1 * K2 +
-                                                       ci * K1 * K2 + k1 * K2 + k2];
+                                        int current_input_idx = b * input_stride_b +
+                                                                ci_base_idx * input_stride_ci_base +
+                                                                li1 * input_stride_li1 +
+                                                                li2 * input_stride_li2 + n_in_idx;
+
+                                        int current_kernel_idx =
+                                            abs_kernel_out_ch_idx * NCI_group * K1 * K2 +
+                                            ci * K1 * K2 + k1 * K2 + k2;
+
+                                        sum += x_ptr[current_input_idx] *
+                                               kernel_ptr[current_kernel_idx];
                                     }
                                 }
                             }
                         }
-                        int write_idx = b * NCO * LO1 * LO2 + (g * NCO_group + co) * LO1 * LO2 +
-                                        lo1 * LO2 + lo2;
+
+                        int write_idx = b * output_stride_b + co_base_idx * output_stride_co_base +
+                                        lo1 * output_stride_lo1 + lo2 * output_stride_lo2 +
+                                        n_out_idx;
+
                         out_ptr[write_idx] = sum + bias;
                     }
                 }

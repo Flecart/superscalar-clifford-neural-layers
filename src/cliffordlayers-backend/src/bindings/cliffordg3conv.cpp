@@ -12,11 +12,11 @@ torch::Tensor clifford_g3_conv_2d_forward(torch::Tensor x, torch::Tensor w, torc
                                           std::tuple<int, int> padding = {0, 0},
                                           std::tuple<int, int> dilation = {1, 1}, int groups = 1) {
     enforce_cpu_and_contiguous(x, w, bias);
-    const int N = 3;  // this is always 3 for g3
     const int B = x.size(0);
-    const int CI = x.size(1) / N;
+    const int CI = x.size(1);
     const int LI1 = x.size(2);
     const int LI2 = x.size(3);
+    const int N = x.size(4);  // This is always 3 for g3
     const int CO = w.size(1);
     const int K1 = w.size(3);
     const int K2 = w.size(4);
@@ -32,7 +32,7 @@ torch::Tensor clifford_g3_conv_2d_forward(torch::Tensor x, torch::Tensor w, torc
     const int LO2 = ((LI2 + 2 * padding2 - (dilation2 * (K2 - 1) + 1)) / stride2 + 1);
     const int kernel_size = N * CO * N * (CI / groups) * K1 * K2;
 
-    auto output = torch::empty({B, CO * N, LO1, LO2}, x.options());
+    auto output = torch::empty({B, CO, LO1, LO2, N}, x.options());
     const float *x_ptr = x.data_ptr<float>();
     const float *w_ptr = w.data_ptr<float>();
     const float *bias_ptr = bias.defined() ? bias.data_ptr<float>() : nullptr;
@@ -50,11 +50,11 @@ torch::Tensor clifford_g3_conv_2d_trans_forward(
     torch::Tensor x, torch::Tensor w, torch::Tensor bias = {}, std::tuple<int, int> stride = {1, 1},
     std::tuple<int, int> padding = {0, 0}, std::tuple<int, int> dilation = {1, 1}, int groups = 1) {
     enforce_cpu_and_contiguous(x, w, bias);
-    const int N = 3;  // this is always 3 for g3
     const int B = x.size(0);
-    const int CI = x.size(1) / N;
+    const int CI = x.size(1);
     const int LI1 = x.size(2);
     const int LI2 = x.size(3);
+    const int N = x.size(4);  // this is always 3 for g3
     const int CO = w.size(1);
     const int K1 = w.size(3);
     const int K2 = w.size(4);
@@ -70,7 +70,7 @@ torch::Tensor clifford_g3_conv_2d_trans_forward(
     const int LO2 = (LI2 - 1) * stride2 - 2 * padding2 + dilation2 * (K2 - 1) + 1;
     const int kernel_size = N * CO * N * (CI / groups) * K1 * K2;
 
-    auto output = torch::empty({B, CO * N, LO1, LO2}, x.options());
+    auto output = torch::empty({B, CO, LO1, LO2, N}, x.options());
     const float *x_ptr = x.data_ptr<float>();
     const float *w_ptr = w.data_ptr<float>();
     const float *bias_ptr = bias.defined() ? bias.data_ptr<float>() : nullptr;
