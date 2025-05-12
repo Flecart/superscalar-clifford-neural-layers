@@ -14,7 +14,7 @@ void _clifford_linear_1d_first_optimization(const int B, const int I, const int 
                                             const float *g_ptr, const float *bias_ptr,
                                             float *kernel_ptr, float *out_ptr) {
     // const int N = 2; always
-    // skip filling in kernel_ptr
+    // skips filling in kernel_ptr
     float g0 = g_ptr[0];
     for (int b = 0; b < B; b++) {
         for (int o = 0; o < O; o++) {
@@ -23,11 +23,9 @@ void _clifford_linear_1d_first_optimization(const int B, const int I, const int 
             float accum2 = 0.0f;
             float accum3 = 0.0f;
             for (int i = 0; i < I; i++) {
-                // one strided access
                 float k0 = w_ptr[0 * O * I + o * I + i];
                 float k1 = w_ptr[1 * O * I + o * I + i];
 
-                // two strided access but actually is not strided, N=2
                 float x0 = x_ptr[N * I * b + i * N + 0];
                 float x1 = x_ptr[N * I * b + i * N + 1];
 
