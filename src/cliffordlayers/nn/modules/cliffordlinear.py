@@ -81,4 +81,5 @@ class CliffordLinear(nn.Module):
         if not (I == self.n_blades):
             raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
 
-        return self._clifford_linear_forward(x, self.weight, self.g, self.bias)
+        bias = torch.tensor(data=()) if self.bias is None else self.bias
+        return self._clifford_linear_forward(x, self.weight, self.g, bias)

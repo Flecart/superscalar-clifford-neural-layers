@@ -225,8 +225,9 @@ class CliffordConv1d(_CliffordConvNd):
         if not (I == self.n_blades):
             raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
 
+        bias = torch.tensor(data=()) if self.bias is None else self.bias
         return _clifford_conv_1d_forward(
-            x, _w_assert(self.weight), self.g, self.bias, self.stride[0], self.padding[0], self.dilation[0], self.groups
+            x, _w_assert(self.weight), self.g, bias, self.stride[0], self.padding[0], self.dilation[0], self.groups
         )
 
 
@@ -290,8 +291,9 @@ class CliffordConv2d(_CliffordConvNd):
         if not (I == self.n_blades):
             raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
 
+        bias = torch.tensor(data=()) if self.bias is None else self.bias
         return _clifford_conv_2d_forward(
-            x, _w_assert(self.weight), self.g, self.bias, self.stride, self.padding, self.dilation, self.groups
+            x, _w_assert(self.weight), self.g, bias, self.stride, self.padding, self.dilation, self.groups
         )
 
 
@@ -352,6 +354,7 @@ class CliffordConv3d(_CliffordConvNd):
         if not (I == self.n_blades):
             raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
 
+        bias = torch.tensor(data=()) if self.bias is None else self.bias
         return _clifford_conv_3d_forward(
-            x, _w_assert(self.weight), self.g, self.bias, self.stride, self.padding, self.dilation, self.groups
+            x, _w_assert(self.weight), self.g, bias, self.stride, self.padding, self.dilation, self.groups
         )
