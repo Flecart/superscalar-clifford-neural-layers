@@ -50,6 +50,9 @@ if __name__ == "__main__":
 
 
     if not args.plot:
-        print(json.dumps(results.to_speedup(), indent=2))
+        print("Results:")
+        for  fun, res in  results.to_speedup().items():
+            print(fun,end= " : ")
+            print(", ".join([f"{version}:{val[0]}x" for version,val in res.items()]))
     else:
         generate_full_report(results)

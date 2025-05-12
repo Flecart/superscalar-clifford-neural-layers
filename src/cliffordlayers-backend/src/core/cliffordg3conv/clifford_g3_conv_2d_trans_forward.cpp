@@ -3,6 +3,7 @@
 // gcan: CliffordG3ConvTranspose2d::forward
 
 #include <algorithm>
+#include <cstring>
 
 #include "cliffordg3conv.h"
 #include "cliffordkernels.h"

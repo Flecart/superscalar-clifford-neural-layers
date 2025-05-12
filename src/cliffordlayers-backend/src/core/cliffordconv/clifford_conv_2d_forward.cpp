@@ -93,3 +93,7 @@ void _clifford_conv_2d_forward(const int B, const int CI, const int LI1, const i
                                        padding1, padding2, dilation1, dilation2, groups, x_ptr,
                                        w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
 }
+
+std::map<std::string,f_signature_clifford_conv_2d_forward> map_clifford_conv_2d_forward={
+    {"baseline", _clifford_conv_2d_forward_baseline},
+};
