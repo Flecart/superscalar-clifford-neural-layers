@@ -15,12 +15,12 @@ from cliffordlayers.cliffordalgebra import CliffordAlgebra
 def test_g3convtranspose2d():
     g3convtranspose2d = CliffordG3ConvTranspose2d(8, 8)
     x = torch.randn(4, 8, 32, 32, 3)
-    y = g3convtranspose2d(x)
-    new_y = g3convtranspose2d.new_forward(x)
+    output_clifford_g3_conv_trans_true = g3convtranspose2d(x)
+    output_clifford_g3_conv_trans = g3convtranspose2d.forward_torch(x)
 
-    assert y.shape == (4, 8, 32, 32, 3)
-    assert new_y.shape == y.shape
-    assert torch.allclose(y, new_y, atol=1e-6)
+    assert output_clifford_g3_conv_trans_true.shape == (4, 8, 32, 32, 3)
+    assert output_clifford_g3_conv_trans.shape == output_clifford_g3_conv_trans_true.shape
+    torch.testing.assert_close(output_clifford_g3_conv_trans_true, output_clifford_g3_conv_trans)
 
 
 def test_g3groupnorm():
@@ -44,24 +44,23 @@ def test_g3vector_act():
 
 
 def test_g3conv2d():
-    # We operate on the vectors of the G3 algebra.
     conv = CliffordG3Conv2d(
-        in_channels=3,
-        out_channels=4,
+        in_channels=8,
+        out_channels=16,
         kernel_size=3,
         stride=1,
         padding=1,
         dilation=1,
+        groups=2,
         bias=True,
     )
 
-    x = torch.randn(4, 3, 3, 3, 3)
-    output = conv(x)
-    new_output = conv.new_forward(x)
+    x = torch.randn(4, 8, 32, 32, 3)
+    output_clifford_g3_conv = conv(x)
+    output_clifford_g3_conv_true = conv.forward_torch(x)
 
-    assert output.shape == (4, 4, 3, 3, 3)
-    assert new_output.shape == (4, 4, 3, 3, 3)
-    assert torch.allclose(output, new_output, atol=1e-6)
+    assert output_clifford_g3_conv_true.shape == output_clifford_g3_conv.shape == (4, 16, 32, 32, 3)
+    torch.testing.assert_close(output_clifford_g3_conv, output_clifford_g3_conv_true)
 
 
 def test_pga_conjugate_linear():

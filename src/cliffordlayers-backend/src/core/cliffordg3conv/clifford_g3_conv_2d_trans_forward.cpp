@@ -1,54 +1,53 @@
-// tests: test_gcan_layers, test_GCAFluidNet2d.py
-// 2D transposed convolutional layer where the features are vectors in G3.
-// gcan: CliffordG3ConvTranspose2d::forward
-
 #include <algorithm>
 #include <cstring>
 
 #include "cliffordg3conv.h"
 #include "cliffordkernels.h"
 
-void *_clifford_g3_conv_2d_trans_forward_base(const float *input_ptr, const float *kernel_ptr,
-                                              const float *bias_ptr, int sH, int sW, int pH, int pW,
-                                              int dH, int dW, int groups, int C_in, int C_out,
-                                              int H_out, int H_in, int W_out, int W_in, int kH,
-                                              int kW, int N, float *output_ptr) {
-    int C_out_per_g = C_out / groups;
-    int C_in_per_g = C_in / groups;
+void _clifford_g3_conv_2d_trans_forward_baseline(
+    const int B, const int CI, const int LI1, const int LI2, const int N, const int CO,
+    const int LO1, const int LO2, const int K1, const int K2, const int stride1, const int stride2,
+    const int padding1, const int padding2, const int dilation1, const int dilation2,
+    const int groups, const float *x_ptr, const float *w_ptr, const float *bias_ptr,
+    float *kernel_ptr, float *out_ptr) {
+    const int NCI = CI * N;
+    const int NCO = CO * N;
 
-    // TODO: _get_clifford_g3_kernel
+    const int NCO_group = NCO / groups;
+    const int NCI_group = NCI / groups;
 
-    size_t total = (size_t)N * C_out * H_out * W_out;
-    memset(output_ptr, 0, total * sizeof(float));
+    _get_clifford_g3_kernel((CI / groups) * K1 * K2, CO, w_ptr, kernel_ptr);
 
-    for (int n = 0; n < N; ++n) {
+    size_t total = (size_t)B * NCO * LO1 * LO2;
+    memset(out_ptr, 0, total * sizeof(float));
+
+    for (int b = 0; b < B; ++b) {
         for (int g = 0; g < groups; ++g) {
-            int in_start = g * C_in_per_g;
-            int out_start = g * C_out_per_g;
+            int in_start = g * NCI_group;
+            int out_start = g * NCO_group;
 
-            for (int ci = 0; ci < C_in_per_g; ++ci) {
+            for (int ci = 0; ci < NCI_group; ++ci) {
                 int global_ci = in_start + ci;
-                for (int hi = 0; hi < H_in; ++hi) {
-                    for (int wi = 0; wi < W_in; ++wi) {
-                        float val = input_ptr[((n * C_in + global_ci) * H_in + hi) * W_in + wi];
+                for (int hi = 0; hi < LI1; ++hi) {
+                    for (int wi = 0; wi < LI2; ++wi) {
+                        float val = x_ptr[((b * NCI + global_ci) * LI1 + hi) * LI2 + wi];
                         if (val == 0.f) continue;
 
-                        int h0 = hi * sH - pH;
-                        int w0 = wi * sW - pW;
+                        int h0 = hi * stride1 - padding1;
+                        int w0 = wi * stride2 - padding2;
 
-                        for (int kh = 0; kh < kH; ++kh) {
-                            int ho = h0 + kh * dH;
-                            for (int kw = 0; kw < kW; ++kw) {
-                                int wo = w0 + kw * dW;
+                        for (int kh = 0; kh < K1; ++kh) {
+                            int ho = h0 + kh * dilation1;
+                            for (int kw = 0; kw < K2; ++kw) {
+                                int wo = w0 + kw * dilation2;
 
-                                for (int co = 0; co < C_out_per_g; ++co) {
+                                for (int co = 0; co < NCO_group; ++co) {
                                     float w =
-                                        kernel_ptr[((global_ci * C_out_per_g + co) * kH + kh) * kW +
+                                        kernel_ptr[((global_ci * NCO_group + co) * K1 + kh) * K2 +
                                                    kw];
                                     float *out_elem =
-                                        &output_ptr[((n * C_out + (out_start + co)) * H_out + ho) *
-                                                        W_out +
-                                                    wo];
+                                        &out_ptr[((b * NCO + (out_start + co)) * LO1 + ho) * LO2 +
+                                                 wo];
                                     *out_elem += val * w;
                                 }
                             }
@@ -61,12 +60,12 @@ void *_clifford_g3_conv_2d_trans_forward_base(const float *input_ptr, const floa
 
     // Add bias
     if (bias_ptr) {
-        for (int n = 0; n < N; ++n) {
-            for (int co = 0; co < C_out; ++co) {
-                float b = bias_ptr[co];
-                for (int h = 0; h < H_out; ++h) {
-                    for (int w = 0; w < W_out; ++w) {
-                        output_ptr[((n * C_out + co) * H_out + h) * W_out + w] += b;
+        for (int b = 0; b < B; ++b) {
+            for (int co = 0; co < NCO; ++co) {
+                float bias = bias_ptr[co];
+                for (int h = 0; h < LO1; ++h) {
+                    for (int w = 0; w < LO2; ++w) {
+                        out_ptr[((b * NCO + co) * LO1 + h) * LO2 + w] += bias;
                     }
                 }
             }
@@ -74,12 +73,14 @@ void *_clifford_g3_conv_2d_trans_forward_base(const float *input_ptr, const floa
     }
 }
 
-void _clifford_g3_conv_2d_trans_forward(const float *input_ptr, const float *kernel_ptr,
-                                        const float *bias_ptr, int sH, int sW, int pH, int pW,
-                                        int dH, int dW, int groups, int C_in, int C_out, int H_out,
-                                        int H_in, int W_out, int W_in, int kH, int kW, int N,
-                                        float *output_ptr) {
-    _clifford_g3_conv_2d_trans_forward_base(input_ptr, kernel_ptr, bias_ptr, sH, sW, pH, pW, dH, dW,
-                                            groups, C_in, C_out, H_out, H_in, W_out, W_in, kH, kW,
-                                            N, output_ptr);
+void _clifford_g3_conv_2d_trans_forward(const int B, const int CI, const int LI1, const int LI2,
+                                        const int N, const int CO, const int LO1, const int LO2,
+                                        const int K1, const int K2, const int stride1,
+                                        const int stride2, const int padding1, const int padding2,
+                                        const int dilation1, const int dilation2, const int groups,
+                                        const float *x_ptr, const float *w_ptr,
+                                        const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
+    _clifford_g3_conv_2d_trans_forward_baseline(
+        B, CI, LI1, LI2, N, CO, LO1, LO2, K1, K2, stride1, stride2, padding1, padding2, dilation1,
+        dilation2, groups, x_ptr, w_ptr, bias_ptr, kernel_ptr, out_ptr);
 }
