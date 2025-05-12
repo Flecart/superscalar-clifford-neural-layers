@@ -32,9 +32,12 @@ if __name__ == "__main__":
         config.debug = args.debug
 
     if isinstance(args.functions, list):
-        for value in list(config.n.keys()):
-            if not any(value in f for f in args.functions):
-                del config.n[value]
+        to_del = []
+        for value in config.n.keys():
+            if not any([f in value for f in args.functions]):
+                to_del.append(value)
+        for val in to_del:
+           del config.n[val]
 
     if args.performance:
         config.result_type = ResultsType.PERFORMANCE
