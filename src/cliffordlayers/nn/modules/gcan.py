@@ -323,7 +323,7 @@ class CliffordG3Conv2d(_CliffordG3ConvNd):
 
         return torch.stack([e_0, e_1, e_2], dim=-1)
 
-    def new_forward(self, input):
+    def forward_torch(self, input):
         assert len(self.weights) == 6
         weights = _w_assert(self.weights)
 
@@ -404,7 +404,7 @@ class CliffordG3ConvTranspose2d(_CliffordG3ConvNd):
 
         return torch.stack([e_0, e_1, e_2], dim=-1)
 
-    def new_forward(self, input):
+    def forward_torch(self, input):
         x = torch.cat([input[..., 0], input[..., 1], input[..., 2]], dim=1)
 
         # Prepare the input for the convolution
