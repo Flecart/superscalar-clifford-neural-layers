@@ -7,11 +7,12 @@
 #include "cliffordg3conv.h"
 #include "cliffordkernels.h"
 
-void _clifford_g3_conv_2d_trans_forward_base(const float *input_ptr, float *kernel_ptr,
-                                             const float *w_ptr, const float *bias_ptr, int sH,
-                                             int sW, int pH, int pW, int dH, int dW, int groups,
-                                             int C_in, int C_out, int H_out, int H_in, int W_out,
-                                             int W_in, int kH, int kW, int N, float *output_ptr) {
+void *_clifford_g3_conv_2d_trans_forward_baseline(const float *input_ptr, const float *kernel_ptr,
+                                                  const float *bias_ptr, int sH, int sW, int pH,
+                                                  int pW, int dH, int dW, int groups, int C_in,
+                                                  int C_out, int H_out, int H_in, int W_out,
+                                                  int W_in, int kH, int kW, int N,
+                                                  float *output_ptr) {
     int C_out_per_g = C_out / groups;
     int C_in_per_g = C_in / groups;
 
@@ -73,12 +74,12 @@ void _clifford_g3_conv_2d_trans_forward_base(const float *input_ptr, float *kern
     }
 }
 
-void _clifford_g3_conv_2d_trans_forward(const float *input_ptr, float *kernel_ptr,
-                                        const float *w_ptr, const float *bias_ptr, int sH, int sW,
-                                        int pH, int pW, int dH, int dW, int groups, int C_in,
-                                        int C_out, int H_out, int H_in, int W_out, int W_in, int kH,
-                                        int kW, int N, float *output_ptr) {
-    _clifford_g3_conv_2d_trans_forward_base(input_ptr, kernel_ptr, w_ptr, bias_ptr, sH, sW, pH, pW,
-                                            dH, dW, groups, C_in, C_out, H_out, H_in, W_out, W_in,
-                                            kH, kW, N, output_ptr);
+void _clifford_g3_conv_2d_trans_forward(const float *input_ptr, const float *kernel_ptr,
+                                        const float *bias_ptr, int sH, int sW, int pH, int pW,
+                                        int dH, int dW, int groups, int C_in, int C_out, int H_out,
+                                        int H_in, int W_out, int W_in, int kH, int kW, int N,
+                                        float *output_ptr) {
+    _clifford_g3_conv_2d_trans_forward_baseline(input_ptr, kernel_ptr, bias_ptr, sH, sW, pH, pW, dH,
+                                                dW, groups, C_in, C_out, H_out, H_in, W_out, W_in,
+                                                kH, kW, N, output_ptr);
 }
