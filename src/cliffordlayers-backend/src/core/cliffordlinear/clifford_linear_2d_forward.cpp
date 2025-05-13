@@ -18,30 +18,6 @@ void _clifford_linear_2d_forward_first_optimization(const int B, const int I, co
 
     float g0 = g_ptr[0];
     float g1 = g_ptr[1];
-
-    for (int o = 0; o < O; ++o) {
-        for (int i = 0; i < I; ++i) {
-            kernel_ptr[(0 * O + o) * N * I + 0 * I + i] = w_ptr[0 * O * I + o * I + i];
-            kernel_ptr[(0 * O + o) * N * I + 1 * I + i] = g0 * w_ptr[1 * O * I + o * I + i];
-            kernel_ptr[(0 * O + o) * N * I + 2 * I + i] = g1 * w_ptr[2 * O * I + o * I + i];
-            kernel_ptr[(0 * O + o) * N * I + 3 * I + i] = -g0 * g1 * w_ptr[3 * O * I + o * I + i];
-
-            kernel_ptr[(1 * O + o) * N * I + 0 * I + i] = w_ptr[1 * O * I + o * I + i];
-            kernel_ptr[(1 * O + o) * N * I + 1 * I + i] = w_ptr[0 * O * I + o * I + i];
-            kernel_ptr[(1 * O + o) * N * I + 2 * I + i] = -g1 * w_ptr[3 * O * I + o * I + i];
-            kernel_ptr[(1 * O + o) * N * I + 3 * I + i] = g1 * w_ptr[2 * O * I + o * I + i];
-
-            kernel_ptr[(2 * O + o) * N * I + 0 * I + i] = w_ptr[2 * O * I + o * I + i];
-            kernel_ptr[(2 * O + o) * N * I + 1 * I + i] = g0 * w_ptr[3 * O * I + o * I + i];
-            kernel_ptr[(2 * O + o) * N * I + 2 * I + i] = w_ptr[0 * O * I + o * I + i];
-            kernel_ptr[(2 * O + o) * N * I + 3 * I + i] = -g0 * w_ptr[1 * O * I + o * I + i];
-
-            kernel_ptr[(3 * O + o) * N * I + 0 * I + i] = w_ptr[3 * O * I + o * I + i];
-            kernel_ptr[(3 * O + o) * N * I + 1 * I + i] = w_ptr[2 * O * I + o * I + i];
-            kernel_ptr[(3 * O + o) * N * I + 2 * I + i] = -w_ptr[1 * O * I + o * I + i];
-            kernel_ptr[(3 * O + o) * N * I + 3 * I + i] = w_ptr[0 * O * I + o * I + i];
-        }
-    }
     for (int b = 0; b < B; b++) {
         for (int o = 0; o < O; o++) {
             float accumu0 = 0.0f;
@@ -65,25 +41,25 @@ void _clifford_linear_2d_forward_first_optimization(const int B, const int I, co
             float accumu15 = 0.0f;
             for (int i = 0; i < I; i++) {
                 // unroll N
-                float k0 = kernel_ptr[(0 * O + o) * N * I + 0 * I + i];
-                float k1 = kernel_ptr[(0 * O + o) * N * I + 1 * I + i];
-                float k2 = kernel_ptr[(0 * O + o) * N * I + 2 * I + i];
-                float k3 = kernel_ptr[(0 * O + o) * N * I + 3 * I + i];
+                float k0 = w_ptr[0 * O * I + o * I + i];
+                float k1 = g0 * w_ptr[1 * O * I + o * I + i];
+                float k2 = g1 * w_ptr[2 * O * I + o * I + i];
+                float k3 = -g0 * g1 * w_ptr[3 * O * I + o * I + i];
 
-                float k4 = kernel_ptr[(1 * O + o) * N * I + 0 * I + i];
-                float k5 = kernel_ptr[(1 * O + o) * N * I + 1 * I + i];
-                float k6 = kernel_ptr[(1 * O + o) * N * I + 2 * I + i];
-                float k7 = kernel_ptr[(1 * O + o) * N * I + 3 * I + i];
+                float k4 = w_ptr[1 * O * I + o * I + i];
+                float k5 = w_ptr[0 * O * I + o * I + i];
+                float k6 = -g1 * w_ptr[3 * O * I + o * I + i];
+                float k7 = g1 * w_ptr[2 * O * I + o * I + i];
 
-                float k8 = kernel_ptr[(2 * O + o) * N * I + 0 * I + i];
-                float k9 = kernel_ptr[(2 * O + o) * N * I + 1 * I + i];
-                float k10 = kernel_ptr[(2 * O + o) * N * I + 2 * I + i];
-                float k11 = kernel_ptr[(2 * O + o) * N * I + 3 * I + i];
+                float k8 = w_ptr[2 * O * I + o * I + i];
+                float k9 = g0 * w_ptr[3 * O * I + o * I + i];
+                float k10 = w_ptr[0 * O * I + o * I + i];
+                float k11 = -g0 * w_ptr[1 * O * I + o * I + i];
 
-                float k12 = kernel_ptr[(3 * O + o) * N * I + 0 * I + i];
-                float k13 = kernel_ptr[(3 * O + o) * N * I + 1 * I + i];
-                float k14 = kernel_ptr[(3 * O + o) * N * I + 2 * I + i];
-                float k15 = kernel_ptr[(3 * O + o) * N * I + 3 * I + i];
+                float k12 = w_ptr[3 * O * I + o * I + i];
+                float k13 = w_ptr[2 * O * I + o * I + i];
+                float k14 = -w_ptr[1 * O * I + o * I + i];
+                float k15 = w_ptr[0 * O * I + o * I + i];
 
                 float x0 = x_ptr[b * N * I + i * N + 0];
                 float x1 = x_ptr[b * N * I + i * N + 1];
