@@ -98,4 +98,4 @@ void _clifford_linear_2d_forward(const int B, const int I, const int N, const in
 
 std::map<std::string, f_linear> map_clifford_linear_2d_forward = {
     {"baseline", _clifford_linear_2d_forward_baseline},
-    {"first_opt", _clifford_linear_2d_forward_first_optimization}};
+    {"first_optimization", _clifford_linear_2d_forward_first_optimization}};
