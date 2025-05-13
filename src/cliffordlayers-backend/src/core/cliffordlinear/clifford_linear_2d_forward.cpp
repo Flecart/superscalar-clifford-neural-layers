@@ -19,7 +19,14 @@ void _clifford_linear_2d_forward_first_optimization(const int B, const int I, co
     float g0 = g_ptr[0];
     float g1 = g_ptr[1];
     float g01 = g0 * g1;
+
+    const float *w0 = w_ptr + 0 * O * I;
+    const float *w1 = w_ptr + 1 * O * I;
+    const float *w2 = w_ptr + 2 * O * I;
+    const float *w3 = w_ptr + 3 * O * I;
+
     for (int b = 0; b < B; b++) {
+        float *out = out_ptr + b * N * O;
         for (int o = 0; o < O; o++) {
             float accumu0 = 0.0f;
             float accumu1 = 0.0f;
@@ -40,16 +47,18 @@ void _clifford_linear_2d_forward_first_optimization(const int B, const int I, co
             float accumu13 = 0.0f;
             float accumu14 = 0.0f;
             float accumu15 = 0.0f;
-            for (int i = 0; i < I; i++) {
-                float k0 = w_ptr[0 * O * I + o * I + i];
-                float k4 = w_ptr[1 * O * I + o * I + i];
-                float k8 = w_ptr[2 * O * I + o * I + i];
-                float k12 = w_ptr[3 * O * I + o * I + i];
 
-                float x0 = x_ptr[b * N * I + i * N + 0];
-                float x1 = x_ptr[b * N * I + i * N + 1];
-                float x2 = x_ptr[b * N * I + i * N + 2];
-                float x3 = x_ptr[b * N * I + i * N + 3];
+            const float *x = x_ptr + b * N * I;
+            for (int i = 0; i < I; i++) {
+                float k0 = w0[o * I + i];
+                float k4 = w1[o * I + i];
+                float k8 = w2[o * I + i];
+                float k12 = w3[o * I + i];
+
+                float x0 = x[i * N + 0];
+                float x1 = x[i * N + 1];
+                float x2 = x[i * N + 2];
+                float x3 = x[i * N + 3];
 
                 accumu0 += k0 * x0;
                 accumu1 += k4 * x1;
@@ -81,10 +90,10 @@ void _clifford_linear_2d_forward_first_optimization(const int B, const int I, co
                 accumulator2 += bias_ptr[2 * O + o];
                 accumulator3 += bias_ptr[3 * O + o];
             }
-            out_ptr[b * N * O + N * o + 0] = accumulator0;
-            out_ptr[b * N * O + N * o + 1] = accumulator1;
-            out_ptr[b * N * O + N * o + 2] = accumulator2;
-            out_ptr[b * N * O + N * o + 3] = accumulator3;
+            out[N * o + 0] = accumulator0;
+            out[N * o + 1] = accumulator1;
+            out[N * o + 2] = accumulator2;
+            out[N * o + 3] = accumulator3;
         }
     }
 }
