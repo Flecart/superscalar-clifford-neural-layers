@@ -7,16 +7,16 @@ void _clifford_linear_forward(const int B, const int I, const int N, const int O
         const float *current_x_ptr = &x_ptr[b * N * I];
         float *current_out_ptr = &out_ptr[b * N * O];
         for (int n = 0; n < N; n++) {
-            for (int i = 0; i < O; i++) {
+            for (int o = 0; o < O; o++) {
                 float accumulator = 0.0f;
                 for (int j = 0; j < N * I; j++) {
                     accumulator +=
-                        kernel_ptr[N * I * (n * O + i) + j] * current_x_ptr[(j % I) * N + (j / I)];
+                        kernel_ptr[N * I * (n * O + o) + j] * current_x_ptr[(j % I) * N + (j / I)];
                 }
                 if (bias_ptr != nullptr) {
-                    accumulator += bias_ptr[n * O + i];
+                    accumulator += bias_ptr[n * O + o];
                 }
-                current_out_ptr[N * i + n] = accumulator;
+                current_out_ptr[N * o + n] = accumulator;
             }
         }
     }
