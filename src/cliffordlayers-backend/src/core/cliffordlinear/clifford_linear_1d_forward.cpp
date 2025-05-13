@@ -14,7 +14,6 @@ void _clifford_linear_1d_first_optimization(const int B, const int I, const int 
                                             const float *g_ptr, const float *bias_ptr,
                                             float *kernel_ptr, float *out_ptr) {
     // const int N = 2; always
-    // skips filling in kernel_ptr
     float g0 = g_ptr[0];
     for (int b = 0; b < B; b += 2) {
         for (int o = 0; o < O; o++) {
@@ -62,7 +61,7 @@ void _clifford_linear_1d_first_optimization(const int B, const int I, const int 
             }
             out_ptr[b * N * O + N * o + 0] = accumulator0;
             out_ptr[b * N * O + N * o + 1] = accumulator1;
-            out_ptr[(b + 1) * N * O + N * o] = accumulator2;
+            out_ptr[(b + 1) * N * O + N * o + 0] = accumulator2;
             out_ptr[(b + 1) * N * O + N * o + 1] = accumulator3;
         }
     }
