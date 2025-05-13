@@ -100,11 +100,11 @@ std::vector<long long> benchmark_function(const std::string& function_name,
                             }},
                           {CLIFFORD_G3_CONV_2D_FORWARD,
                            [](int size, const std::string& ver) {
-                               return data_conv_clifford_g3_conv(size, map_clifford_g3_conv_2d_forward.at(ver));
+                               return data_conv_clifford_g3_conv_forward(size, map_clifford_g3_conv_2d_forward.at(ver));
                            }},
                           {CLIFFORD_G3_CONV_2D_TRANS_FORWARD,
                            [](int size, const std::string& ver) {
-                               return data_conv_clifford_g3_conv(size, map_clifford_g3_conv_2d_trans_forward.at(ver));
+                               return data_conv_clifford_g3_conv_trans_forward(size, map_clifford_g3_conv_2d_trans_forward.at(ver));
                            }}
         };
 

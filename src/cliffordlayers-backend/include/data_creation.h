@@ -26,6 +26,7 @@ std::array<std::function<void()>, 2> data_conv_2d_forward(int n, f_signature_cli
 
 std::array<std::function<void()>, 2> data_conv_3d_forward(int n, f_signature_clifford_conv_3d_forward call_fun);
 
-std::array<std::function<void()>, 2> data_conv_clifford_g3_conv(int n, f_signature_clifford_g3_conv_2d_forward call_fun);
+std::array<std::function<void()>, 2> data_conv_clifford_g3_conv_forward(int n, f_signature_clifford_g3_conv_2d_forward call_fun);
 
+std::array<std::function<void()>, 2> data_conv_clifford_g3_conv_trans_forward(int n, f_signature_clifford_g3_conv_2d_forward call_fun);
 #endif // DATA_CREATION_H

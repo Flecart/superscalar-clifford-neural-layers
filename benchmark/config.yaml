@@ -15,4 +15,4 @@ n:
   clifford_conv_2d_forward: *low
   clifford_conv_3d_forward: *low
   clifford_g3_conv_2d_forward: *low
-  # clifford_g3_conv_2d_trans_forward: *low
+  clifford_g3_conv_2d_trans_forward: *low
