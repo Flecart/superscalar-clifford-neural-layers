@@ -1,7 +1,7 @@
 #include "cliffordactivations.h"
 
-void _clifford_g3_mean_vsilu_first_optimization(const float *input, float *output, int total_elements,
-                                      int last_dim_size) {
+void _clifford_g3_mean_vsilu_first_optimization(const float *input, float *output,
+                                                int total_elements, int last_dim_size) {
     long long outer_elements = total_elements / last_dim_size;
     for (long long i = 0; i < outer_elements; ++i) {
         float current_sum = 0.0f;
@@ -10,9 +10,9 @@ void _clifford_g3_mean_vsilu_first_optimization(const float *input, float *outpu
             current_sum += input[input_base_idx + j];
         }
         float mean = current_sum / last_dim_size;
-        float sigmoid= 1.0f/(1.0f+expf(mean));
+        float sigmoid = 1.0f / (1.0f + expf(-mean));
         for (int j = 0; j < last_dim_size; ++j) {
-            output[input_base_idx + j] = sigmoid * input[input_base_idx+j];
+            output[input_base_idx + j] = sigmoid * input[input_base_idx + j];
         }
     }
 }
@@ -57,5 +57,4 @@ void _clifford_g3_mean_vsilu(const float *input, float *output, int total_elemen
 }
 std::map<std::string, f_activation> map_clifford_g3_mean_vsilu = {
     {"baseline", _clifford_g3_mean_vsilu_baseline},
-    {"first optimization", _clifford_g3_mean_vsilu_first_optimization }
-};
+    {"first optimization", _clifford_g3_mean_vsilu_first_optimization}};

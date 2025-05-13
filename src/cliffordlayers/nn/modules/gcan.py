@@ -410,10 +410,13 @@ class CliffordG3LinearVSiLU(nn.Module):
         super().__init__()
         self.conv = nn.Conv3d(channels, channels, (1, 1, 3), groups=channels)
 
-    def forward(self, input):
+    def forward_backend(self, input):
         weights = self.conv.weight
         bias = self.conv.bias
         return _clifford_g3_linear_vsilu(input, weights, bias)
+
+    def forward(self, input):
+        return input * torch.sigmoid(self.conv(input))
 
 
 class CliffordG3SumVSiLU(nn.Module):
@@ -424,8 +427,11 @@ class CliffordG3SumVSiLU(nn.Module):
     def __init__(self):
         super().__init__()
 
-    def forward(self, input):
+    def forward_backend(self, input):
         return _clifford_g3_sum_vsilu(input)
+
+    def forward(self, input):
+        return torch.sigmoid(input.sum(-1, keepdim=True)) * input
 
 
 class CliffordG3MeanVSiLU(nn.Module):
@@ -436,8 +442,11 @@ class CliffordG3MeanVSiLU(nn.Module):
     def __init__(self):
         super().__init__()
 
-    def forward(self, input):
+    def forward_backend(self, input):
         return _clifford_g3_mean_vsilu(input)
+
+    def forward(self, input):
+        return torch.sigmoid(input.mean(-1, keepdim=True)) * input
 
 
 class CliffordG3GroupNorm(nn.Module):

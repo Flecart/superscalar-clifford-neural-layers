@@ -35,12 +35,21 @@ def test_g3vector_act():
     g3vectorsum = CliffordG3SumVSiLU()
     g3vectormean = CliffordG3MeanVSiLU()
     x = torch.randn(4, 8, 32, 32, 3)
-    y = g3vectorlinear(x)
-    assert y.shape == (4, 8, 32, 32, 3)
-    y = g3vectorsum(x)
-    assert y.shape == (4, 8, 32, 32, 3)
-    y = g3vectormean(x)
-    assert y.shape == (4, 8, 32, 32, 3)
+
+    y_lin_true = g3vectorlinear(x)
+    y_lin = g3vectorlinear.forward_backend(x)
+    assert y_lin_true.shape == (4, 8, 32, 32, 3)
+    torch.testing.assert_close(y_lin_true, y_lin)
+
+    y_sum_true = g3vectorsum(x)
+    y_sum = g3vectorsum.forward_backend(x)
+    assert y_sum_true.shape == (4, 8, 32, 32, 3)
+    torch.testing.assert_close(y_sum_true, y_sum)
+
+    y_mean_true = g3vectormean(x)
+    y_mean = g3vectormean.forward_backend(x)
+    assert y_mean_true.shape == (4, 8, 32, 32, 3)
+    torch.testing.assert_close(y_mean_true, y_mean)
 
 
 def test_g3conv2d():

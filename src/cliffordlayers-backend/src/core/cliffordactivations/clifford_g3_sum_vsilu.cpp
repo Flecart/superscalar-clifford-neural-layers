@@ -1,8 +1,7 @@
 #include "cliffordactivations.h"
 
-void _clifford_g3_sum_vsilu_first_optimization(const float *input, float *output, int total_elements,
-                                     int last_dim_size) {
-
+void _clifford_g3_sum_vsilu_first_optimization(const float *input, float *output,
+                                               int total_elements, int last_dim_size) {
     long long outer_elements = total_elements / last_dim_size;
     for (long long i = 0; i < outer_elements; ++i) {
         float current_sum = 0.0f;
@@ -10,7 +9,7 @@ void _clifford_g3_sum_vsilu_first_optimization(const float *input, float *output
         for (int j = 0; j < last_dim_size; ++j) {
             current_sum += input[input_base_idx + j];
         }
-        float sigmoid= 1.0f/(1.0f+expf(current_sum));
+        float sigmoid = 1.0f / (1.0f + expf(-current_sum));
         for (int i = 0; i < last_dim_size; ++i) {
             output[input_base_idx + i] = sigmoid * input[input_base_idx + i];
         }
@@ -56,5 +55,4 @@ void _clifford_g3_sum_vsilu(const float *input, float *output, int total_element
 
 std::map<std::string, f_activation> map_clifford_g3_sum_vsilu = {
     {"baseline", _clifford_g3_sum_vsilu_baseline},
-    {"first optimization",  _clifford_g3_sum_vsilu_first_optimization}
-};
+    {"first optimization", _clifford_g3_sum_vsilu_first_optimization}};
