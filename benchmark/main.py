@@ -56,8 +56,8 @@ if __name__ == "__main__":
             print(fun, end=" :\n")
             for version, val in res.items():
                 print(f"- {version} : ", end="")
-                print(" "*max((30-len(f"- {version} : "),0)),end='')
-                print(', '.join([f"{n}: {v:.2f}x" for n,v in zip(config.n[fun],val) ]))
+                print(" " * max((30 - len(f"- {version} : "), 0)), end="")
+                print(", ".join([f"{n}: {v:.2f}x" for n, v in zip(config.n[fun], val)]))
 
     else:
         generate_full_report(results)
