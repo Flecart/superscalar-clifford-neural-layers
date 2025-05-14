@@ -55,8 +55,9 @@ if __name__ == "__main__":
         for fun, res in results.to_speedup().items():
             print(fun, end=" :\n")
             for version, val in res.items():
-                print(f"\t{version} : ", end="")
-                print(', '.join([f"{n}: {v:.2f}x" for n,v in zip(config.n[fun],val) ]))
+                print(f"- {version} : ", end="")
+                print(" " * max((30 - len(f"- {version} : "), 0)), end="")
+                print(", ".join([f"{n}: {v:.2f}x" for n, v in zip(config.n[fun], val)]))
 
     else:
         generate_full_report(results)
