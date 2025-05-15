@@ -68,15 +68,85 @@ void _clifford_conv_1d_forward_baseline(const int B, const int CI, const int LI,
     }
 }
 
+void _clifford_conv_1d_first_optimization(const int B, const int CI, const int LI, const int N,
+                                          const int CO, const int LO, const int K, const int stride,
+                                          const int padding, const int dilation, const int groups,
+                                          const float *x_ptr, const float *w_ptr,
+                                          const float *g_ptr, const float *bias_ptr,
+                                          float *kernel_ptr, float *out_ptr) {
+    const int x_stride_li = N;
+    const int x_stride_ci = N * LI;
+    const int x_stride_b = N * LI * CI;
+
+    const int w_stride_ci = K;
+    const int w_stride_co = K * CI;
+    const int w_stride_n = K * CI * CO;
+
+    const int out_stride_lo = N;
+    const int out_stride_co = N * LO;
+    const int out_stride_b = N * LO * CO;
+
+    float e1_sqrd = g_ptr[0];
+
+    for (int b_idx = 0; b_idx < B; b_idx++) {
+        for (int co_idx = 0; co_idx < CO; co_idx++) {
+            for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                float sum_scalar = 0;
+                float sum_e1 = 0;
+                int k_start = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+                int k_end = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+                for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                    for (int k_idx = k_start; k_idx < k_end; k_idx++) {
+                        int li_idx = lo_idx * stride + k_idx * dilation - padding;
+                        float a0, a1, b0, b1;
+                        a0 = x_ptr[b_idx * x_stride_b + ci_idx * x_stride_ci +
+                                   li_idx * x_stride_li + 0];
+                        a1 = x_ptr[b_idx * x_stride_b + ci_idx * x_stride_ci +
+                                   li_idx * x_stride_li + 1];
+                        b0 = w_ptr[0 * w_stride_n + co_idx * w_stride_co + ci_idx * w_stride_ci +
+                                   k_idx];
+                        b1 = w_ptr[1 * w_stride_n + co_idx * w_stride_co + ci_idx * w_stride_ci +
+                                   k_idx];
+                        sum_scalar += a0 * b0 + e1_sqrd * a1 * b1;
+                        sum_e1 += a0 * b1 + a1 * b0;
+                    }
+                }
+
+                out_ptr[b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo +
+                        0] = sum_scalar;
+
+                out_ptr[b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo +
+                        1] = sum_e1;
+            }
+        }
+    }
+    if (bias_ptr != nullptr) {
+        for (int b_idx = 0; b_idx < B; b_idx++) {
+            for (int co_idx = 0; co_idx < CO; co_idx++) {
+                for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                    float bias_scalar = bias_ptr[co_idx];
+                    float bias_e1 = bias_ptr[CO + co_idx];
+                    out_ptr[b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo +
+                            0] += bias_scalar;
+
+                    out_ptr[b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo +
+                            1] += bias_e1;
+                }
+            }
+        }
+    }
+}
+
 void _clifford_conv_1d_forward(const int B, const int CI, const int LI, const int N, const int CO,
                                const int LO, const int K, const int stride, const int padding,
                                const int dilation, const int groups, const float *x_ptr,
                                const float *w_ptr, const float *g_ptr, const float *bias_ptr,
                                float *kernel_ptr, float *out_ptr) {
-    _clifford_conv_1d_forward_baseline(B, CI, LI, N, CO, LO, K, stride, padding, dilation, groups,
-                                       x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
+    _clifford_conv_1d_first_optimization(B, CI, LI, N, CO, LO, K, stride, padding, dilation, groups,
+                                         x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
 }
 
-std::map<std::string,f_signature_clifford_conv_1d_forward> map_clifford_conv_1d_forward={
+std::map<std::string, f_signature_clifford_conv_1d_forward> map_clifford_conv_1d_forward = {
     {"baseline", _clifford_conv_1d_forward_baseline},
+    {"first_optimization", _clifford_conv_1d_first_optimization},
 };

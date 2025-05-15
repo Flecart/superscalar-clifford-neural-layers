@@ -3,10 +3,11 @@ import setuptools
 from torch.utils.cpp_extension import BuildExtension, CppExtension
 from pathlib import Path
 
-debug_compile_args = ["-g", "-O0", "-fno-omit-frame-pointer"]
-debug_link_args = ["-fsanitize=address"]
+# debug_compile_args = ["-g", "-O0", "-fno-omit-frame-pointer"]
+# debug_link_args = ["-fsanitize=address"]
 # Enable PMU (only on mac M architecture)
 benchmark_compile_args = []
+compile_args = ["-O3", "-march=native", "-ffast-math"]
 if platform.system() == "Darwin" and platform.machine() == "arm64":
     benchmark_compile_args = ["-DPMU"]
 
@@ -29,6 +30,7 @@ for binding in (base_dir / "bindings").iterdir():
             name="cliffordlayers._backend._" + binding.stem,
             sources=[str(binding)] + core,
             include_dirs=include_dir,
+            extra_compile_args=compile_args,
         )
     )
 
@@ -42,7 +44,7 @@ ext_module.append(
         name="cliffordlayers._backend._perf._benchmark",
         sources=perf_file + all_core,
         include_dirs=include_dir,
-        extra_compile_args=debug_compile_args + benchmark_compile_args,
+        extra_compile_args=compile_args + benchmark_compile_args,
     )
 )
 

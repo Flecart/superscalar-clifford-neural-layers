@@ -11,12 +11,15 @@ pkgs.mkShell rec {
     pkgs.python3Packages.numpy
     pkgs.python3Packages.matplotlib
     pkgs.gcc
-    #pkgs.libclang
+    pkgs.libclang
     #pkgs.clang-tools
+    # pkg.clang
     pkgs.ruff
     pkgs.ninja
   ];
 
+  CXX="clang++";
+  CC="clang";
   shellHook = ''
     # Create the virtual environment in the .venv directory if it doesn't exist
     if [ ! -d ".venv" ]; then

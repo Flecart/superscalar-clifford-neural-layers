@@ -2,55 +2,61 @@
 
 float sigmoid(float x) { return 1.0f / (1.0f + expf(-x)); }
 
+void _clifford_g3_linear_vsilu_current_test(const float *input, const float *conv_weights,
+    const float *conv_bias, float *output,
+    int batch_size, int channel_size, int D, int H) {
+}
+
 void _clifford_g3_linear_vsilu_first_optimization(const float *input, const float *conv_weights,
                                                   const float *conv_bias, float *output,
                                                   int batch_size, int channel_size, int D, int H) {
     int C = 3;
     float sum;
+    int idx = 0;
     if (conv_bias == nullptr) {
         for (int i = 0; i < batch_size; ++i) {
-            for (int d = 0; d < D; ++d) {
-                for (int h = 0; h < H; ++h) {
-                    for (int j = 0; j < channel_size; ++j) {
-                        sum = 0.0;
-                        // int idx = i * channel_size * D * H * C + j * D * H * C + d * H * C + h *
-                        // C;
-                        int idx = (((i * channel_size + j) * D + d) * H + h) * C;
+            for (int j = 0; j < channel_size; ++j) {
+                for (int d = 0; d < D; ++d) {
+                    for (int h = 0; h < H; ++h) {
 
-                        sum += input[idx] * conv_weights[j * C];
-                        sum += input[idx + 1] * conv_weights[j * C + 1];
-                        sum += input[idx + 2] * conv_weights[j * C + 2];
+                        float acc1 = input[idx] * conv_weights[j * C];
+                        float acc2 = input[idx + 1] * conv_weights[j * C + 1];
+                        float acc3 = input[idx + 2] * conv_weights[j * C + 2];
 
-                        float sig = 1.0f / (1.0f + expf(-sum));
+                        float sig = 1.0f / (1.0f + expf( -(acc1 + acc2 + acc3)));
+
                         output[idx] = input[idx] * sig;
                         output[idx + 1] = input[idx + 1] * sig;
                         output[idx + 2] = input[idx + 2] * sig;
+                        idx+=3;
                     }
                 }
             }
         }
-
-    } else {
+    }else{
+        float sum;
         for (int i = 0; i < batch_size; ++i) {
-            for (int d = 0; d < D; ++d) {
-                for (int h = 0; h < H; ++h) {
-                    for (int j = 0; j < channel_size; ++j) {
-                        sum = conv_bias[j];
-                        int idx = (((i * channel_size + j) * D + d) * H + h) * C;
+            for (int j = 0; j < channel_size; ++j) {
+                sum = conv_bias[j];
+                for (int d = 0; d < D; ++d) {
+                    for (int h = 0; h < H; ++h) {
+                        float acc1 = input[idx] * conv_weights[j * C];
+                        float acc2 = input[idx + 1] * conv_weights[j * C + 1];
+                        float acc3 = input[idx + 2] * conv_weights[j * C + 2];
+                        acc1 += acc2;
+                        acc3+= sum;
+                        float sig = 1.0f / (1.0f + expf( -(acc1 + acc3)));
 
-                        sum += input[idx] * conv_weights[j * C];
-                        sum += input[idx + 1] * conv_weights[j * C + 1];
-                        sum += input[idx + 2] * conv_weights[j * C + 2];
-
-                        float sig = 1.0f / (1.0f + expf(-sum));
-                        output[idx + 0] = input[idx + 0] * sig;
+                        output[idx] = input[idx] * sig;
                         output[idx + 1] = input[idx + 1] * sig;
                         output[idx + 2] = input[idx + 2] * sig;
+                        idx+=3;
                     }
                 }
             }
         }
     }
+
 }
 void _clifford_g3_linear_vsilu_baseline(const float *input, const float *conv_weights,
                                         const float *conv_bias, float *output, int batch_size,
@@ -90,4 +96,5 @@ void _clifford_g3_linear_vsilu(const float *input, const float *conv_weights,
 std::map<std::string, f_activation_linear> map_clifford_g3_linear_vsilu = {
     {"baseline", _clifford_g3_linear_vsilu_baseline},
     {"first optimization", _clifford_g3_linear_vsilu_first_optimization},
+    // {"current test", _clifford_g3_linear_vsilu_current_test},
 };
