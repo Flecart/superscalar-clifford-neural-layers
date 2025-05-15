@@ -1,6 +1,8 @@
-_1: &low [4, 8, 16, 32]
-_2: &medium [32, 64, 128, 256]
-_3: &high [256, 512, 1024, 2048]
+_0: &reallylow [4, 8]
+_1: &low [16, 32, 64]
+_2: &mid [64, 128, 256]
+_3: &high [512, 1024, 2048]
+# _2: &high [1000]
 burn_in_steps: 100
 runs: 100
 result_type: "Runtime"
@@ -8,6 +10,7 @@ debug: False
 n:
   clifford_g3_sum_vsilu: *high
   clifford_g3_mean_vsilu: *high
+<<<<<<< HEAD
   clifford_g3_linear_vsilu: *medium
   clifford_linear_1d_forward: *medium
   clifford_linear_2d_forward: *medium
@@ -17,3 +20,14 @@ n:
   clifford_conv_3d_forward: *low
   clifford_g3_conv_2d_forward: *medium
   clifford_g3_conv_2d_trans_forward: *low
+=======
+  clifford_g3_linear_vsilu: *mid
+  clifford_linear_1d_forward: *mid
+  clifford_linear_2d_forward: *mid
+  clifford_linear_3d_forward: *low
+  clifford_conv_1d_forward: *mid
+  clifford_conv_2d_forward: *mid
+  clifford_conv_3d_forward: *reallylow
+  clifford_g3_conv_2d_forward: *mid
+  clifford_g3_conv_2d_trans_forward: *reallylow
+>>>>>>> 797c21c (feat: modifed the size of the benchmarks)

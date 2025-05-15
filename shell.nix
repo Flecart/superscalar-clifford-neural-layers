@@ -1,6 +1,7 @@
 { pkgs ? import <nixpkgs> {} }:
 
-pkgs.clangStdenv.mkDerivation rec {
+#pkgs.clangStdenv.mkDerivation rec {
+pkgs.mkShell rec {
   name = "team69";
 
   buildInputs = [
@@ -27,8 +28,8 @@ pkgs.clangStdenv.mkDerivation rec {
     source .venv/bin/activate
     unset PIP_USER
 
-    export CXX="clang++"
-    export CC="clang"
+    #export CXX="clang++"
+    #export CC="clang"
 
     export LD_LIBRARY_PATH=${pkgs.stdenv.cc.cc.lib}/lib:$LD_LIBRARY_PATH
     export LD_LIBRARY_PATH=/home/gio/projects/uni/asl/team69/.venv/lib/python3.12/site-packages/torch/lib/:$LD_LIBRARY_PATH
