@@ -112,183 +112,99 @@ void _clifford_g3_conv_2d_trans_forward_first_optimization(
     const int padding1, const int padding2, const int dilation1, const int dilation2,
     const int groups, const float *x_ptr, const float *w_ptr, const float *bias_ptr,
     float *kernel_ptr, float *out_ptr) {
-    // const int NCI = CI * N;
-    // const int NCO = CO * N;
+    // const int N = 3;  n_blades
 
-    int I = CI * K1 * K2;
-    int O = CO;
-    // const int N = 3;  // n_blades
-
-    const float *w0 = w_ptr + 0 * O * I;
-    const float *w1 = w_ptr + 1 * O * I;
-    const float *w2 = w_ptr + 2 * O * I;
-    const float *w3 = w_ptr + 3 * O * I;
-    const float *w4 = w_ptr + 4 * O * I;
-
-    float w1_n[O * I], w2_n[O * I], w3_n[O * I], w4_n[O * I];
-    for (int o = 0; o < O; ++o) {
-        for (int i = 0; i < I; ++i) {
-            float s1_ = w0[o * I + i] * w0[o * I + i];
-            float s2_ = w1[o * I + i] * w1[o * I + i];
-            float s3_ = w2[o * I + i] * w2[o * I + i];
-            float s4_ = w3[o * I + i] * w3[o * I + i];
-
-            double norm = sqrtf(s1_ + s2_ + s3_ + s4_ + 0.0001);
-
-            w1_n[o * I + i] = w0[o * I + i] / norm;
-            w2_n[o * I + i] = w1[o * I + i] / norm;
-            w3_n[o * I + i] = w2[o * I + i] / norm;
-            w4_n[o * I + i] = w3[o * I + i] / norm;
-        }
-    }
-
-    float norm_factor = 2.0;
-    float s2[O * I], s3[O * I], s4[O * I];
-    float rot12[O * I], rot13[O * I], rot14[O * I], rot23[O * I], rot24[O * I], rot34[O * I];
-    for (int o = 0; o < O; ++o) {
-        for (int i = 0; i < I; ++i) {
-            s2[o * I + i] = norm_factor * (w2_n[o * I + i] * w2_n[o * I + i]);
-            s3[o * I + i] = norm_factor * (w3_n[o * I + i] * w3_n[o * I + i]);
-            s4[o * I + i] = norm_factor * (w4_n[o * I + i] * w4_n[o * I + i]);
-
-            rot12[o * I + i] = norm_factor * w1_n[o * I + i] * w2_n[o * I + i];
-            rot13[o * I + i] = norm_factor * w1_n[o * I + i] * w3_n[o * I + i];
-            rot14[o * I + i] = norm_factor * w1_n[o * I + i] * w4_n[o * I + i];
-            rot23[o * I + i] = norm_factor * w2_n[o * I + i] * w3_n[o * I + i];
-            rot24[o * I + i] = norm_factor * w2_n[o * I + i] * w4_n[o * I + i];
-            rot34[o * I + i] = norm_factor * w3_n[o * I + i] * w4_n[o * I + i];
-        }
-    }
-
-    for (int o = 0; o < O; ++o) {
-        int row_base0 = (0 * O + o) * N * I;
-        int row_base1 = (1 * O + o) * N * I;
-        int row_base2 = (2 * O + o) * N * I;
-        for (int i = 0; i < I; ++i) {
-            kernel_ptr[row_base0 + 0 * I + i] =
-                w4[o * I + i] * (1.0 - (s3[o * I + i] + s4[o * I + i]));
-            kernel_ptr[row_base0 + 1 * I + i] =
-                w4[o * I + i] * (rot23[o * I + i] - rot14[o * I + i]);
-            kernel_ptr[row_base0 + 2 * I + i] =
-                w4[o * I + i] * (rot24[o * I + i] + rot13[o * I + i]);
-
-            kernel_ptr[row_base1 + 0 * I + i] =
-                w4[o * I + i] * (rot23[o * I + i] + rot14[o * I + i]);
-            kernel_ptr[row_base1 + 1 * I + i] =
-                w4[o * I + i] * (1.0 - (s2[o * I + i] + s4[o * I + i]));
-            kernel_ptr[row_base1 + 2 * I + i] =
-                w4[o * I + i] * (rot34[o * I + i] - rot12[o * I + i]);
-
-            kernel_ptr[row_base2 + 0 * I + i] =
-                w4[o * I + i] * (rot24[o * I + i] - rot13[o * I + i]);
-            kernel_ptr[row_base2 + 1 * I + i] =
-                w4[o * I + i] * (rot34[o * I + i] + rot12[o * I + i]);
-            kernel_ptr[row_base2 + 2 * I + i] =
-                w4[o * I + i] * (1.0 - (s2[o * I + i] + s3[o * I + i]));
-        }
-    }
+    int I = CI * CO * K1 * K2;
+    const float *w0 = w_ptr + 0 * I;
+    const float *w1 = w_ptr + 1 * I;
+    const float *w2 = w_ptr + 2 * I;
+    const float *w3 = w_ptr + 3 * I;
+    const float *w4 = w_ptr + 4 * I;
 
     const int total_output_elements = B * CO * LO1 * LO2 * N;
     memset(out_ptr, 0, total_output_elements * sizeof(float));
-
-    // const int input_stride_li2 = N;
-    // const int input_stride_li1 = LI2 * N;
-    // const int input_stride_ci_base = LI1 * LI2 * N;
-    // const int input_stride_b = CI * LI1 * LI2 * N;
-
-    // const int output_stride_lo2 = N;
-    // const int output_stride_lo1 = LO2 * N;
-    // const int output_stride_co_base = LO1 * LO2 * N;
-    // const int output_stride_b = CO * LO1 * LO2 * N;
 
     // assert CI and C0 are not 0
     if (CI == 0 || CO == 0) {
         return;
     }
 
+    float fCI = 1.0f / CI;
     const int K12 = K1 * K2;
-    const int LI12 = LI1 * LI2;
-    const int LO12 = LO1 * LO2;
-    // int g=0; for (int g=0; g<groups; ++g)
-    for (int b = 0; b < B; ++b) {
-        for (int co = 0; co < CO; ++co) {
-            float bias_val0 = 0.0f;
-            float bias_val1 = 0.0f;
-            float bias_val2 = 0.0f;
-            if (bias_ptr != nullptr) {
-                bias_val0 = bias_ptr[0 * CO + co];
-                bias_val1 = bias_ptr[1 * CO + co];
-                bias_val2 = bias_ptr[2 * CO + co];
-            }
+    const int LI12N = LI1 * LI2 * N;
+    const int LO12N = LO1 * LO2 * N;
+
+    // int g=0; for (int g=0; g<groups; ++g) we are not using groups, groups=1
+
+    for (int co = 0; co < CO; ++co) {
+        // get bias value
+        float bias_val0 = 0.0f;
+        float bias_val1 = 0.0f;
+        float bias_val2 = 0.0f;
+        if (bias_ptr != nullptr) {
+            bias_val0 = bias_ptr[0 * CO + co] * fCI;
+            bias_val1 = bias_ptr[1 * CO + co] * fCI;
+            bias_val2 = bias_ptr[2 * CO + co] * fCI;
+        }
+        for (int ci = 0; ci < CI; ++ci) {
             for (int kh = 0; kh < K1; ++kh) {
                 for (int kw = 0; kw < K2; ++kw) {
-                    for (int hi = 0; hi < LI1; ++hi) {
-                        for (int wi = 0; wi < LI2; ++wi) {
-                            // check bounds
+                    // compute "kernel" values
+                    int idx = (ci * CO + co) * K12 + kh * K2 + kw;
+
+                    float s1 = w0[idx] * w0[idx];
+                    float s2 = w1[idx] * w1[idx];
+                    float s3 = w2[idx] * w2[idx];
+                    float s4 = w3[idx] * w3[idx];
+
+                    float norm = s1 + s2 + s3 + s4 + 0.0001;
+                    float norm_factor = 1.0 / norm;
+                    float half_norm = 0.5 * norm;
+
+                    float rot12 = w0[idx] * w1[idx];
+                    float rot13 = w0[idx] * w2[idx];
+                    float rot14 = w0[idx] * w3[idx];
+                    float rot23 = w1[idx] * w2[idx];
+                    float rot24 = w1[idx] * w3[idx];
+                    float rot34 = w2[idx] * w3[idx];
+
+                    float w00 = half_norm - s3 - s4;
+                    float w01 = rot23 - rot14;
+                    float w02 = rot24 + rot13;
+
+                    float w10 = rot23 + rot14;
+                    float w11 = half_norm - s2 - s4;
+                    float w12 = rot34 - rot12;
+
+                    float w20 = rot24 - rot13;
+                    float w21 = rot34 + rot12;
+                    float w22 = half_norm - s2 - s3;
+
+                    float w4factor = w4[idx] * 2.0 * norm_factor;
+
+                    for (int b = 0; b < B; ++b) {
+                        for (int hi = 0; hi < LI1; ++hi) {
                             int ho = hi * stride1 - padding1 + kh * dilation1;
-                            if (ho < 0 || ho >= LO1) continue;
-
                             // check bounds
-                            int wo = wi * stride2 - padding2 + kw * dilation2;
-                            if (wo < 0 || wo >= LO2) continue;
+                            if (ho < 0 || ho >= LO1) continue;
+                            for (int wi = 0; wi < LI2; ++wi) {
+                                int wo = wi * stride2 - padding2 + kw * dilation2;
+                                // check bounds
+                                if (wo < 0 || wo >= LO2) continue;
 
-                            float accum0 = 0.0f;
-                            float accum1 = 0.0f;
-                            float accum2 = 0.0f;
-                            for (int ci = 0; ci < CI; ++ci) {
-                                float val0 =
-                                    x_ptr[(b * CI + ci) * LI12 * N + (hi * LI2 + wi) * N + 0];
-                                float val1 =
-                                    x_ptr[(b * CI + ci) * LI12 * N + (hi * LI2 + wi) * N + 1];
-                                float val2 =
-                                    x_ptr[(b * CI + ci) * LI12 * N + (hi * LI2 + wi) * N + 2];
+                                int input_read_idx = (b * CI + ci) * LI12N + (hi * LI2 + wi) * N;
+                                float val0 = x_ptr[input_read_idx + 0];
+                                float val1 = x_ptr[input_read_idx + 1];
+                                float val2 = x_ptr[input_read_idx + 2];
 
-                                float w00 =
-                                    kernel_ptr[((0 * CI + ci) * CO * N + 0 * CO + co) * K12 +
-                                               kh * K2 + kw];
-                                float w01 =
-                                    kernel_ptr[((0 * CI + ci) * CO * N + 1 * CO + co) * K12 +
-                                               kh * K2 + kw];
-                                float w02 =
-                                    kernel_ptr[((0 * CI + ci) * CO * N + 2 * CO + co) * K12 +
-                                               kh * K2 + kw];
-
-                                float w10 =
-                                    kernel_ptr[((1 * CI + ci) * CO * N + 0 * CO + co) * K12 +
-                                               kh * K2 + kw];
-                                float w11 =
-                                    kernel_ptr[((1 * CI + ci) * CO * N + 1 * CO + co) * K12 +
-                                               kh * K2 + kw];
-                                float w12 =
-                                    kernel_ptr[((1 * CI + ci) * CO * N + 2 * CO + co) * K12 +
-                                               kh * K2 + kw];
-
-                                float w20 =
-                                    kernel_ptr[((2 * CI + ci) * CO * N + 0 * CO + co) * K12 +
-                                               kh * K2 + kw];
-                                float w21 =
-                                    kernel_ptr[((2 * CI + ci) * CO * N + 1 * CO + co) * K12 +
-                                               kh * K2 + kw];
-                                float w22 =
-                                    kernel_ptr[((2 * CI + ci) * CO * N + 2 * CO + co) * K12 +
-                                               kh * K2 + kw];
-
-                                accum0 += val0 * w00;
-                                accum1 += val0 * w01;
-                                accum2 += val0 * w02;
-
-                                accum0 += val1 * w10;
-                                accum1 += val1 * w11;
-                                accum2 += val1 * w12;
-
-                                accum0 += val2 * w20;
-                                accum1 += val2 * w21;
-                                accum2 += val2 * w22;
+                                int output_write_idx = (b * CO + co) * LO12N + (ho * LO2 + wo) * N;
+                                out_ptr[output_write_idx + 0] +=
+                                    (val0 * w00 + val1 * w10 + val2 * w20) * w4factor + bias_val0;
+                                out_ptr[output_write_idx + 1] +=
+                                    (val0 * w01 + val1 * w11 + val2 * w21) * w4factor + bias_val1;
+                                out_ptr[output_write_idx + 2] +=
+                                    (val0 * w02 + val1 * w12 + val2 * w22) * w4factor + bias_val2;
                             }
-                            int output_write_idx = (b * CO + co) * LO12 * N + (ho * LO2 + wo) * N;
-                            out_ptr[output_write_idx + 0] = bias_val0 + accum0;
-                            out_ptr[output_write_idx + 1] = bias_val1 + accum1;
-                            out_ptr[output_write_idx + 2] = bias_val2 + accum2;
                         }
                     }
                 }

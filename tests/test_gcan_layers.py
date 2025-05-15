@@ -13,7 +13,7 @@ from cliffordlayers.cliffordalgebra import CliffordAlgebra
 
 
 def test_g3convtranspose2d():
-    g3convtranspose2d = CliffordG3ConvTranspose2d(8, 8)
+    g3convtranspose2d = CliffordG3ConvTranspose2d(8, 8, bias=True)
     x = torch.randn(4, 8, 32, 32, 3)
     output_clifford_g3_conv_trans_true = g3convtranspose2d(x)
     output_clifford_g3_conv_trans = g3convtranspose2d.forward_backend(x)
