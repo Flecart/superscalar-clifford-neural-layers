@@ -92,35 +92,34 @@ void _clifford_conv_1d_first_optimization(const int B, const int CI, const int L
 
     for (int b_idx = 0; b_idx < B; b_idx++) {
         for (int co_idx = 0; co_idx < CO; co_idx++) {
-            float bias_scalar = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
-            float bias_e1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+            float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
             for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
-                float sum_scalar = 0;
-                float sum_e1 = 0;
+                float sum0 = 0;
+                float sum1 = 0;
                 int k_start = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
                 int k_end = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
                 for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
                     for (int k_idx = k_start; k_idx < k_end; k_idx++) {
                         int li_idx = lo_idx * stride + k_idx * dilation - padding;
                         float a0, a1, b0, b1;
-                        a0 = x_ptr[b_idx * x_stride_b + ci_idx * x_stride_ci +
-                                   li_idx * x_stride_li + 0];
-                        a1 = x_ptr[b_idx * x_stride_b + ci_idx * x_stride_ci +
-                                   li_idx * x_stride_li + 1];
-                        b0 = w_ptr[0 * w_stride_n + co_idx * w_stride_co + ci_idx * w_stride_ci +
-                                   k_idx];
-                        b1 = w_ptr[1 * w_stride_n + co_idx * w_stride_co + ci_idx * w_stride_ci +
-                                   k_idx];
-                        sum_scalar += a0 * b0 + g1 * a1 * b1;
-                        sum_e1 += a0 * b1 + a1 * b0;
+
+                        int a_base_idx =
+                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                        a0 = x_ptr[a_base_idx + 0];
+                        a1 = x_ptr[a_base_idx + 1];
+
+                        int b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                        b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                        sum0 += a0 * b0 + g1 * a1 * b1;
+                        sum1 += a0 * b1 + a1 * b0;
                     }
                 }
-
-                out_ptr[b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo +
-                        0] = sum_scalar + bias_scalar;
-
-                out_ptr[b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo +
-                        1] = sum_e1 + bias_e1;
+                int out_base_idx =
+                    b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx + 0] = sum0 + bias0;
+                out_ptr[out_base_idx + 1] = sum1 + bias1;
             }
         }
     }
@@ -148,220 +147,209 @@ void _clifford_conv_1d_unrolling(const int B, const int CI, const int LI, const 
     float g1 = g_ptr[0];
 
     int b_idx, co_idx, ci_idx, lo_idx, k_idx, li_idx;
-    int a0_base_idx, a1_base_idx, b0_base_idx, b1_base_idx;
-    int out_scalar_base_idx, out_e1_base_idx;
-    float bias_scalar;
-    float bias_e1;
+    int a_b0_ci0_base_idx, a_b0_ci1_base_idx, a_b1_ci0_base_idx, a_b1_ci1_base_idx;
+    int b_ci0_base_idx, b_ci1_base_idx;
+    int out_b0_base_idx, out_b1_base_idx;
+    float bias0;
+    float bias1;
     int k_start;
     int k_end;
-    float sum_scalar_0;
-    float sum_scalar_1;
-    float sum_e1_0;
-    float sum_e1_1;
-    float sum_scalar_acc00;  // accij: batch i, input channel j
-    float sum_scalar_acc01;
-    float sum_scalar_acc10;
-    float sum_scalar_acc11;
-    float sum_e1_acc00;
-    float sum_e1_acc01;
-    float sum_e1_acc10;
-    float sum_e1_acc11;
-    float a0_00, a0_01, a0_10, a0_11;
-    float a1_00, a1_01, a1_10, a1_11;
-    float b0_0, b0_1;
-    float b1_0, b1_1;
+    float sum0_b0;
+    float sum0_b1;
+    float sum1_b0;
+    float sum1_b1;
+    float sum0_b0_ci0;
+    float sum0_b0_ci1;
+    float sum0_b1_ci0;
+    float sum0_b1_ci1;
+    float sum1_b0_ci0;
+    float sum1_b0_ci1;
+    float sum1_b1_ci0;
+    float sum1_b1_ci1;
+    float a0_b0_ci0, a0_b0_ci1, a0_b1_ci0, a0_b1_ci1;
+    float a1_b0_ci0, a1_b0_ci1, a1_b1_ci0, a1_b1_ci1;
+    float b0_ci0, b0_ci1;
+    float b1_ci0, b1_ci1;
 
     b_idx = 0;
     for (; b_idx < B - 1; b_idx += 2) {
         for (co_idx = 0; co_idx < CO; co_idx++) {
-            bias_scalar = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
-            bias_e1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+            bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
             for (lo_idx = 0; lo_idx < LO; lo_idx++) {
                 k_start = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
                 k_end = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
-                sum_scalar_0 = 0;
-                sum_scalar_1 = 0;
-                sum_e1_0 = 0;
-                sum_e1_1 = 0;
+                sum0_b0 = 0;
+                sum1_b0 = 0;
+                sum0_b1 = 0;
+                sum1_b1 = 0;
                 ci_idx = 0;
                 for (; ci_idx < CI - 1; ci_idx += 2) {
-                    sum_scalar_acc00 = 0;
-                    sum_scalar_acc01 = 0;
-                    sum_scalar_acc10 = 0;
-                    sum_scalar_acc11 = 0;
-                    sum_e1_acc00 = 0;
-                    sum_e1_acc01 = 0;
-                    sum_e1_acc10 = 0;
-                    sum_e1_acc11 = 0;
+                    sum0_b0_ci0 = 0;
+                    sum1_b0_ci0 = 0;
+                    sum0_b0_ci1 = 0;
+                    sum1_b0_ci1 = 0;
+                    sum0_b1_ci0 = 0;
+                    sum1_b1_ci0 = 0;
+                    sum0_b1_ci1 = 0;
+                    sum1_b1_ci1 = 0;
                     for (k_idx = k_start; k_idx < k_end; k_idx++) {
                         li_idx = lo_idx * stride + k_idx * dilation - padding;
 
-                        a0_base_idx =
-                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li + 0;
-                        a0_00 = x_ptr[a0_base_idx];
-                        a0_01 = x_ptr[a0_base_idx + x_stride_ci];
-                        a0_10 = x_ptr[a0_base_idx + x_stride_b];
-                        a0_11 = x_ptr[a0_base_idx + x_stride_b + x_stride_ci];
+                        a_b0_ci0_base_idx =
+                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                        a0_b0_ci0 = x_ptr[a_b0_ci0_base_idx + 0];
+                        a1_b0_ci0 = x_ptr[a_b0_ci0_base_idx + 1];
 
-                        a1_base_idx = a0_base_idx + 1;
-                        a1_00 = x_ptr[a1_base_idx];
-                        a1_01 = x_ptr[a1_base_idx + x_stride_ci];
-                        a1_10 = x_ptr[a1_base_idx + x_stride_b];
-                        a1_11 = x_ptr[a1_base_idx + x_stride_b + x_stride_ci];
+                        a_b0_ci1_base_idx = a_b0_ci0_base_idx + x_stride_ci;
+                        a0_b0_ci1 = x_ptr[a_b0_ci1_base_idx + 0];
+                        a1_b0_ci1 = x_ptr[a_b0_ci1_base_idx + 1];
 
-                        b0_base_idx =
-                            0 * w_stride_n + co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
-                        b0_0 = w_ptr[b0_base_idx];
-                        b0_1 = w_ptr[b0_base_idx + w_stride_ci];
+                        a_b1_ci0_base_idx = a_b0_ci0_base_idx + x_stride_b;
+                        a0_b1_ci0 = x_ptr[a_b1_ci0_base_idx + 0];
+                        a1_b1_ci0 = x_ptr[a_b1_ci0_base_idx + 1];
 
-                        b1_base_idx = b0_base_idx + w_stride_n;
-                        b1_0 = w_ptr[b1_base_idx];
-                        b1_1 = w_ptr[b1_base_idx + w_stride_ci];
+                        a_b1_ci1_base_idx = a_b1_ci0_base_idx + x_stride_ci;
+                        a0_b1_ci1 = x_ptr[a_b1_ci1_base_idx + 0];
+                        a1_b1_ci1 = x_ptr[a_b1_ci1_base_idx + 1];
 
-                        sum_scalar_acc00 += a0_00 * b0_0 + g1 * a1_00 * b1_0;
-                        sum_scalar_acc01 += a0_01 * b0_1 + g1 * a1_01 * b1_1;
-                        sum_scalar_acc10 += a0_10 * b0_0 + g1 * a1_10 * b1_0;
-                        sum_scalar_acc11 += a0_11 * b0_1 + g1 * a1_11 * b1_1;
+                        b_ci0_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        b0_ci0 = w_ptr[0 * w_stride_n + b_ci0_base_idx];
+                        b1_ci0 = w_ptr[1 * w_stride_n + b_ci0_base_idx];
 
-                        sum_e1_acc00 += a0_00 * b1_0 + a1_00 * b0_0;
-                        sum_e1_acc01 += a0_01 * b1_1 + a1_01 * b0_1;
-                        sum_e1_acc10 += a0_10 * b1_0 + a1_10 * b0_0;
-                        sum_e1_acc11 += a0_11 * b1_1 + a1_11 * b0_1;
+                        b_ci1_base_idx = b_ci0_base_idx + w_stride_ci;
+                        b0_ci1 = w_ptr[0 * w_stride_n + b_ci1_base_idx];
+                        b1_ci1 = w_ptr[1 * w_stride_n + b_ci1_base_idx];
+
+                        sum0_b0_ci0 += a0_b0_ci0 * b0_ci0 + g1 * a1_b0_ci0 * b1_ci0;
+                        sum1_b0_ci0 += a0_b0_ci0 * b1_ci0 + a1_b0_ci0 * b0_ci0;
+                        sum0_b0_ci1 += a0_b0_ci1 * b0_ci1 + g1 * a1_b0_ci1 * b1_ci1;
+                        sum1_b0_ci1 += a0_b0_ci1 * b1_ci1 + a1_b0_ci1 * b0_ci1;
+                        sum0_b1_ci0 += a0_b1_ci0 * b0_ci0 + g1 * a1_b1_ci0 * b1_ci0;
+                        sum1_b1_ci0 += a0_b1_ci0 * b1_ci0 + a1_b1_ci0 * b0_ci0;
+                        sum0_b1_ci1 += a0_b1_ci1 * b0_ci1 + g1 * a1_b1_ci1 * b1_ci1;
+                        sum1_b1_ci1 += a0_b1_ci1 * b1_ci1 + a1_b1_ci1 * b0_ci1;
                     }
-                    sum_scalar_0 += sum_scalar_acc00 + sum_scalar_acc01;
-                    sum_scalar_1 += sum_scalar_acc10 + sum_scalar_acc11;
-                    sum_e1_0 += sum_e1_acc00 + sum_e1_acc01;
-                    sum_e1_1 += sum_e1_acc10 + sum_e1_acc11;
+                    sum0_b0 += sum0_b0_ci0 + sum0_b0_ci1;
+                    sum1_b0 += sum1_b0_ci0 + sum1_b0_ci1;
+                    sum0_b1 += sum0_b1_ci0 + sum0_b1_ci1;
+                    sum1_b1 += sum1_b1_ci0 + sum1_b1_ci1;
                 }
                 // Handle remaining input channels
                 for (; ci_idx < CI; ci_idx++) {
-                    sum_scalar_acc00 = 0;
-                    sum_scalar_acc10 = 0;
-                    sum_e1_acc00 = 0;
-                    sum_e1_acc10 = 0;
+                    sum0_b0_ci0 = 0;
+                    sum1_b0_ci0 = 0;
+                    sum0_b1_ci0 = 0;
+                    sum1_b1_ci0 = 0;
                     for (int k_idx = k_start; k_idx < k_end; k_idx++) {
                         li_idx = lo_idx * stride + k_idx * dilation - padding;
 
-                        a0_base_idx =
-                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li + 0;
-                        a0_00 = x_ptr[a0_base_idx];
-                        a0_10 = x_ptr[a0_base_idx + x_stride_b];
+                        a_b0_ci0_base_idx =
+                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                        a0_b0_ci0 = x_ptr[a_b0_ci0_base_idx + 0];
+                        a1_b0_ci0 = x_ptr[a_b0_ci0_base_idx + 1];
 
-                        a1_base_idx = a0_base_idx + 1;
-                        a1_00 = x_ptr[a1_base_idx];
-                        a1_10 = x_ptr[a1_base_idx + x_stride_b];
+                        a_b1_ci0_base_idx = a_b0_ci0_base_idx + x_stride_b;
+                        a0_b1_ci0 = x_ptr[a_b1_ci0_base_idx + 0];
+                        a1_b1_ci0 = x_ptr[a_b1_ci0_base_idx + 1];
 
-                        b0_base_idx =
-                            0 * w_stride_n + co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
-                        b0_0 = w_ptr[b0_base_idx];
+                        b_ci0_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        b0_ci0 = w_ptr[0 * w_stride_n + b_ci0_base_idx];
+                        b1_ci0 = w_ptr[1 * w_stride_n + b_ci0_base_idx];
 
-                        b1_base_idx = b0_base_idx + w_stride_n;
-                        b1_0 = w_ptr[b1_base_idx];
-
-                        sum_scalar_acc00 += a0_00 * b0_0 + g1 * a1_00 * b1_0;
-                        sum_scalar_acc10 += a0_10 * b0_0 + g1 * a1_10 * b1_0;
-
-                        sum_e1_acc00 += a0_00 * b1_0 + a1_00 * b0_0;
-                        sum_e1_acc10 += a0_10 * b1_0 + a1_10 * b0_0;
+                        sum0_b0_ci0 += a0_b0_ci0 * b0_ci0 + g1 * a1_b0_ci0 * b1_ci0;
+                        sum1_b0_ci0 += a0_b0_ci0 * b1_ci0 + a1_b0_ci0 * b0_ci0;
+                        sum0_b1_ci0 += a0_b1_ci0 * b0_ci0 + g1 * a1_b1_ci0 * b1_ci0;
+                        sum1_b1_ci0 += a0_b1_ci0 * b1_ci0 + a1_b1_ci0 * b0_ci0;
                     }
-                    sum_scalar_0 += sum_scalar_acc00;
-                    sum_scalar_1 += sum_scalar_acc10;
-                    sum_e1_0 += sum_e1_acc00;
-                    sum_e1_1 += sum_e1_acc10;
+                    sum0_b0 += sum0_b0_ci0;
+                    sum1_b0 += sum1_b0_ci0;
+                    sum0_b1 += sum0_b1_ci0;
+                    sum1_b1 += sum1_b1_ci0;
                 }
 
-                out_scalar_base_idx =
+                out_b0_base_idx =
                     b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
-                out_ptr[out_scalar_base_idx] = sum_scalar_0 + bias_scalar;
-                out_ptr[out_scalar_base_idx + out_stride_b] = sum_scalar_1 + bias_scalar;
+                out_ptr[out_b0_base_idx + 0] = sum0_b0 + bias0;
+                out_ptr[out_b0_base_idx + 1] = sum1_b0 + bias1;
 
-                out_e1_base_idx = out_scalar_base_idx + 1;
-                out_ptr[out_e1_base_idx] = sum_e1_0 + bias_e1;
-                out_ptr[out_e1_base_idx + out_stride_b] = sum_e1_1 + bias_e1;
+                out_b1_base_idx = out_b0_base_idx + out_stride_b;
+                out_ptr[out_b1_base_idx + 0] = sum0_b1 + bias0;
+                out_ptr[out_b1_base_idx + 1] = sum1_b1 + bias1;
             }
         }
     }
     // Handle remaining batches
     for (; b_idx < B; b_idx++) {
         for (co_idx = 0; co_idx < CO; co_idx++) {
-            bias_scalar = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
-            bias_e1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+            bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
             for (lo_idx = 0; lo_idx < LO; lo_idx++) {
                 k_start = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
                 k_end = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
-                sum_scalar_0 = 0;
-                sum_e1_0 = 0;
+                sum0_b0 = 0;
+                sum1_b0 = 0;
                 ci_idx = 0;
                 for (; ci_idx < CI - 1; ci_idx += 2) {
-                    sum_scalar_acc00 = 0;
-                    sum_scalar_acc01 = 0;
-                    sum_e1_acc00 = 0;
-                    sum_e1_acc01 = 0;
+                    sum0_b0_ci0 = 0;
+                    sum1_b0_ci0 = 0;
+                    sum0_b0_ci1 = 0;
+                    sum1_b0_ci1 = 0;
                     for (int k_idx = k_start; k_idx < k_end; k_idx++) {
                         li_idx = lo_idx * stride + k_idx * dilation - padding;
 
-                        a0_base_idx =
-                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li + 0;
-                        a0_00 = x_ptr[a0_base_idx];
-                        a0_01 = x_ptr[a0_base_idx + x_stride_ci];
+                        a_b0_ci0_base_idx =
+                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                        a0_b0_ci0 = x_ptr[a_b0_ci0_base_idx + 0];
+                        a1_b0_ci0 = x_ptr[a_b0_ci0_base_idx + 1];
 
-                        a1_base_idx = a0_base_idx + 1;
-                        a1_00 = x_ptr[a1_base_idx];
-                        a1_01 = x_ptr[a1_base_idx + x_stride_ci];
+                        a_b0_ci1_base_idx = a_b0_ci0_base_idx + x_stride_ci;
+                        a0_b0_ci1 = x_ptr[a_b0_ci1_base_idx + 0];
+                        a1_b0_ci1 = x_ptr[a_b0_ci1_base_idx + 1];
 
-                        b0_base_idx =
-                            0 * w_stride_n + co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
-                        b0_0 = w_ptr[b0_base_idx];
-                        b0_1 = w_ptr[b0_base_idx + w_stride_ci];
+                        b_ci0_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        b0_ci0 = w_ptr[0 * w_stride_n + b_ci0_base_idx];
+                        b1_ci0 = w_ptr[1 * w_stride_n + b_ci0_base_idx];
 
-                        b1_base_idx = b0_base_idx + w_stride_n;
-                        b1_0 = w_ptr[b1_base_idx];
-                        b1_1 = w_ptr[b1_base_idx + w_stride_ci];
+                        b_ci1_base_idx = b_ci0_base_idx + w_stride_ci;
+                        b0_ci1 = w_ptr[0 * w_stride_n + b_ci1_base_idx];
+                        b1_ci1 = w_ptr[1 * w_stride_n + b_ci1_base_idx];
 
-                        sum_scalar_acc00 += a0_00 * b0_0 + g1 * a1_00 * b1_0;
-                        sum_scalar_acc01 += a0_01 * b0_1 + g1 * a1_01 * b1_1;
-
-                        sum_e1_acc00 += a0_00 * b1_0 + a1_00 * b0_0;
-                        sum_e1_acc01 += a0_01 * b1_1 + a1_01 * b0_1;
+                        sum0_b0_ci0 += a0_b0_ci0 * b0_ci0 + g1 * a1_b0_ci0 * b1_ci0;
+                        sum1_b0_ci0 += a0_b0_ci0 * b1_ci0 + a1_b0_ci0 * b0_ci0;
+                        sum0_b0_ci1 += a0_b0_ci1 * b0_ci1 + g1 * a1_b0_ci1 * b1_ci1;
+                        sum1_b0_ci1 += a0_b0_ci1 * b1_ci1 + a1_b0_ci1 * b0_ci1;
                     }
-                    sum_scalar_0 += sum_scalar_acc00 + sum_scalar_acc01;
-                    sum_e1_0 += sum_e1_acc00 + sum_e1_acc01;
+                    sum0_b0 += sum0_b0_ci0 + sum0_b0_ci1;
+                    sum1_b0 += sum1_b0_ci0 + sum1_b0_ci1;
                 }
                 // Handle remaining input channels
                 for (; ci_idx < CI; ci_idx++) {
-                    sum_scalar_acc00 = 0;
-                    sum_e1_acc00 = 0;
+                    sum0_b0_ci0 = 0;
+                    sum1_b0_ci0 = 0;
                     for (int k_idx = k_start; k_idx < k_end; k_idx++) {
                         li_idx = lo_idx * stride + k_idx * dilation - padding;
 
-                        a0_base_idx =
-                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li + 0;
-                        a0_00 = x_ptr[a0_base_idx];
+                        a_b0_ci0_base_idx =
+                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                        a0_b0_ci0 = x_ptr[a_b0_ci0_base_idx + 0];
+                        a1_b0_ci0 = x_ptr[a_b0_ci0_base_idx + 1];
 
-                        a1_base_idx = a0_base_idx + 1;
-                        a1_00 = x_ptr[a1_base_idx];
+                        b_ci0_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        b0_ci0 = w_ptr[0 * w_stride_n + b_ci0_base_idx];
+                        b1_ci0 = w_ptr[1 * w_stride_n + b_ci0_base_idx];
 
-                        b0_base_idx =
-                            0 * w_stride_n + co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
-                        b0_0 = w_ptr[b0_base_idx];
-
-                        b1_base_idx = b0_base_idx + w_stride_n;
-                        b1_0 = w_ptr[b1_base_idx];
-
-                        sum_scalar_acc00 += a0_00 * b0_0 + g1 * a1_00 * b1_0;
-
-                        sum_e1_acc00 += a0_00 * b1_0 + a1_00 * b0_0;
+                        sum0_b0_ci0 += a0_b0_ci0 * b0_ci0 + g1 * a1_b0_ci0 * b1_ci0;
+                        sum1_b0_ci0 += a0_b0_ci0 * b1_ci0 + a1_b0_ci0 * b0_ci0;
                     }
-                    sum_scalar_0 += sum_scalar_acc00;
-                    sum_e1_0 += sum_e1_acc00;
+                    sum0_b0 += sum0_b0_ci0;
+                    sum1_b0 += sum1_b0_ci0;
                 }
 
-                out_scalar_base_idx =
+                out_b0_base_idx =
                     b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
-                out_ptr[out_scalar_base_idx] = sum_scalar_0 + bias_scalar;
-
-                out_e1_base_idx = out_scalar_base_idx + 1;
-                out_ptr[out_e1_base_idx] = sum_e1_0 + bias_e1;
+                out_ptr[out_b0_base_idx + 0] = sum0_b0 + bias0;
+                out_ptr[out_b0_base_idx + 1] = sum1_b0 + bias1;
             }
         }
     }
