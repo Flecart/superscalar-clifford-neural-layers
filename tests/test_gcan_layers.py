@@ -13,12 +13,12 @@ from cliffordlayers.cliffordalgebra import CliffordAlgebra
 
 
 def test_g3convtranspose2d():
-    g3convtranspose2d = CliffordG3ConvTranspose2d(8, 8)
+    g3convtranspose2d = CliffordG3ConvTranspose2d(8, 8, bias=True, stride=2, padding=2)
     x = torch.randn(4, 8, 32, 32, 3)
     output_clifford_g3_conv_trans_true = g3convtranspose2d(x)
     output_clifford_g3_conv_trans = g3convtranspose2d.forward_backend(x)
 
-    assert output_clifford_g3_conv_trans_true.shape == (4, 8, 32, 32, 3)
+    assert output_clifford_g3_conv_trans_true.shape == (4, 8, 59, 59, 3)
     assert output_clifford_g3_conv_trans.shape == output_clifford_g3_conv_trans_true.shape
     torch.testing.assert_close(output_clifford_g3_conv_trans_true, output_clifford_g3_conv_trans)
 
