@@ -129,7 +129,6 @@ void _clifford_g3_conv_2d_trans_forward_first_optimization(
         return;
     }
 
-    float fCI = 1.0f / CI;
     const int K12 = K1 * K2;
     const int LI12N = LI1 * LI2 * N;
     const int LO12N = LO1 * LO2 * N;
@@ -137,18 +136,19 @@ void _clifford_g3_conv_2d_trans_forward_first_optimization(
     // int g=0; for (int g=0; g<groups; ++g) we are not using groups, groups=1
 
     for (int co = 0; co < CO; ++co) {
-        // get bias value
-        float bias_val0 = 0.0f;
-        float bias_val1 = 0.0f;
-        float bias_val2 = 0.0f;
-        if (bias_ptr != nullptr) {
-            bias_val0 = bias_ptr[0 * CO + co] * fCI;
-            bias_val1 = bias_ptr[1 * CO + co] * fCI;
-            bias_val2 = bias_ptr[2 * CO + co] * fCI;
-        }
         for (int ci = 0; ci < CI; ++ci) {
             for (int kh = 0; kh < K1; ++kh) {
+                int hi_start = (padding1 - kh * dilation1 + stride1 - 1) / stride1;
+                int hi_end = (LO1 + padding1 - kh * dilation1 + stride1 - 1) / stride1;
+
+                hi_start = std::max(hi_start, 0);
+                hi_end = std::min(hi_end, LI1);
                 for (int kw = 0; kw < K2; ++kw) {
+                    int wi_start = (padding2 - kw * dilation2 + stride2 - 1) / stride2;
+                    int wi_end = (LO2 + padding2 - kw * dilation2 + stride2 - 1) / stride2;
+
+                    wi_start = std::max(wi_start, 0);
+                    wi_end = std::min(wi_end, LI2);
                     // compute "kernel" values
                     int idx = (ci * CO + co) * K12 + kh * K2 + kw;
                     float w0_val = w0[idx];
@@ -187,29 +187,40 @@ void _clifford_g3_conv_2d_trans_forward_first_optimization(
                     float w20 = (rot24 - rot13) * w4factor;
 
                     for (int b = 0; b < B; ++b) {
-                        for (int hi = 0; hi < LI1; ++hi) {
-                            int ho = hi * stride1 - padding1 + kh * dilation1;
-                            // check bounds
-                            if (ho < 0 || ho >= LO1) continue;
-                            for (int wi = 0; wi < LI2; ++wi) {
-                                int wo = wi * stride2 - padding2 + kw * dilation2;
-                                // check bounds
-                                if (wo < 0 || wo >= LO2) continue;
+                        const float *x_ = x_ptr + (b * CI + ci) * LI12N;
+                        float *out_ = out_ptr + (b * CO + co) * LO12N;
 
-                                int input_read_idx = (b * CI + ci) * LI12N + (hi * LI2 + wi) * N;
-                                float val0 = x_ptr[input_read_idx + 0];
-                                float val1 = x_ptr[input_read_idx + 1];
-                                float val2 = x_ptr[input_read_idx + 2];
+                        for (int hi = hi_start; hi < hi_end; ++hi) {
+                            int ho = kh * dilation1 - padding1 + hi * stride1;
 
-                                int output_write_idx = (b * CO + co) * LO12N + (ho * LO2 + wo) * N;
-                                out_ptr[output_write_idx + 0] +=
-                                    val0 * w00 + val1 * w10 + val2 * w20 + bias_val0;
-                                out_ptr[output_write_idx + 1] +=
-                                    val0 * w01 + val1 * w11 + val2 * w21 + bias_val1;
-                                out_ptr[output_write_idx + 2] +=
-                                    val0 * w02 + val1 * w12 + val2 * w22 + bias_val2;
+                            for (int wi = wi_start; wi < wi_end; ++wi) {
+                                int wo = kw * dilation2 - padding2 + wi * stride2;
+
+                                int input_read_idx = (hi * LI2 + wi) * N;
+                                float val0 = x_[input_read_idx + 0];
+                                float val1 = x_[input_read_idx + 1];
+                                float val2 = x_[input_read_idx + 2];
+
+                                int output_write_idx = (ho * LO2 + wo) * N;
+                                out_[output_write_idx + 0] += val0 * w00 + val1 * w10 + val2 * w20;
+                                out_[output_write_idx + 1] += val0 * w01 + val1 * w11 + val2 * w21;
+                                out_[output_write_idx + 2] += val0 * w02 + val1 * w12 + val2 * w22;
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+    if (bias_ptr) {
+        for (int b = 0; b < B; ++b) {
+            for (int co = 0; co < CO; ++co) {
+                for (int h = 0; h < LO1; ++h) {
+                    for (int w = 0; w < LO2; ++w) {
+                        int base = ((b * CO + co) * LO1 + h) * LO2 * N + w * N;
+                        out_ptr[base + 0] += bias_ptr[0 * CO + co];
+                        out_ptr[base + 1] += bias_ptr[1 * CO + co];
+                        out_ptr[base + 2] += bias_ptr[2 * CO + co];
                     }
                 }
             }
