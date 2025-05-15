@@ -68,6 +68,8 @@ class _CliffordConvNd(nn.Module):
 
         if padding_mode != "zeros":
             raise NotImplementedError(f"Padding mode {padding_mode} not implemented.")
+        if groups != 1:
+            raise NotImplementedError("Grouped convolution is not implemented.")
 
         self.in_channels = in_channels
         self.out_channels = out_channels
