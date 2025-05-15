@@ -489,5 +489,6 @@ void _clifford_conv_1d_forward(const int B, const int CI, const int LI, const in
 std::map<std::string, f_signature_clifford_conv_1d_forward> map_clifford_conv_1d_forward = {
     {"baseline", _clifford_conv_1d_forward_baseline},
     {"first_optimization", _clifford_conv_1d_first_optimization},
-    {"unrolling", _clifford_conv_1d_unrolling_4},
+    {"unrolling_2", _clifford_conv_1d_unrolling_2},
+    {"unrolling_4", _clifford_conv_1d_unrolling_4},
 };
