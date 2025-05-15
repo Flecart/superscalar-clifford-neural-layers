@@ -82,16 +82,18 @@ void _clifford_conv_1d_first_optimization(const int B, const int CI, const int L
     const int w_stride_co = K * CI;
     const int w_stride_n = K * CI * CO;
 
+    const int bias_stride_n = CO;
+
     const int out_stride_lo = N;
     const int out_stride_co = N * LO;
     const int out_stride_b = N * LO * CO;
 
-    float e1_sqrd = g_ptr[0];
+    float g1 = g_ptr[0];
 
     for (int b_idx = 0; b_idx < B; b_idx++) {
         for (int co_idx = 0; co_idx < CO; co_idx++) {
-            float bias_scalar = bias_ptr == nullptr ? 0 : bias_ptr[co_idx];
-            float bias_e1 = bias_ptr == nullptr ? 0 : bias_ptr[co_idx + CO];
+            float bias_scalar = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            float bias_e1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
             for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
                 float sum_scalar = 0;
                 float sum_e1 = 0;
@@ -109,7 +111,7 @@ void _clifford_conv_1d_first_optimization(const int B, const int CI, const int L
                                    k_idx];
                         b1 = w_ptr[1 * w_stride_n + co_idx * w_stride_co + ci_idx * w_stride_ci +
                                    k_idx];
-                        sum_scalar += a0 * b0 + e1_sqrd * a1 * b1;
+                        sum_scalar += a0 * b0 + g1 * a1 * b1;
                         sum_e1 += a0 * b1 + a1 * b0;
                     }
                 }
@@ -137,11 +139,13 @@ void _clifford_conv_1d_unrolling(const int B, const int CI, const int LI, const 
     const int w_stride_co = K * CI;
     const int w_stride_n = K * CI * CO;
 
+    const int bias_stride_n = CO;
+
     const int out_stride_lo = N;
     const int out_stride_co = N * LO;
     const int out_stride_b = N * LO * CO;
 
-    float e1_sqrd = g_ptr[0];
+    float g1 = g_ptr[0];
 
     int b_idx, co_idx, ci_idx, lo_idx, k_idx, li_idx;
     int a0_base_idx, a1_base_idx, b0_base_idx, b1_base_idx;
@@ -170,8 +174,8 @@ void _clifford_conv_1d_unrolling(const int B, const int CI, const int LI, const 
     b_idx = 0;
     for (; b_idx < B - 1; b_idx += 2) {
         for (co_idx = 0; co_idx < CO; co_idx++) {
-            bias_scalar = bias_ptr == nullptr ? 0 : bias_ptr[co_idx];
-            bias_e1 = bias_ptr == nullptr ? 0 : bias_ptr[co_idx + CO];
+            bias_scalar = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            bias_e1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
             for (lo_idx = 0; lo_idx < LO; lo_idx++) {
                 k_start = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
                 k_end = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
@@ -214,10 +218,10 @@ void _clifford_conv_1d_unrolling(const int B, const int CI, const int LI, const 
                         b1_0 = w_ptr[b1_base_idx];
                         b1_1 = w_ptr[b1_base_idx + w_stride_ci];
 
-                        sum_scalar_acc00 += a0_00 * b0_0 + e1_sqrd * a1_00 * b1_0;
-                        sum_scalar_acc01 += a0_01 * b0_1 + e1_sqrd * a1_01 * b1_1;
-                        sum_scalar_acc10 += a0_10 * b0_0 + e1_sqrd * a1_10 * b1_0;
-                        sum_scalar_acc11 += a0_11 * b0_1 + e1_sqrd * a1_11 * b1_1;
+                        sum_scalar_acc00 += a0_00 * b0_0 + g1 * a1_00 * b1_0;
+                        sum_scalar_acc01 += a0_01 * b0_1 + g1 * a1_01 * b1_1;
+                        sum_scalar_acc10 += a0_10 * b0_0 + g1 * a1_10 * b1_0;
+                        sum_scalar_acc11 += a0_11 * b0_1 + g1 * a1_11 * b1_1;
 
                         sum_e1_acc00 += a0_00 * b1_0 + a1_00 * b0_0;
                         sum_e1_acc01 += a0_01 * b1_1 + a1_01 * b0_1;
@@ -254,8 +258,8 @@ void _clifford_conv_1d_unrolling(const int B, const int CI, const int LI, const 
                         b1_base_idx = b0_base_idx + w_stride_n;
                         b1_0 = w_ptr[b1_base_idx];
 
-                        sum_scalar_acc00 += a0_00 * b0_0 + e1_sqrd * a1_00 * b1_0;
-                        sum_scalar_acc10 += a0_10 * b0_0 + e1_sqrd * a1_10 * b1_0;
+                        sum_scalar_acc00 += a0_00 * b0_0 + g1 * a1_00 * b1_0;
+                        sum_scalar_acc10 += a0_10 * b0_0 + g1 * a1_10 * b1_0;
 
                         sum_e1_acc00 += a0_00 * b1_0 + a1_00 * b0_0;
                         sum_e1_acc10 += a0_10 * b1_0 + a1_10 * b0_0;
@@ -280,8 +284,8 @@ void _clifford_conv_1d_unrolling(const int B, const int CI, const int LI, const 
     // Handle remaining batches
     for (; b_idx < B; b_idx++) {
         for (co_idx = 0; co_idx < CO; co_idx++) {
-            bias_scalar = bias_ptr == nullptr ? 0 : bias_ptr[co_idx];
-            bias_e1 = bias_ptr == nullptr ? 0 : bias_ptr[co_idx + CO];
+            bias_scalar = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            bias_e1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
             for (lo_idx = 0; lo_idx < LO; lo_idx++) {
                 k_start = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
                 k_end = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
@@ -314,8 +318,8 @@ void _clifford_conv_1d_unrolling(const int B, const int CI, const int LI, const 
                         b1_0 = w_ptr[b1_base_idx];
                         b1_1 = w_ptr[b1_base_idx + w_stride_ci];
 
-                        sum_scalar_acc00 += a0_00 * b0_0 + e1_sqrd * a1_00 * b1_0;
-                        sum_scalar_acc01 += a0_01 * b0_1 + e1_sqrd * a1_01 * b1_1;
+                        sum_scalar_acc00 += a0_00 * b0_0 + g1 * a1_00 * b1_0;
+                        sum_scalar_acc01 += a0_01 * b0_1 + g1 * a1_01 * b1_1;
 
                         sum_e1_acc00 += a0_00 * b1_0 + a1_00 * b0_0;
                         sum_e1_acc01 += a0_01 * b1_1 + a1_01 * b0_1;
@@ -344,7 +348,7 @@ void _clifford_conv_1d_unrolling(const int B, const int CI, const int LI, const 
                         b1_base_idx = b0_base_idx + w_stride_n;
                         b1_0 = w_ptr[b1_base_idx];
 
-                        sum_scalar_acc00 += a0_00 * b0_0 + e1_sqrd * a1_00 * b1_0;
+                        sum_scalar_acc00 += a0_00 * b0_0 + g1 * a1_00 * b1_0;
 
                         sum_e1_acc00 += a0_00 * b1_0 + a1_00 * b0_0;
                     }
