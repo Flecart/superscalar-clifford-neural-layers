@@ -67,7 +67,7 @@ void _clifford_linear_1d_forward_first_optimization(const int B, const int I, co
             out_ptr[(b + 1) * N * O + N * o + 1] = accumulator3;
         }
     }
-    if (b == B - 1) {
+    for (; b < B; b++) {
         for (int o = 0; o < O; o++) {
             float accum0 = 0.0f;
             float accum1 = 0.0f;

@@ -18,7 +18,7 @@ def test_complex_convolution():
     """Test Clifford1d convolution module against complex convolution module using g = [-1]."""
     in_channels = 8
     out_channels = 16
-    x = torch.randn(1, in_channels, 128, 2)
+    x = torch.randn(4, in_channels, 128, 2)
     clifford_conv = CliffordConv1d(g=[-1], in_channels=in_channels, out_channels=out_channels, kernel_size=3)
     output_clifford_conv = clifford_conv(x)
     w_c = torch.view_as_complex(torch.stack((clifford_conv.weight[0], clifford_conv.weight[1]), -1))
@@ -41,9 +41,9 @@ def test_1d_clifford_convolution():
 
 
 def test_1d_clifford_convolution_2():
-    in_channels = 8
-    out_channels = 16
-    x = torch.randn(1, in_channels, 128, 2)
+    in_channels = 5
+    out_channels = 15
+    x = torch.randn(3, in_channels, 128, 2)
     clifford_conv = CliffordConv1d(
         g=[-1],
         in_channels=in_channels,

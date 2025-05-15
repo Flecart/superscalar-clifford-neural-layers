@@ -12,19 +12,19 @@ float *create_rand_vector(int total_elements) {
     return output;
 }
 
-std::array<std::function<void()>,2>  data_activation(int n,f_activation call_fun) {
+std::array<std::function<void()>, 2> data_activation(int n, f_activation call_fun) {
     const int total_elements = n * n;
     const int last_dim_size = n;
     float *input = create_rand_vector(total_elements);
     float *output = create_rand_vector(total_elements);
-    auto fun = [=](){ call_fun(input, output, total_elements, last_dim_size);};
-    return {fun, [=](){
-        free(input);
-        free(output);
-    }};
+    auto fun = [=]() { call_fun(input, output, total_elements, last_dim_size); };
+    return {fun, [=]() {
+                free(input);
+                free(output);
+            }};
 }
 
-std::array<std::function<void()>,2>  data_activation_linear(int n,f_activation_linear call_fun) {
+std::array<std::function<void()>, 2> data_activation_linear(int n, f_activation_linear call_fun) {
     const int batch_size = n;
     const int channel_size = n;
     const int D = 10;
@@ -39,103 +39,104 @@ std::array<std::function<void()>,2>  data_activation_linear(int n,f_activation_l
     float *conv_bias = create_rand_vector(bias_size);
     float *output = create_rand_vector(input_size);
 
-    auto fun = [=](){
-        call_fun(input, conv_weights, conv_bias, output, batch_size, channel_size,
-            D, H);
+    auto fun = [=]() {
+        call_fun(input, conv_weights, conv_bias, output, batch_size, channel_size, D, H);
     };
-    return {fun, [=](){
-        free(input);
-        free(conv_weights);
-        free(conv_bias);
-        free(output);
-    }};
+    return {fun, [=]() {
+                free(input);
+                free(conv_weights);
+                free(conv_bias);
+                free(output);
+            }};
 }
 
-
-
-std::array<std::function<void()>,2>  data_linear(int n,int N,f_linear call_fun) {
-    const int B = n ;
+std::array<std::function<void()>, 2> data_linear(int n, int N, f_linear call_fun) {
+    const int B = n;
     int I = 100;
     const int O = 100;
-    float *x_ptr =create_rand_vector(B*I*N) ;
-    float *w_ptr = create_rand_vector(O*I*N);
-    float *g_ptr = create_rand_vector(1) ;
-    float *bias_ptr =create_rand_vector( N*O);
-    float *kernel_ptr = create_rand_vector(N*O*N*I);
-    float *out_ptr= create_rand_vector(B*O*N);
+    float *x_ptr = create_rand_vector(B * I * N);
+    float *w_ptr = create_rand_vector(O * I * N);
+    float *g_ptr = create_rand_vector(1);
+    float *bias_ptr = create_rand_vector(N * O);
+    float *kernel_ptr = create_rand_vector(N * O * N * I);
+    float *out_ptr = create_rand_vector(B * O * N);
 
-    auto fun = [=](){
-        call_fun(B,I,N,O,x_ptr,w_ptr,g_ptr,bias_ptr,kernel_ptr,out_ptr);
-    };
-    return {fun, [=](){
-        free(x_ptr);
-        free(w_ptr);
-        free(g_ptr);
-        free(bias_ptr);
-        free(kernel_ptr);
-        free(out_ptr);
-    }};
+    auto fun = [=]() { call_fun(B, I, N, O, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr); };
+    return {fun, [=]() {
+                free(x_ptr);
+                free(w_ptr);
+                free(g_ptr);
+                free(bias_ptr);
+                free(kernel_ptr);
+                free(out_ptr);
+            }};
 }
 
-std::array<std::function<void()>, 2> data_conv_1d_forward(int n, f_signature_clifford_conv_1d_forward call_fun) {
+std::array<std::function<void()>, 2> data_conv_1d_forward(
+    int n, f_signature_clifford_conv_1d_forward call_fun) {
     const int B = n;
-    const int CI = 8, LI = 100, N = 2, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1, groups = 2;
+    const int CI = 8, LI = 100, N = 2, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1,
+              groups = 1;
     int LO = (LI + 2 * padding - (dilation * (K - 1) + 1)) / stride + 1;
 
     float *x_ptr = create_rand_vector(B * CI * LI * N);
     float *w_ptr = create_rand_vector(N * CO * CI * K / groups);
     float *g_ptr = create_rand_vector(1);
-    g_ptr[0] = -1; // Example value
+    g_ptr[0] = -1;  // Example value
     float *bias_ptr = create_rand_vector(N * CO);
     float *kernel_ptr = create_rand_vector(N * CO * N * CI * K / groups);
     float *out_ptr = create_rand_vector(B * CO * LO * N);
 
     auto fun = [=]() {
-        call_fun(B, CI, LI, N, CO, LO ,K, stride, padding, dilation, groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
+        call_fun(B, CI, LI, N, CO, LO, K, stride, padding, dilation, groups, x_ptr, w_ptr, g_ptr,
+                 bias_ptr, kernel_ptr, out_ptr);
     };
 
     return {fun, [=]() {
-        free(x_ptr);
-        free(w_ptr);
-        free(g_ptr);
-        free(bias_ptr);
-        free(kernel_ptr);
-        free(out_ptr);
-    }};
+                free(x_ptr);
+                free(w_ptr);
+                free(g_ptr);
+                free(bias_ptr);
+                free(kernel_ptr);
+                free(out_ptr);
+            }};
 }
 
-std::array<std::function<void()>, 2> data_conv_2d_forward(int n, f_signature_clifford_conv_2d_forward call_fun) {
+std::array<std::function<void()>, 2> data_conv_2d_forward(
+    int n, f_signature_clifford_conv_2d_forward call_fun) {
     const int B = n;
-    const int CI = 8, LI = 10, N = 4, CO = 10,  K = 10, stride = 1, padding = 0, dilation = 1, groups = 2;
+    const int CI = 8, LI = 10, N = 4, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1,
+              groups = 1;
     int LO = (LI + 2 * padding - (dilation * (K - 1) + 1)) / stride + 1;
     float *x_ptr = create_rand_vector(B * CI * LI * LI * N);
     float *w_ptr = create_rand_vector(N * CO * CI * K * K / groups);
     float *g_ptr = create_rand_vector(2);
-    g_ptr[0] = -1; // Example value
-    g_ptr[1] = -1; // Example value
+    g_ptr[0] = -1;  // Example value
+    g_ptr[1] = -1;  // Example value
     float *bias_ptr = create_rand_vector(N * CO);
     float *kernel_ptr = create_rand_vector(N * CO * N * CI * K * K / groups);
     float *out_ptr = create_rand_vector(B * CO * LO * LO * N);
 
     auto fun = [=]() {
-        call_fun(B, CI, LI, LI, N, CO,LO,LO, K, K,
-            stride,stride, padding,padding, dilation,dilation, groups,
-            x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
+        call_fun(B, CI, LI, LI, N, CO, LO, LO, K, K, stride, stride, padding, padding, dilation,
+                 dilation, groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
     };
 
     return {fun, [=]() {
-        free(x_ptr);
-        free(w_ptr);
-        free(g_ptr);
-        free(bias_ptr);
-        free(kernel_ptr);
-        free(out_ptr);
-    }};
+                free(x_ptr);
+                free(w_ptr);
+                free(g_ptr);
+                free(bias_ptr);
+                free(kernel_ptr);
+                free(out_ptr);
+            }};
 }
 
-std::array<std::function<void()>, 2> data_conv_3d_forward(int n, f_signature_clifford_conv_3d_forward call_fun) {
+std::array<std::function<void()>, 2> data_conv_3d_forward(
+    int n, f_signature_clifford_conv_3d_forward call_fun) {
     const int B = n;
-    const int CI = 8, LI = 10,N = 8, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1, groups = 2;
+    const int CI = 8, LI = 10, N = 8, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1,
+              groups = 1;
     int LO = (LI + 2 * padding - (dilation * (K - 1) + 1)) / stride + 1;
     float *x_ptr = create_rand_vector(B * CI * LI * LI * LI * N);
     float *w_ptr = create_rand_vector(N * CO * CI * K * K * K / groups);
@@ -144,30 +145,30 @@ std::array<std::function<void()>, 2> data_conv_3d_forward(int n, f_signature_cli
     g_ptr[1] = -1;
     g_ptr[2] = -1;
     float *bias_ptr = create_rand_vector(N * CO);
-    float *kernel_ptr = create_rand_vector(N * CO * N * CI * K * K * K/ groups);
+    float *kernel_ptr = create_rand_vector(N * CO * N * CI * K * K * K / groups);
     float *out_ptr = create_rand_vector(B * CO * LO * LO * LO * N);
 
     auto fun = [=]() {
-        call_fun(B, CI, LI, LI, LI, N, CO,LO,LO,LO, K, K, K,
-            stride,stride,stride,
-            padding, padding, padding,
-            dilation,dilation,dilation,
-            groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
+        call_fun(B, CI, LI, LI, LI, N, CO, LO, LO, LO, K, K, K, stride, stride, stride, padding,
+                 padding, padding, dilation, dilation, dilation, groups, x_ptr, w_ptr, g_ptr,
+                 bias_ptr, kernel_ptr, out_ptr);
     };
 
     return {fun, [=]() {
-        free(x_ptr);
-        free(w_ptr);
-        free(g_ptr);
-        free(bias_ptr);
-        free(kernel_ptr);
-        free(out_ptr);
-    }};
+                free(x_ptr);
+                free(w_ptr);
+                free(g_ptr);
+                free(bias_ptr);
+                free(kernel_ptr);
+                free(out_ptr);
+            }};
 }
 
-std::array<std::function<void()>, 2> data_conv_clifford_g3_conv_forward(int n, f_signature_clifford_g3_conv_2d_forward call_fun) {
+std::array<std::function<void()>, 2> data_conv_clifford_g3_conv_forward(
+    int n, f_signature_clifford_g3_conv_2d_forward call_fun) {
     const int B = n;
-    const int CI = 8, LI = 10, N = 3, CO = 10,  K = 10, stride = 1, padding = 0, dilation = 1, groups = 2;
+    const int CI = 8, LI = 10, N = 3, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1,
+              groups = 1;
     int LO = (LI + 2 * padding - (dilation * (K - 1) + 1)) / stride + 1;
     float *x_ptr = create_rand_vector(B * CI * LI * LI * N);
     float *w_ptr = create_rand_vector(N * CO * CI * K * K / groups);
@@ -176,23 +177,24 @@ std::array<std::function<void()>, 2> data_conv_clifford_g3_conv_forward(int n, f
     float *out_ptr = create_rand_vector(B * CO * LO * LO * N);
 
     auto fun = [=]() {
-        call_fun(B, CI, LI, LI, N, CO,LO,LO, K, K,
-            stride,stride, padding,padding, dilation,dilation, groups,
-            x_ptr, w_ptr, bias_ptr, kernel_ptr, out_ptr);
+        call_fun(B, CI, LI, LI, N, CO, LO, LO, K, K, stride, stride, padding, padding, dilation,
+                 dilation, groups, x_ptr, w_ptr, bias_ptr, kernel_ptr, out_ptr);
     };
 
     return {fun, [=]() {
-        free(x_ptr);
-        free(w_ptr);
-        free(bias_ptr);
-        free(kernel_ptr);
-        free(out_ptr);
-    }};
+                free(x_ptr);
+                free(w_ptr);
+                free(bias_ptr);
+                free(kernel_ptr);
+                free(out_ptr);
+            }};
 }
 
-std::array<std::function<void()>, 2> data_conv_clifford_g3_conv_trans_forward(int n, f_signature_clifford_g3_conv_2d_forward call_fun) {
+std::array<std::function<void()>, 2> data_conv_clifford_g3_conv_trans_forward(
+    int n, f_signature_clifford_g3_conv_2d_forward call_fun) {
     const int B = n;
-    const int CI = 8, LI = 10, N = 3, CO = 10,  K = 10, stride = 1, padding = 0, dilation = 1, groups = 2;
+    const int CI = 8, LI = 10, N = 3, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1,
+              groups = 1;
     const int LO = (LI - 1) * stride - 2 * padding + dilation * (K - 1) + 1;
     float *x_ptr = create_rand_vector(B * CI * LI * LI * N);
     float *w_ptr = create_rand_vector(N * CO * CI * K * K / groups);
@@ -201,16 +203,15 @@ std::array<std::function<void()>, 2> data_conv_clifford_g3_conv_trans_forward(in
     float *out_ptr = create_rand_vector(B * CO * LO * LO * N);
 
     auto fun = [=]() {
-        call_fun(B, CI, LI, LI, N, CO,LO,LO, K, K,
-            stride,stride, padding,padding, dilation,dilation, groups,
-            x_ptr, w_ptr, bias_ptr, kernel_ptr, out_ptr);
+        call_fun(B, CI, LI, LI, N, CO, LO, LO, K, K, stride, stride, padding, padding, dilation,
+                 dilation, groups, x_ptr, w_ptr, bias_ptr, kernel_ptr, out_ptr);
     };
 
     return {fun, [=]() {
-        free(x_ptr);
-        free(w_ptr);
-        free(bias_ptr);
-        free(kernel_ptr);
-        free(out_ptr);
-    }};
+                free(x_ptr);
+                free(w_ptr);
+                free(bias_ptr);
+                free(kernel_ptr);
+                free(out_ptr);
+            }};
 }
