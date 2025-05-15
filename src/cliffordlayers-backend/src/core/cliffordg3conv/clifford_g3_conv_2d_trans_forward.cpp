@@ -151,36 +151,40 @@ void _clifford_g3_conv_2d_trans_forward_first_optimization(
                 for (int kw = 0; kw < K2; ++kw) {
                     // compute "kernel" values
                     int idx = (ci * CO + co) * K12 + kh * K2 + kw;
+                    float w0_val = w0[idx];
+                    float w1_val = w1[idx];
+                    float w2_val = w2[idx];
+                    float w3_val = w3[idx];
+                    float w4_val = w4[idx];
 
-                    float s1 = w0[idx] * w0[idx];
-                    float s2 = w1[idx] * w1[idx];
-                    float s3 = w2[idx] * w2[idx];
-                    float s4 = w3[idx] * w3[idx];
+                    float s1 = w0_val * w0_val;
+                    float s2 = w1_val * w1_val;
+                    float s3 = w2_val * w2_val;
+                    float s4 = w3_val * w3_val;
 
                     float norm = s1 + s2 + s3 + s4 + 0.0001;
-                    float norm_factor = 1.0 / norm;
                     float half_norm = 0.5 * norm;
+                    float w4factor = w4_val * 2.0 / norm;
 
-                    float rot12 = w0[idx] * w1[idx];
-                    float rot13 = w0[idx] * w2[idx];
-                    float rot14 = w0[idx] * w3[idx];
-                    float rot23 = w1[idx] * w2[idx];
-                    float rot24 = w1[idx] * w3[idx];
-                    float rot34 = w2[idx] * w3[idx];
+                    float rot12 = w0_val * w1_val;
+                    float rot13 = w0_val * w2_val;
+                    float rot14 = w0_val * w3_val;
+                    float rot23 = w1_val * w2_val;
+                    float rot24 = w1_val * w3_val;
+                    float rot34 = w2_val * w3_val;
 
-                    float w00 = half_norm - s3 - s4;
-                    float w01 = rot23 - rot14;
-                    float w02 = rot24 + rot13;
+                    float w00 = (half_norm - s3 - s4) * w4factor;
+                    float w11 = (half_norm - s2 - s4) * w4factor;
+                    float w22 = (half_norm - s2 - s3) * w4factor;
 
-                    float w10 = rot23 + rot14;
-                    float w11 = half_norm - s2 - s4;
-                    float w12 = rot34 - rot12;
+                    float w01 = (rot23 - rot14) * w4factor;
+                    float w10 = (rot23 + rot14) * w4factor;
 
-                    float w20 = rot24 - rot13;
-                    float w21 = rot34 + rot12;
-                    float w22 = half_norm - s2 - s3;
+                    float w12 = (rot34 - rot12) * w4factor;
+                    float w21 = (rot34 + rot12) * w4factor;
 
-                    float w4factor = w4[idx] * 2.0 * norm_factor;
+                    float w02 = (rot24 + rot13) * w4factor;
+                    float w20 = (rot24 - rot13) * w4factor;
 
                     for (int b = 0; b < B; ++b) {
                         for (int hi = 0; hi < LI1; ++hi) {
@@ -199,11 +203,11 @@ void _clifford_g3_conv_2d_trans_forward_first_optimization(
 
                                 int output_write_idx = (b * CO + co) * LO12N + (ho * LO2 + wo) * N;
                                 out_ptr[output_write_idx + 0] +=
-                                    (val0 * w00 + val1 * w10 + val2 * w20) * w4factor + bias_val0;
+                                    val0 * w00 + val1 * w10 + val2 * w20 + bias_val0;
                                 out_ptr[output_write_idx + 1] +=
-                                    (val0 * w01 + val1 * w11 + val2 * w21) * w4factor + bias_val1;
+                                    val0 * w01 + val1 * w11 + val2 * w21 + bias_val1;
                                 out_ptr[output_write_idx + 2] +=
-                                    (val0 * w02 + val1 * w12 + val2 * w22) * w4factor + bias_val2;
+                                    val0 * w02 + val1 * w12 + val2 * w22 + bias_val2;
                             }
                         }
                     }

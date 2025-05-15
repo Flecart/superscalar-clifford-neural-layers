@@ -253,7 +253,6 @@ void _get_clifford_g3_kernel(const int I, const int O, const float *w, float *ke
     const float *w2 = w + 2 * O * I;
     const float *w3 = w + 3 * O * I;
     const float *w4 = w + 4 * O * I;
-    const float *w5 = w + 5 * O * I;
 
     float w1_n[O * I], w2_n[O * I], w3_n[O * I], w4_n[O * I];
     for (int o = 0; o < O; ++o) {
