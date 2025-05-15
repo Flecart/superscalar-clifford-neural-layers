@@ -37,4 +37,3 @@ pkgs.mkShell rec {
     alias compile='python setup.py build_ext --inplace'
   '';
 }
-

@@ -50,7 +50,6 @@ if __name__ == "__main__":
     if config.result_type == ResultsType.PERFORMANCE:
         results = results.from_performance_to_runtime()
 
-
     print("Results:")
     for fun, res in results.to_speedup().items():
         print(fun, end=" :\n")
