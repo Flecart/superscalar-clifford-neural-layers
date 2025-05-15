@@ -9,10 +9,11 @@ void _clifford_linear_1d_forward_baseline(const int B, const int I, const int N 
     _clifford_linear_forward(B, I, N, O, x_ptr, bias_ptr, kernel_ptr, out_ptr);
 }
 
-void _clifford_linear_1d_first_optimization(const int B, const int I, const int N, const int O,
-                                            const float *x_ptr, const float *w_ptr,
-                                            const float *g_ptr, const float *bias_ptr,
-                                            float *kernel_ptr, float *out_ptr) {
+void _clifford_linear_1d_forward_first_optimization(const int B, const int I, const int N,
+                                                    const int O, const float *x_ptr,
+                                                    const float *w_ptr, const float *g_ptr,
+                                                    const float *bias_ptr, float *kernel_ptr,
+                                                    float *out_ptr) {
     // const int N = 2; always
     float g0 = g_ptr[0];
     for (int b = 0; b < B; b += 2) {
@@ -70,11 +71,11 @@ void _clifford_linear_1d_first_optimization(const int B, const int I, const int 
 void _clifford_linear_1d_forward(const int B, const int I, const int N /* = 2*/, const int O,
                                  const float *x_ptr, const float *w_ptr, const float *g_ptr,
                                  const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
-    _clifford_linear_1d_first_optimization(B, I, N, O, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr,
-                                           out_ptr);
+    _clifford_linear_1d_forward_first_optimization(B, I, N, O, x_ptr, w_ptr, g_ptr, bias_ptr,
+                                                   kernel_ptr, out_ptr);
 }
 
 std::map<std::string, f_linear> map_clifford_linear_1d_forward = {
     {"baseline", _clifford_linear_1d_forward_baseline},
-    {"first_optimization", _clifford_linear_1d_first_optimization},
+    {"first_optimization", _clifford_linear_1d_forward_first_optimization},
 };
