@@ -17,7 +17,7 @@ if platform.system() == "Linux":
         if "clang" in compiler:
             compile_args += ["-fno-slp-vectorize"]
 else:
-    compile_args = ["-O3", "-march=native", "-ffast-math", '-fno-tree-vectorize']
+    compile_args = ["-O3", "-march=native", "-ffast-math", "-fno-tree-vectorize"]
 
 base_dir = Path("src", "cliffordlayers-backend", "src")
 include_dir = [str(Path("src", "cliffordlayers-backend", "include").resolve())]
