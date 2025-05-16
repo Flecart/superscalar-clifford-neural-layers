@@ -89,18 +89,18 @@ void _clifford_g3_conv_2d_forward_first_optimization(
     const int padding1, const int padding2, const int dilation1, const int dilation2,
     const int groups, const float *x_ptr, const float *w_ptr, const float *bias_ptr,
     float *kernel_ptr, float *out_ptr) {
-    int I = CI * K1 * K2;
-    int O = CO;
-
     // const int N = 3;  // n_blades
 
-    const float *w0 = w_ptr + 0 * O * I;
-    const float *w1 = w_ptr + 1 * O * I;
-    const float *w2 = w_ptr + 2 * O * I;
-    const float *w3 = w_ptr + 3 * O * I;
-    const float *w4 = w_ptr + 4 * O * I;
+    int I = CO * CI * K1 * K2;
+    const float *w0 = w_ptr + 0 * I;
+    const float *w1 = w_ptr + 1 * I;
+    const float *w2 = w_ptr + 2 * I;
+    const float *w3 = w_ptr + 3 * I;
+    const float *w4 = w_ptr + 4 * I;
 
     int K12 = K1 * K2;
+    int LI12N = LI1 * LI2 * N;
+    int LO12N = LO1 * LO2 * N;
     for (int b = 0; b < B; b++) {
         for (int co = 0; co < CO; co++) {
             for (int lo1 = 0; lo1 < LO1; lo1++) {
@@ -109,24 +109,27 @@ void _clifford_g3_conv_2d_forward_first_optimization(
                     float sum1 = 0;
                     float sum2 = 0;
                     for (int ci = 0; ci < CI; ci++) {
+                        // calculate bounds on k1
                         int base1 = lo1 * stride1 - padding1;
                         int k1_min = std::max(0, (-base1 + dilation1 - 1) / dilation1);
                         int k1_max = std::min(K1 - 1, (LI1 - base1 - 1) / dilation1);
                         for (int k1 = k1_min; k1 <= k1_max; ++k1) {
                             int li1 = base1 + k1 * dilation1;
 
+                            // calculate bounts on k2
                             int base2 = lo2 * stride2 - padding2;
                             int k2_min = std::max(0, (-base2 + dilation2 - 1) / dilation2);
                             int k2_max = std::min(K2 - 1, (LI2 - 1 - base2) / dilation2);
                             for (int k2 = k2_min; k2 <= k2_max; ++k2) {
                                 int li2 = base2 + k2 * dilation2;
 
-                                int idx = (co * CI + ci) * K12 + k1 * K2 + k2;
-                                float w0_val = w0[idx];
-                                float w1_val = w1[idx];
-                                float w2_val = w2[idx];
-                                float w3_val = w3[idx];
-                                float w4_val = w4[idx];
+                                // compute "kernel" values
+                                int read_w_idx = (co * CI + ci) * K12 + k1 * K2 + k2;
+                                float w0_val = w0[read_w_idx];
+                                float w1_val = w1[read_w_idx];
+                                float w2_val = w2[read_w_idx];
+                                float w3_val = w3[read_w_idx];
+                                float w4_val = w4[read_w_idx];
 
                                 float s1 = w0_val * w0_val;
                                 float s2 = w1_val * w1_val;
@@ -157,11 +160,12 @@ void _clifford_g3_conv_2d_forward_first_optimization(
                                 float k02 = (rot24 + rot13) * w4factor;
                                 float k20 = (rot24 - rot13) * w4factor;
 
-                                int current_input_idx =
-                                    (b * CI + ci) * LI1 * LI2 * N + (li1 * LI2 + li2) * N;
-                                float x0 = x_ptr[current_input_idx + 0];
-                                float x1 = x_ptr[current_input_idx + 1];
-                                float x2 = x_ptr[current_input_idx + 2];
+                                // compute convolution values
+                                int read_x_idx =
+                                    b * CI * LI12N + ci * LI12N + li1 * LI2 * N + li2 * N;
+                                float x0 = x_ptr[read_x_idx + 0];
+                                float x1 = x_ptr[read_x_idx + 1];
+                                float x2 = x_ptr[read_x_idx + 2];
 
                                 sum0 += x0 * k00;
                                 sum0 += x1 * k01;
@@ -178,9 +182,7 @@ void _clifford_g3_conv_2d_forward_first_optimization(
                         }
                     }
 
-                    int write_idx =
-                        b * CO * LO1 * LO2 * N + co * LO1 * LO2 * N + lo1 * LO2 * N + lo2 * N;
-
+                    int write_idx = b * CO * LO12N + co * LO12N + lo1 * LO2 * N + lo2 * N;
                     out_ptr[write_idx + 0] = sum0;
                     out_ptr[write_idx + 1] = sum1;
                     out_ptr[write_idx + 2] = sum2;
