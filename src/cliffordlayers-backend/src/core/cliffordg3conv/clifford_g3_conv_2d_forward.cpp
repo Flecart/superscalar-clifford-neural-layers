@@ -163,55 +163,89 @@ void _clifford_g3_conv_2d_forward_first_optimization(
 
     int K12 = K1 * K2;
     for (int b = 0; b < B; b++) {
-        for (int no = 0; no < N; no++) {
-            for (int co = 0; co < CO; co++) {
-                float bias = 0;
-                if (bias_ptr != nullptr) {
-                    if (co < N * CO) {
-                        bias = bias_ptr[no * CO + co];
-                    }
+        for (int co = 0; co < CO; co++) {
+            float bias0 = 0;
+            float bias1 = 0;
+            float bias2 = 0;
+            if (bias_ptr != nullptr) {
+                if (co < N * CO) {
+                    bias0 = bias_ptr[0 * CO + co];
+                    bias1 = bias_ptr[1 * CO + co];
+                    bias2 = bias_ptr[2 * CO + co];
                 }
+            }
 
-                for (int lo1 = 0; lo1 < LO1; lo1++) {
-                    for (int lo2 = 0; lo2 < LO2; lo2++) {
-                        float sum = 0;
-                        for (int ci = 0; ci < CI; ci++) {
-                            for (int k1 = 0; k1 < K1; k1++) {
-                                for (int k2 = 0; k2 < K2; k2++) {
-                                    int li1 = lo1 * stride1 + k1 * dilation1 - padding1;
-                                    int li2 = lo2 * stride2 + k2 * dilation2 - padding2;
+            for (int lo1 = 0; lo1 < LO1; lo1++) {
+                for (int lo2 = 0; lo2 < LO2; lo2++) {
+                    float sum0 = 0;
+                    float sum1 = 0;
+                    float sum2 = 0;
+                    for (int ci = 0; ci < CI; ci++) {
+                        for (int k1 = 0; k1 < K1; k1++) {
+                            for (int k2 = 0; k2 < K2; k2++) {
+                                int li1 = lo1 * stride1 + k1 * dilation1 - padding1;
+                                int li2 = lo2 * stride2 + k2 * dilation2 - padding2;
 
-                                    if (li1 >= 0 && li1 < LI1 && li2 >= 0 && li2 < LI2) {
-                                        int current_kernel_idx = k1 * K2 + k2;
-                                        float k0 =
-                                            kernel_ptr[(0 * CI + ci) * K12 +
-                                                       (no * CO + co) * N * I + current_kernel_idx];
-                                        float k1 =
-                                            kernel_ptr[(1 * CI + ci) * K12 +
-                                                       (no * CO + co) * N * I + current_kernel_idx];
-                                        float k2 =
-                                            kernel_ptr[(2 * CI + ci) * K12 +
-                                                       (no * CO + co) * N * I + current_kernel_idx];
+                                if (li1 >= 0 && li1 < LI1 && li2 >= 0 && li2 < LI2) {
+                                    int current_kernel_idx = k1 * K2 + k2;
+                                    float k00 =
+                                        kernel_ptr[(0 * CI + ci) * K12 + (0 * CO + co) * N * I +
+                                                   current_kernel_idx];
+                                    float k01 =
+                                        kernel_ptr[(1 * CI + ci) * K12 + (0 * CO + co) * N * I +
+                                                   current_kernel_idx];
+                                    float k02 =
+                                        kernel_ptr[(2 * CI + ci) * K12 + (0 * CO + co) * N * I +
+                                                   current_kernel_idx];
 
-                                        int current_input_idx =
-                                            (b * CI + ci) * LI1 * LI2 * N + (li1 * LI2 + li2) * N;
-                                        float x0 = x_ptr[current_input_idx + 0];
-                                        float x1 = x_ptr[current_input_idx + 1];
-                                        float x2 = x_ptr[current_input_idx + 2];
+                                    float k10 =
+                                        kernel_ptr[(0 * CI + ci) * K12 + (1 * CO + co) * N * I +
+                                                   current_kernel_idx];
+                                    float k11 =
+                                        kernel_ptr[(1 * CI + ci) * K12 + (1 * CO + co) * N * I +
+                                                   current_kernel_idx];
+                                    float k12 =
+                                        kernel_ptr[(2 * CI + ci) * K12 + (1 * CO + co) * N * I +
+                                                   current_kernel_idx];
 
-                                        sum += x0 * k0;
-                                        sum += x1 * k1;
-                                        sum += x2 * k2;
-                                    }
+                                    float k20 =
+                                        kernel_ptr[(0 * CI + ci) * K12 + (2 * CO + co) * N * I +
+                                                   current_kernel_idx];
+                                    float k21 =
+                                        kernel_ptr[(1 * CI + ci) * K12 + (2 * CO + co) * N * I +
+                                                   current_kernel_idx];
+                                    float k22 =
+                                        kernel_ptr[(2 * CI + ci) * K12 + (2 * CO + co) * N * I +
+                                                   current_kernel_idx];
+
+                                    int current_input_idx =
+                                        (b * CI + ci) * LI1 * LI2 * N + (li1 * LI2 + li2) * N;
+                                    float x0 = x_ptr[current_input_idx + 0];
+                                    float x1 = x_ptr[current_input_idx + 1];
+                                    float x2 = x_ptr[current_input_idx + 2];
+
+                                    sum0 += x0 * k00;
+                                    sum0 += x1 * k01;
+                                    sum0 += x2 * k02;
+
+                                    sum1 += x0 * k10;
+                                    sum1 += x1 * k11;
+                                    sum1 += x2 * k12;
+
+                                    sum2 += x0 * k20;
+                                    sum2 += x1 * k21;
+                                    sum2 += x2 * k22;
                                 }
                             }
                         }
-
-                        int write_idx = b * CO * LO1 * LO2 * N + co * LO1 * LO2 * N +
-                                        lo1 * LO2 * N + lo2 * N + no;
-
-                        out_ptr[write_idx] = sum + bias;
                     }
+
+                    int write_idx =
+                        b * CO * LO1 * LO2 * N + co * LO1 * LO2 * N + lo1 * LO2 * N + lo2 * N;
+
+                    out_ptr[write_idx + 0] = sum0 + bias0;
+                    out_ptr[write_idx + 1] = sum1 + bias1;
+                    out_ptr[write_idx + 2] = sum2 + bias2;
                 }
             }
         }
