@@ -87,8 +87,81 @@ void _clifford_g3_conv_2d_forward_first_optimization(
     const int padding1, const int padding2, const int dilation1, const int dilation2,
     const int groups, const float *x_ptr, const float *w_ptr, const float *bias_ptr,
     float *kernel_ptr, float *out_ptr) {
-    _get_clifford_g3_kernel(CI * K1 * K2, CO, w_ptr, kernel_ptr);
+    int I = CI * K1 * K2;
+    int O = CO;
 
+    const int N = 3;  // n_blades
+
+    const float *w0 = w_ptr + 0 * O * I;
+    const float *w1 = w_ptr + 1 * O * I;
+    const float *w2 = w_ptr + 2 * O * I;
+    const float *w3 = w_ptr + 3 * O * I;
+    const float *w4 = w_ptr + 4 * O * I;
+
+    float w1_n[O * I], w2_n[O * I], w3_n[O * I], w4_n[O * I];
+    for (int o = 0; o < O; ++o) {
+        for (int i = 0; i < I; ++i) {
+            float s1_ = w0[o * I + i] * w0[o * I + i];
+            float s2_ = w1[o * I + i] * w1[o * I + i];
+            float s3_ = w2[o * I + i] * w2[o * I + i];
+            float s4_ = w3[o * I + i] * w3[o * I + i];
+
+            double norm = sqrtf(s1_ + s2_ + s3_ + s4_ + 0.0001);
+
+            w1_n[o * I + i] = w0[o * I + i] / norm;
+            w2_n[o * I + i] = w1[o * I + i] / norm;
+            w3_n[o * I + i] = w2[o * I + i] / norm;
+            w4_n[o * I + i] = w3[o * I + i] / norm;
+        }
+    }
+
+    float norm_factor = 2.0;
+    float s2[O * I], s3[O * I], s4[O * I];
+    float rot12[O * I], rot13[O * I], rot14[O * I], rot23[O * I], rot24[O * I], rot34[O * I];
+    for (int o = 0; o < O; ++o) {
+        for (int i = 0; i < I; ++i) {
+            s2[o * I + i] = norm_factor * (w2_n[o * I + i] * w2_n[o * I + i]);
+            s3[o * I + i] = norm_factor * (w3_n[o * I + i] * w3_n[o * I + i]);
+            s4[o * I + i] = norm_factor * (w4_n[o * I + i] * w4_n[o * I + i]);
+
+            rot12[o * I + i] = norm_factor * w1_n[o * I + i] * w2_n[o * I + i];
+            rot13[o * I + i] = norm_factor * w1_n[o * I + i] * w3_n[o * I + i];
+            rot14[o * I + i] = norm_factor * w1_n[o * I + i] * w4_n[o * I + i];
+            rot23[o * I + i] = norm_factor * w2_n[o * I + i] * w3_n[o * I + i];
+            rot24[o * I + i] = norm_factor * w2_n[o * I + i] * w4_n[o * I + i];
+            rot34[o * I + i] = norm_factor * w3_n[o * I + i] * w4_n[o * I + i];
+        }
+    }
+
+    for (int o = 0; o < O; ++o) {
+        int row_base0 = (0 * O + o) * N * I;
+        int row_base1 = (1 * O + o) * N * I;
+        int row_base2 = (2 * O + o) * N * I;
+        for (int i = 0; i < I; ++i) {
+            kernel_ptr[row_base0 + 0 * I + i] =
+                w4[o * I + i] * (1.0 - (s3[o * I + i] + s4[o * I + i]));
+            kernel_ptr[row_base0 + 1 * I + i] =
+                w4[o * I + i] * (rot23[o * I + i] - rot14[o * I + i]);
+            kernel_ptr[row_base0 + 2 * I + i] =
+                w4[o * I + i] * (rot24[o * I + i] + rot13[o * I + i]);
+
+            kernel_ptr[row_base1 + 0 * I + i] =
+                w4[o * I + i] * (rot23[o * I + i] + rot14[o * I + i]);
+            kernel_ptr[row_base1 + 1 * I + i] =
+                w4[o * I + i] * (1.0 - (s2[o * I + i] + s4[o * I + i]));
+            kernel_ptr[row_base1 + 2 * I + i] =
+                w4[o * I + i] * (rot34[o * I + i] - rot12[o * I + i]);
+
+            kernel_ptr[row_base2 + 0 * I + i] =
+                w4[o * I + i] * (rot24[o * I + i] - rot13[o * I + i]);
+            kernel_ptr[row_base2 + 1 * I + i] =
+                w4[o * I + i] * (rot34[o * I + i] + rot12[o * I + i]);
+            kernel_ptr[row_base2 + 2 * I + i] =
+                w4[o * I + i] * (1.0 - (s2[o * I + i] + s3[o * I + i]));
+        }
+    }
+
+    int K12 = K1 * K2;
     for (int b = 0; b < B; b++) {
         for (int no = 0; no < N; no++) {
             for (int co = 0; co < CO; co++) {
@@ -102,25 +175,33 @@ void _clifford_g3_conv_2d_forward_first_optimization(
                 for (int lo1 = 0; lo1 < LO1; lo1++) {
                     for (int lo2 = 0; lo2 < LO2; lo2++) {
                         float sum = 0;
-                        for (int ni = 0; ni < N; ni++) {
-                            for (int ci = 0; ci < CI; ci++) {
-                                for (int k1 = 0; k1 < K1; k1++) {
-                                    for (int k2 = 0; k2 < K2; k2++) {
-                                        int li1 = lo1 * stride1 + k1 * dilation1 - padding1;
-                                        int li2 = lo2 * stride2 + k2 * dilation2 - padding2;
+                        for (int ci = 0; ci < CI; ci++) {
+                            for (int k1 = 0; k1 < K1; k1++) {
+                                for (int k2 = 0; k2 < K2; k2++) {
+                                    int li1 = lo1 * stride1 + k1 * dilation1 - padding1;
+                                    int li2 = lo2 * stride2 + k2 * dilation2 - padding2;
 
-                                        if (li1 >= 0 && li1 < LI1 && li2 >= 0 && li2 < LI2) {
-                                            int current_input_idx = b * CI * LI1 * LI2 * N +
-                                                                    ci * LI1 * LI2 * N +
-                                                                    li1 * LI2 * N + li2 * N + ni;
+                                    if (li1 >= 0 && li1 < LI1 && li2 >= 0 && li2 < LI2) {
+                                        int current_kernel_idx = k1 * K2 + k2;
+                                        float k0 =
+                                            kernel_ptr[(0 * CI + ci) * K12 +
+                                                       (no * CO + co) * N * I + current_kernel_idx];
+                                        float k1 =
+                                            kernel_ptr[(1 * CI + ci) * K12 +
+                                                       (no * CO + co) * N * I + current_kernel_idx];
+                                        float k2 =
+                                            kernel_ptr[(2 * CI + ci) * K12 +
+                                                       (no * CO + co) * N * I + current_kernel_idx];
 
-                                            int current_kernel_idx =
-                                                (no * CO + co) * N * CI * K1 * K2 +
-                                                (ni * CI + ci) * K1 * K2 + k1 * K2 + k2;
+                                        int current_input_idx =
+                                            (b * CI + ci) * LI1 * LI2 * N + (li1 * LI2 + li2) * N;
+                                        float x0 = x_ptr[current_input_idx + 0];
+                                        float x1 = x_ptr[current_input_idx + 1];
+                                        float x2 = x_ptr[current_input_idx + 2];
 
-                                            sum += x_ptr[current_input_idx] *
-                                                   kernel_ptr[current_kernel_idx];
-                                        }
+                                        sum += x0 * k0;
+                                        sum += x1 * k1;
+                                        sum += x2 * k2;
                                     }
                                 }
                             }
