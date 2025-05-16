@@ -90,7 +90,7 @@ void _clifford_g3_conv_2d_forward_first_optimization(
     int I = CI * K1 * K2;
     int O = CO;
 
-    const int N = 3;  // n_blades
+    // const int N = 3;  // n_blades
 
     const float *w0 = w_ptr + 0 * O * I;
     const float *w1 = w_ptr + 1 * O * I;
@@ -98,83 +98,9 @@ void _clifford_g3_conv_2d_forward_first_optimization(
     const float *w3 = w_ptr + 3 * O * I;
     const float *w4 = w_ptr + 4 * O * I;
 
-    float w1_n[O * I], w2_n[O * I], w3_n[O * I], w4_n[O * I];
-    for (int o = 0; o < O; ++o) {
-        for (int i = 0; i < I; ++i) {
-            float s1_ = w0[o * I + i] * w0[o * I + i];
-            float s2_ = w1[o * I + i] * w1[o * I + i];
-            float s3_ = w2[o * I + i] * w2[o * I + i];
-            float s4_ = w3[o * I + i] * w3[o * I + i];
-
-            double norm = sqrtf(s1_ + s2_ + s3_ + s4_ + 0.0001);
-
-            w1_n[o * I + i] = w0[o * I + i] / norm;
-            w2_n[o * I + i] = w1[o * I + i] / norm;
-            w3_n[o * I + i] = w2[o * I + i] / norm;
-            w4_n[o * I + i] = w3[o * I + i] / norm;
-        }
-    }
-
-    float norm_factor = 2.0;
-    float s2[O * I], s3[O * I], s4[O * I];
-    float rot12[O * I], rot13[O * I], rot14[O * I], rot23[O * I], rot24[O * I], rot34[O * I];
-    for (int o = 0; o < O; ++o) {
-        for (int i = 0; i < I; ++i) {
-            s2[o * I + i] = norm_factor * (w2_n[o * I + i] * w2_n[o * I + i]);
-            s3[o * I + i] = norm_factor * (w3_n[o * I + i] * w3_n[o * I + i]);
-            s4[o * I + i] = norm_factor * (w4_n[o * I + i] * w4_n[o * I + i]);
-
-            rot12[o * I + i] = norm_factor * w1_n[o * I + i] * w2_n[o * I + i];
-            rot13[o * I + i] = norm_factor * w1_n[o * I + i] * w3_n[o * I + i];
-            rot14[o * I + i] = norm_factor * w1_n[o * I + i] * w4_n[o * I + i];
-            rot23[o * I + i] = norm_factor * w2_n[o * I + i] * w3_n[o * I + i];
-            rot24[o * I + i] = norm_factor * w2_n[o * I + i] * w4_n[o * I + i];
-            rot34[o * I + i] = norm_factor * w3_n[o * I + i] * w4_n[o * I + i];
-        }
-    }
-
-    for (int o = 0; o < O; ++o) {
-        int row_base0 = (0 * O + o) * N * I;
-        int row_base1 = (1 * O + o) * N * I;
-        int row_base2 = (2 * O + o) * N * I;
-        for (int i = 0; i < I; ++i) {
-            kernel_ptr[row_base0 + 0 * I + i] =
-                w4[o * I + i] * (1.0 - (s3[o * I + i] + s4[o * I + i]));
-            kernel_ptr[row_base0 + 1 * I + i] =
-                w4[o * I + i] * (rot23[o * I + i] - rot14[o * I + i]);
-            kernel_ptr[row_base0 + 2 * I + i] =
-                w4[o * I + i] * (rot24[o * I + i] + rot13[o * I + i]);
-
-            kernel_ptr[row_base1 + 0 * I + i] =
-                w4[o * I + i] * (rot23[o * I + i] + rot14[o * I + i]);
-            kernel_ptr[row_base1 + 1 * I + i] =
-                w4[o * I + i] * (1.0 - (s2[o * I + i] + s4[o * I + i]));
-            kernel_ptr[row_base1 + 2 * I + i] =
-                w4[o * I + i] * (rot34[o * I + i] - rot12[o * I + i]);
-
-            kernel_ptr[row_base2 + 0 * I + i] =
-                w4[o * I + i] * (rot24[o * I + i] - rot13[o * I + i]);
-            kernel_ptr[row_base2 + 1 * I + i] =
-                w4[o * I + i] * (rot34[o * I + i] + rot12[o * I + i]);
-            kernel_ptr[row_base2 + 2 * I + i] =
-                w4[o * I + i] * (1.0 - (s2[o * I + i] + s3[o * I + i]));
-        }
-    }
-
     int K12 = K1 * K2;
     for (int b = 0; b < B; b++) {
         for (int co = 0; co < CO; co++) {
-            float bias0 = 0;
-            float bias1 = 0;
-            float bias2 = 0;
-            if (bias_ptr != nullptr) {
-                if (co < N * CO) {
-                    bias0 = bias_ptr[0 * CO + co];
-                    bias1 = bias_ptr[1 * CO + co];
-                    bias2 = bias_ptr[2 * CO + co];
-                }
-            }
-
             for (int lo1 = 0; lo1 < LO1; lo1++) {
                 for (int lo2 = 0; lo2 < LO2; lo2++) {
                     float sum0 = 0;
@@ -183,41 +109,45 @@ void _clifford_g3_conv_2d_forward_first_optimization(
                     for (int ci = 0; ci < CI; ci++) {
                         for (int k1 = 0; k1 < K1; k1++) {
                             for (int k2 = 0; k2 < K2; k2++) {
+                                int idx = (co * CI + ci) * K12 + k1 * K2 + k2;
+                                float w0_val = w0[idx];
+                                float w1_val = w1[idx];
+                                float w2_val = w2[idx];
+                                float w3_val = w3[idx];
+                                float w4_val = w4[idx];
+
+                                float s1 = w0_val * w0_val;
+                                float s2 = w1_val * w1_val;
+                                float s3 = w2_val * w2_val;
+                                float s4 = w3_val * w3_val;
+
+                                float norm = s1 + s2 + s3 + s4 + 0.0001;
+                                float half_norm = 0.5 * norm;
+                                float w4factor = w4_val * 2.0 / norm;
+
+                                float rot12 = w0_val * w1_val;
+                                float rot13 = w0_val * w2_val;
+                                float rot14 = w0_val * w3_val;
+                                float rot23 = w1_val * w2_val;
+                                float rot24 = w1_val * w3_val;
+                                float rot34 = w2_val * w3_val;
+
+                                float k00 = (half_norm - s3 - s4) * w4factor;
+                                float k11 = (half_norm - s2 - s4) * w4factor;
+                                float k22 = (half_norm - s2 - s3) * w4factor;
+
+                                float k01 = (rot23 - rot14) * w4factor;
+                                float k10 = (rot23 + rot14) * w4factor;
+
+                                float k12 = (rot34 - rot12) * w4factor;
+                                float k21 = (rot34 + rot12) * w4factor;
+
+                                float k02 = (rot24 + rot13) * w4factor;
+                                float k20 = (rot24 - rot13) * w4factor;
+
                                 int li1 = lo1 * stride1 + k1 * dilation1 - padding1;
                                 int li2 = lo2 * stride2 + k2 * dilation2 - padding2;
-
                                 if (li1 >= 0 && li1 < LI1 && li2 >= 0 && li2 < LI2) {
-                                    int current_kernel_idx = k1 * K2 + k2;
-                                    float k00 =
-                                        kernel_ptr[(0 * CI + ci) * K12 + (0 * CO + co) * N * I +
-                                                   current_kernel_idx];
-                                    float k01 =
-                                        kernel_ptr[(1 * CI + ci) * K12 + (0 * CO + co) * N * I +
-                                                   current_kernel_idx];
-                                    float k02 =
-                                        kernel_ptr[(2 * CI + ci) * K12 + (0 * CO + co) * N * I +
-                                                   current_kernel_idx];
-
-                                    float k10 =
-                                        kernel_ptr[(0 * CI + ci) * K12 + (1 * CO + co) * N * I +
-                                                   current_kernel_idx];
-                                    float k11 =
-                                        kernel_ptr[(1 * CI + ci) * K12 + (1 * CO + co) * N * I +
-                                                   current_kernel_idx];
-                                    float k12 =
-                                        kernel_ptr[(2 * CI + ci) * K12 + (1 * CO + co) * N * I +
-                                                   current_kernel_idx];
-
-                                    float k20 =
-                                        kernel_ptr[(0 * CI + ci) * K12 + (2 * CO + co) * N * I +
-                                                   current_kernel_idx];
-                                    float k21 =
-                                        kernel_ptr[(1 * CI + ci) * K12 + (2 * CO + co) * N * I +
-                                                   current_kernel_idx];
-                                    float k22 =
-                                        kernel_ptr[(2 * CI + ci) * K12 + (2 * CO + co) * N * I +
-                                                   current_kernel_idx];
-
                                     int current_input_idx =
                                         (b * CI + ci) * LI1 * LI2 * N + (li1 * LI2 + li2) * N;
                                     float x0 = x_ptr[current_input_idx + 0];
@@ -243,9 +173,23 @@ void _clifford_g3_conv_2d_forward_first_optimization(
                     int write_idx =
                         b * CO * LO1 * LO2 * N + co * LO1 * LO2 * N + lo1 * LO2 * N + lo2 * N;
 
-                    out_ptr[write_idx + 0] = sum0 + bias0;
-                    out_ptr[write_idx + 1] = sum1 + bias1;
-                    out_ptr[write_idx + 2] = sum2 + bias2;
+                    out_ptr[write_idx + 0] = sum0;
+                    out_ptr[write_idx + 1] = sum1;
+                    out_ptr[write_idx + 2] = sum2;
+                }
+            }
+        }
+    }
+    if (bias_ptr) {
+        for (int b = 0; b < B; ++b) {
+            for (int co = 0; co < CO; ++co) {
+                for (int h = 0; h < LO1; ++h) {
+                    for (int w = 0; w < LO2; ++w) {
+                        int base = ((b * CO + co) * LO1 + h) * LO2 * N + w * N;
+                        out_ptr[base + 0] += bias_ptr[0 * CO + co];
+                        out_ptr[base + 1] += bias_ptr[1 * CO + co];
+                        out_ptr[base + 2] += bias_ptr[2 * CO + co];
+                    }
                 }
             }
         }
@@ -266,4 +210,5 @@ void _clifford_g3_conv_2d_forward(const int B, const int CI, const int LI1, cons
 
 std::map<std::string, f_signature_clifford_g3_conv_2d_forward> map_clifford_g3_conv_2d_forward = {
     {"baseline", _clifford_g3_conv_2d_forward_baseline},
+    {"first_optimization", _clifford_g3_conv_2d_forward_first_optimization},
 };
