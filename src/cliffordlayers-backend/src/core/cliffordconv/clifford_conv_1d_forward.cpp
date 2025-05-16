@@ -68,12 +68,13 @@ void _clifford_conv_1d_forward_baseline(const int B, const int CI, const int LI,
     }
 }
 
-void _clifford_conv_1d_first_optimization(const int B, const int CI, const int LI, const int N,
-                                          const int CO, const int LO, const int K, const int stride,
-                                          const int padding, const int dilation, const int groups,
-                                          const float *x_ptr, const float *w_ptr,
-                                          const float *g_ptr, const float *bias_ptr,
-                                          float *kernel_ptr, float *out_ptr) {
+void _clifford_conv_1d_forward_first_optimization(const int B, const int CI, const int LI,
+                                                  const int N, const int CO, const int LO,
+                                                  const int K, const int stride, const int padding,
+                                                  const int dilation, const int groups,
+                                                  const float *x_ptr, const float *w_ptr,
+                                                  const float *g_ptr, const float *bias_ptr,
+                                                  float *kernel_ptr, float *out_ptr) {
     const int x_stride_li = N;
     const int x_stride_ci = N * LI;
     const int x_stride_b = N * LI * CI;
@@ -125,11 +126,13 @@ void _clifford_conv_1d_first_optimization(const int B, const int CI, const int L
     }
 }
 
-void _clifford_conv_1d_unrolling_2b(const int B, const int CI, const int LI, const int N,
-                                    const int CO, const int LO, const int K, const int stride,
-                                    const int padding, const int dilation, const int groups,
-                                    const float *x_ptr, const float *w_ptr, const float *g_ptr,
-                                    const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
+void _clifford_conv_1d_forward_unrolling_2b(const int B, const int CI, const int LI, const int N,
+                                            const int CO, const int LO, const int K,
+                                            const int stride, const int padding, const int dilation,
+                                            const int groups, const float *x_ptr,
+                                            const float *w_ptr, const float *g_ptr,
+                                            const float *bias_ptr, float *kernel_ptr,
+                                            float *out_ptr) {
     const int x_stride_li = N;
     const int x_stride_ci = N * LI;
     const int x_stride_b = N * LI * CI;
@@ -269,11 +272,13 @@ void _clifford_conv_1d_unrolling_2b(const int B, const int CI, const int LI, con
     }
 }
 
-void _clifford_conv_1d_unrolling_2ci(const int B, const int CI, const int LI, const int N,
-                                     const int CO, const int LO, const int K, const int stride,
-                                     const int padding, const int dilation, const int groups,
-                                     const float *x_ptr, const float *w_ptr, const float *g_ptr,
-                                     const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
+void _clifford_conv_1d_forward_unrolling_2ci(const int B, const int CI, const int LI, const int N,
+                                             const int CO, const int LO, const int K,
+                                             const int stride, const int padding,
+                                             const int dilation, const int groups,
+                                             const float *x_ptr, const float *w_ptr,
+                                             const float *g_ptr, const float *bias_ptr,
+                                             float *kernel_ptr, float *out_ptr) {
     const int x_stride_li = N;
     const int x_stride_ci = N * LI;
     const int x_stride_b = N * LI * CI;
@@ -391,11 +396,13 @@ void _clifford_conv_1d_unrolling_2ci(const int B, const int CI, const int LI, co
     }
 }
 
-void _clifford_conv_1d_unrolling_2b_2ci(const int B, const int CI, const int LI, const int N,
-                                        const int CO, const int LO, const int K, const int stride,
-                                        const int padding, const int dilation, const int groups,
-                                        const float *x_ptr, const float *w_ptr, const float *g_ptr,
-                                        const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
+void _clifford_conv_1d_forward_unrolling_2b_2ci(const int B, const int CI, const int LI,
+                                                const int N, const int CO, const int LO,
+                                                const int K, const int stride, const int padding,
+                                                const int dilation, const int groups,
+                                                const float *x_ptr, const float *w_ptr,
+                                                const float *g_ptr, const float *bias_ptr,
+                                                float *kernel_ptr, float *out_ptr) {
     const int x_stride_li = N;
     const int x_stride_ci = N * LI;
     const int x_stride_b = N * LI * CI;
@@ -626,14 +633,15 @@ void _clifford_conv_1d_forward(const int B, const int CI, const int LI, const in
                                const int dilation, const int groups, const float *x_ptr,
                                const float *w_ptr, const float *g_ptr, const float *bias_ptr,
                                float *kernel_ptr, float *out_ptr) {
-    _clifford_conv_1d_unrolling_2b(B, CI, LI, N, CO, LO, K, stride, padding, dilation, groups,
-                                   x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
+    _clifford_conv_1d_forward_unrolling_2b(B, CI, LI, N, CO, LO, K, stride, padding, dilation,
+                                           groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr,
+                                           out_ptr);
 }
 
 std::map<std::string, f_signature_clifford_conv_1d_forward> map_clifford_conv_1d_forward = {
     {"baseline", _clifford_conv_1d_forward_baseline},
-    {"first_optimization", _clifford_conv_1d_first_optimization},
-    {"unrolling_2b", _clifford_conv_1d_unrolling_2b},
-    {"unrolling_2ci", _clifford_conv_1d_unrolling_2ci},
-    {"unrolling_2b_2ci", _clifford_conv_1d_unrolling_2b_2ci},
+    {"first_optimization", _clifford_conv_1d_forward_first_optimization},
+    {"unrolling_2b", _clifford_conv_1d_forward_unrolling_2b},
+    {"unrolling_2ci", _clifford_conv_1d_forward_unrolling_2ci},
+    {"unrolling_2b_2ci", _clifford_conv_1d_forward_unrolling_2b_2ci},
 };
