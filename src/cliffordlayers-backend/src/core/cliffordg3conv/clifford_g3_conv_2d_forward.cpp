@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "cliffordg3conv.h"
 #include "cliffordkernels.h"
 
@@ -107,8 +109,18 @@ void _clifford_g3_conv_2d_forward_first_optimization(
                     float sum1 = 0;
                     float sum2 = 0;
                     for (int ci = 0; ci < CI; ci++) {
-                        for (int k1 = 0; k1 < K1; k1++) {
-                            for (int k2 = 0; k2 < K2; k2++) {
+                        int base1 = lo1 * stride1 - padding1;
+                        int k1_min = std::max(0, (-base1 + dilation1 - 1) / dilation1);
+                        int k1_max = std::min(K1 - 1, (LI1 - base1 - 1) / dilation1);
+                        for (int k1 = k1_min; k1 <= k1_max; ++k1) {
+                            int li1 = base1 + k1 * dilation1;
+
+                            int base2 = lo2 * stride2 - padding2;
+                            int k2_min = std::max(0, (-base2 + dilation2 - 1) / dilation2);
+                            int k2_max = std::min(K2 - 1, (LI2 - 1 - base2) / dilation2);
+                            for (int k2 = k2_min; k2 <= k2_max; ++k2) {
+                                int li2 = base2 + k2 * dilation2;
+
                                 int idx = (co * CI + ci) * K12 + k1 * K2 + k2;
                                 float w0_val = w0[idx];
                                 float w1_val = w1[idx];
@@ -145,27 +157,23 @@ void _clifford_g3_conv_2d_forward_first_optimization(
                                 float k02 = (rot24 + rot13) * w4factor;
                                 float k20 = (rot24 - rot13) * w4factor;
 
-                                int li1 = lo1 * stride1 + k1 * dilation1 - padding1;
-                                int li2 = lo2 * stride2 + k2 * dilation2 - padding2;
-                                if (li1 >= 0 && li1 < LI1 && li2 >= 0 && li2 < LI2) {
-                                    int current_input_idx =
-                                        (b * CI + ci) * LI1 * LI2 * N + (li1 * LI2 + li2) * N;
-                                    float x0 = x_ptr[current_input_idx + 0];
-                                    float x1 = x_ptr[current_input_idx + 1];
-                                    float x2 = x_ptr[current_input_idx + 2];
+                                int current_input_idx =
+                                    (b * CI + ci) * LI1 * LI2 * N + (li1 * LI2 + li2) * N;
+                                float x0 = x_ptr[current_input_idx + 0];
+                                float x1 = x_ptr[current_input_idx + 1];
+                                float x2 = x_ptr[current_input_idx + 2];
 
-                                    sum0 += x0 * k00;
-                                    sum0 += x1 * k01;
-                                    sum0 += x2 * k02;
+                                sum0 += x0 * k00;
+                                sum0 += x1 * k01;
+                                sum0 += x2 * k02;
 
-                                    sum1 += x0 * k10;
-                                    sum1 += x1 * k11;
-                                    sum1 += x2 * k12;
+                                sum1 += x0 * k10;
+                                sum1 += x1 * k11;
+                                sum1 += x2 * k12;
 
-                                    sum2 += x0 * k20;
-                                    sum2 += x1 * k21;
-                                    sum2 += x2 * k22;
-                                }
+                                sum2 += x0 * k20;
+                                sum2 += x1 * k21;
+                                sum2 += x2 * k22;
                             }
                         }
                     }
