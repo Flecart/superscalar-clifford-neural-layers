@@ -80,7 +80,6 @@ def test_g3conv2d():
         stride=1,
         padding=1,
         dilation=1,
-        groups=2,
         bias=True,
     )
 
