@@ -135,8 +135,8 @@ void _clifford_g3_conv_2d_trans_forward_first_optimization(
 
     // int g=0; for (int g=0; g<groups; ++g) we are not using groups, groups=1
 
-    for (int co = 0; co < CO; ++co) {
-        for (int ci = 0; ci < CI; ++ci) {
+    for (int ci = 0; ci < CI; ++ci) {
+        for (int co = 0; co < CO; ++co) {
             for (int kh = 0; kh < K1; ++kh) {
                 int hi_start = (padding1 - kh * dilation1 + stride1 - 1) / stride1;
                 int hi_end = (LO1 + padding1 - kh * dilation1 + stride1 - 1) / stride1;
