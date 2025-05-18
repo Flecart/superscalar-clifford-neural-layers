@@ -20,6 +20,13 @@ if __name__ == "__main__":
         default=False,
         help="Generate a performance plot after benchmarking. If a path is provided, store the path.",
     )
+    parser.add_argument(
+        "--save",
+        nargs="?",
+        default=None,
+        type=str,
+        help="Save the performance plot to the specified path.",
+    )
     parser.add_argument("--performance", action="store_true", help="Performance plot")
     parser.add_argument("--runtime", action="store_true", help="Performance plot")
     args = parser.parse_args()
@@ -59,4 +66,4 @@ if __name__ == "__main__":
             print(", ".join([f"{n}: {v:.2f}x" for n, v in zip(config.n[fun], val)]))
 
     if args.plot:
-        generate_full_report(results)
+        generate_full_report(results, args.save)
