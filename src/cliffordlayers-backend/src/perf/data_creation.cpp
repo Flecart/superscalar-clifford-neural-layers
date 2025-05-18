@@ -27,8 +27,8 @@ std::array<std::function<void()>, 2> data_activation(int n, f_activation call_fu
 std::array<std::function<void()>, 2> data_activation_linear(int n, f_activation_linear call_fun) {
     const int batch_size = n;
     const int channel_size = n;
-    const int D = 10;
-    const int H = 10;
+    const int D = 20;
+    const int H = 20;
     const int C = 3;  // Hardcoded in the kernel
     size_t input_size = batch_size * channel_size * D * H * C;
     size_t weights_size = channel_size * C;

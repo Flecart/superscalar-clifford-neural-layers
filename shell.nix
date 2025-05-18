@@ -17,6 +17,7 @@ pkgs.mkShell rec {
     pkgs.libcxx
     pkgs.libcxxStdenv
     pkgs.ruff
+    pkgs.papi
     pkgs.ninja
   ];
 

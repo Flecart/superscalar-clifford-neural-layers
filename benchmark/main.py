@@ -58,5 +58,5 @@ if __name__ == "__main__":
             print(" " * max((30 - len(f"- {version} : "), 0)), end="")
             print(", ".join([f"{n}: {v:.2f}x" for n, v in zip(config.n[fun], val)]))
 
-    if not args.plot:
+    if args.plot:
         generate_full_report(results)
