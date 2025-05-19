@@ -11,8 +11,7 @@ from cliffordlayers._backend._perf._benchmark import (
 )
 
 
-
-def benchmark_version(config: Config, name: str, version: str) :
+def benchmark_version(config: Config, name: str, version: str):
     res = []
     for n in config.n[name]:
         start = time.time()
@@ -33,24 +32,15 @@ def benchmark_config(config: Config) -> ResultsFull:
     return ResultsFull(
         config=config,
         cycles={
-            name: {
-                version: [item.cycles for item in objs]
-                for version, objs in dict_versions.items()
-            }
+            name: {version: [item.cycles for item in objs] for version, objs in dict_versions.items()}
             for name, dict_versions in results.items()
         },
         flops={
-            name: {
-                version: [item.flop for item in objs]
-                for version, objs in dict_versions.items()
-            }
+            name: {version: [item.flop for item in objs] for version, objs in dict_versions.items()}
             for name, dict_versions in results.items()
         },
         bytes={
-            name: {
-                version: [item.bytes for item in objs]
-                for version, objs in dict_versions.items()
-            }
+            name: {version: [item.bytes for item in objs] for version, objs in dict_versions.items()}
             for name, dict_versions in results.items()
-        }
+        },
     )

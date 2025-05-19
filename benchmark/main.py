@@ -17,13 +17,23 @@ if __name__ == "__main__":
         "--functions", nargs="+", default=FUNCTIONS_VERSION.keys(), help="List of functions to benchmark."
     )
     parser.add_argument("--config", type=str, default="benchmark/config.yaml", help="config file for the run")
-    parser.add_argument("--performance", action="store_true", help="Performance plot")
-    parser.add_argument("--runtime", action="store_true", help="Performance plot")
-    parser.add_argument( "--plot", action = 'store_true', help="Generate a performance plot after benchmarking.", )
-    parser.add_argument( "--rplot", action = 'store_true', help="Generate a roofline model plot after benchmarking.", )
+    parser.add_argument(
+        "--plot",
+        action="store_true",
+        help="Generate a performance plot after benchmarking.",
+    )
+    parser.add_argument(
+        "--rplot",
+        action="store_true",
+        help="Generate a roofline model plot after benchmarking.",
+    )
     parser.add_argument("--save-result", type=str, help="Save the results in the results/{username} subdirectory")
     parser.add_argument("--load-result", type=str, help="Load the results in the results/{username} subdirectory")
-    parser.add_argument("--analyze-flops",action="store_true", help="Write the file flops analyze, so can be use by other to plot the roofline.")
+    parser.add_argument(
+        "--analyze-flops",
+        action="store_true",
+        help="Write the file flops analyze, so can be use by other to plot the roofline.",
+    )
     args = parser.parse_args()
 
     with open(args.config) as file:
@@ -40,7 +50,6 @@ if __name__ == "__main__":
                 to_del.append(value)
         for val in to_del:
             del config.n[val]
-
 
     results = None
     if args.load_result:

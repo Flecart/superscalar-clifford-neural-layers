@@ -22,7 +22,6 @@ if platform.system() == "Linux" and platform.uname().node!= 'nixos-gio':
 if platform.uname().node== 'nixos-gio':
     benchmark_compile_args.append("-DCOUNT_FLOPS")
 
-
 base_dir = Path("src", "cliffordlayers-backend", "src")
 include_dir = [str(Path("src", "cliffordlayers-backend", "include").resolve())]
 

@@ -56,7 +56,6 @@ def generate_full_report(results: Results, output_filepath: Optional[str] = None
         ax.set_xticks(n_values)
         ax.set_ylabel("Runtime\n(cycle)", rotation=0, labelpad=25, fontsize=12)
 
-
         ax.grid(True)
         ax.legend(fontsize=10)  # Add a legend to distinguish lines
 
@@ -96,23 +95,23 @@ def roofline_plot(results: Results):
         ax = axes[idx]
 
         # Plot the performance ceiling lines (horizontal rooflines)
-        ax.plot(x, np.ones_like(x) * 4, label='Base', color='red', linestyle='--', alpha=0.3)
-        ax.plot(x, np.ones_like(x) * 16, label='SIMD Bound', color='red', linestyle='--', alpha=0.3)
+        ax.plot(x, np.ones_like(x) * 4, label="Base", color="red", linestyle="--", alpha=0.3)
+        ax.plot(x, np.ones_like(x) * 16, label="SIMD Bound", color="red", linestyle="--", alpha=0.3)
 
         # Plot the application data line
-        ax.plot(linea, linea * 3.2, label='Application Data', color='blue')
+        ax.plot(linea, linea * 3.2, label="Application Data", color="blue")
 
         # Set the scales of both axes to logarithmic
-        ax.set_xscale('log')
-        ax.set_yscale('log')
+        ax.set_xscale("log")
+        ax.set_yscale("log")
         ax.set_xticks(x)
-        ax.set_xticklabels([f'{int(val)}' if val > 1 else f'1/{int(2**-math.log(val, 2))}' for val in x])
+        ax.set_xticklabels([f"{int(val)}" if val > 1 else f"1/{int(2**-math.log(val, 2))}" for val in x])
         ax.set_yticks(y)
-        ax.set_yticklabels([f'{int(val)}' if val > 1 else f'1/{int(2**-math.log(val, 2))}' for val in y])
+        ax.set_yticklabels([f"{int(val)}" if val > 1 else f"1/{int(2**-math.log(val, 2))}" for val in y])
 
         # Labeling the axes
-        ax.set_xlabel('Operational Intensity (FLOP/Byte)', fontsize=12)
-        ax.set_ylabel('Performance (GFLOP/s)', fontsize=12)
+        ax.set_xlabel("Operational Intensity (FLOP/Byte)", fontsize=12)
+        ax.set_ylabel("Performance (GFLOP/s)", fontsize=12)
 
         for version_name, cycle_data in versions.items():
             # Extract the corresponding flops and bytes data
@@ -120,14 +119,15 @@ def roofline_plot(results: Results):
             # bytes_data = results.bytes[func_name][version_name]
 
             params = results.config.n[func_name]
-            if not f_reader.check_flops(func_name,version_name):
-                print("skipping ",func_name,version_name," for no data")
+            if not f_reader.check_flops(func_name, version_name):
+                print("skipping ", func_name, version_name, " for no data")
                 continue
-            bytes_data = [f_reader.get_flops(func_name,version_name,i) for i in params ]
+            bytes_data = [f_reader.get_flops(func_name, version_name, i) for i in params]
 
             # Ensure all lists have the same length
-            assert len(cycle_data) == len(flops_data) == len(bytes_data) == len(params), \
-                f"Data length mismatch for {func_name} {version_name}"
+            assert (
+                len(cycle_data) == len(flops_data) == len(bytes_data) == len(params)
+            ), f"Data length mismatch for {func_name} {version_name}"
 
             # Iterate over the parameters and calculate performance metrics
             for i, (cycles, flops, bytes_, param) in enumerate(zip(cycle_data, flops_data, bytes_data, params)):
@@ -136,27 +136,34 @@ def roofline_plot(results: Results):
                 performance = flops / cycles if cycles > 0 else 0
 
                 # Print the calculated metrics for debugging
-                print(f"{func_name}({version_name}, param={param}): "
-                      f"Operational Intensity={operational_intensity}, Performance={performance}")
+                print(
+                    f"{func_name}({version_name}, param={param}): "
+                    f"Operational Intensity={operational_intensity}, Performance={performance}"
+                )
 
                 # Plot the point on the roofline plot
-                color = f'C{i}'  # Use a different color for each parameter
+                color = f"C{i}"  # Use a different color for each parameter
                 angle = [0, 90, 180][i % 3] * np.pi / 180  # Adjust angle for text offset
                 radius = 0.2  # Adjust radius for distance from the point
                 offset_x = radius * np.cos(angle)
                 offset_y = radius * np.sin(angle)
-                ax.text(operational_intensity + offset_x * operational_intensity,
-                        performance + offset_y * performance,
-                        f'{param}', fontsize=8, color=color)
-                ax.scatter(operational_intensity, performance, color=color,
-                           label=f'{func_name}({version_name}, param={param})')
+                ax.text(
+                    operational_intensity + offset_x * operational_intensity,
+                    performance + offset_y * performance,
+                    f"{param}",
+                    fontsize=8,
+                    color=color,
+                )
+                ax.scatter(
+                    operational_intensity, performance, color=color, label=f"{func_name}({version_name}, param={param})"
+                )
 
         # Adjust the axis limits
         ax.set_ylim(np.min(y) - 0.01, np.max(y) + 1)
         ax.set_xlim(np.min(x) - 0.01, np.max(x) + 1)
 
         # Adding title and legend
-        ax.set_title(f'Roofline Plot for {func_name}', fontsize=14)
+        ax.set_title(f"Roofline Plot for {func_name}", fontsize=14)
         ax.legend()
 
         # Show grid on the log scale

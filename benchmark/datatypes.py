@@ -3,6 +3,7 @@ from enum import Enum
 from pydantic import BaseModel
 from statistics import median, mean
 
+
 class Config(BaseModel):
     n: dict[str, list[int]]
     burn_in_steps: int
@@ -18,15 +19,13 @@ class Results(BaseModel):
 
     def to_speedup(self):
         output = {}
-        for fun,others in self.cycles.items():
-            if 'baseline' not in others:
+        for fun, others in self.cycles.items():
+            if "baseline" not in others:
                 continue
-            cycle_baseline = others['baseline']
+            cycle_baseline = others["baseline"]
             output[fun] = {}
-            for version,values in others.items():
-                output[fun][version] = [
-                   i/j for i,j in zip(cycle_baseline,values)
-                ]
+            for version, values in others.items():
+                output[fun][version] = [i / j for i, j in zip(cycle_baseline, values)]
         return output
 
 
@@ -43,16 +42,12 @@ class ResultsFull(BaseModel):
             results[name] = {}
             flops[name] = {}
             for version_name, values in versions.items():
-                results[name][version_name] = [
-                    aggregate_fun(val) for val in values
-                ]
-                flops[name][version_name] = [
-                    aggregate_fun(val) for val in self.flops[name][version_name]
-                ]
+                results[name][version_name] = [aggregate_fun(val) for val in values]
+                flops[name][version_name] = [aggregate_fun(val) for val in self.flops[name][version_name]]
 
-        return Results(config=self.config,
-            cycles=results, results_type=ResultsType.RUNTIME,
-            flops=flops,bytes=self.bytes)
+        return Results(
+            config=self.config, cycles=results, results_type=ResultsType.RUNTIME, flops=flops, bytes=self.bytes
+        )
 
     def to_mean_result(self) -> Results:
         return self._aggregate_to_result(mean)
