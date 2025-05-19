@@ -12,12 +12,16 @@ if platform.system() == "Darwin" and platform.machine() == "arm64":
 else:
     compile_args = ["-O3", "-march=native", "-ffast-math", "-fno-tree-vectorize"]
 
-if platform.system() == "Linux":
+if platform.system() == "Linux" and platform.uname().node!= 'nixos-gio':
     compiler = setuptools.distutils.ccompiler.new_compiler()
     if compiler.compiler_type == "unix":
         compiler = compiler.compiler[0]
         if "clang" in compiler:
             compile_args += ["-fno-slp-vectorize"]
+
+if platform.uname().node== 'nixos-gio':
+    benchmark_compile_args.append("-DCOUNT_FLOPS")
+
 
 base_dir = Path("src", "cliffordlayers-backend", "src")
 include_dir = [str(Path("src", "cliffordlayers-backend", "include").resolve())]
@@ -57,6 +61,6 @@ ext_module.append(
 )
 
 setuptools.setup(
-    ext_modules=ext_module,
+    ext_modules=ext_module[::-1],
     cmdclass={"build_ext": BuildExtension},
 )

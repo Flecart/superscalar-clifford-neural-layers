@@ -1,7 +1,21 @@
 #ifndef BENCHMARK_UTILS_H
 #define BENCHMARK_UTILS_H
 
+#include <functional>
+#include <map>
+#include <string>
+#include <vector>
+
 #ifdef __x86_64__
+#ifdef COUNT_FLOPS
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <inttypes.h>
+#include <linux/perf_event.h>
+#include <sys/syscall.h>
+#include <sys/ioctl.h>
+#endif
 #include "tsc.h"
 #endif
 #ifdef __aarch64__
@@ -12,10 +26,12 @@
 #endif
 #endif
 
-#include <functional>
-#include <map>
-#include <string>
-#include <vector>
+typedef struct BenchmarkResults
+{
+   std::vector<long long> cycles;
+   std::vector<long long> flop;
+   long long bytes;
+} BenchmarkResults;
 
 template <typename T>
 std::vector<std::string> keys(const std::map<std::string, T>& m) {
@@ -29,5 +45,6 @@ std::vector<std::string> keys(const std::map<std::string, T>& m) {
 
 void burnin_loop(int runs, std::function<void()> fun, std::vector<long long>& cycles);
 
-void benchmark(int runs, std::function<void()> fun, std::vector<long long>& cycles);
+BenchmarkResults benchmark(int runs, std::function<void()> fun);
+
 #endif /* BENCHMARK_UTILS_H */

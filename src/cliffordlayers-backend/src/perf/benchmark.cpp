@@ -9,17 +9,54 @@ void burnin_loop(int runs, std::function<void()> fun) {
         fun();
     }
 }
-void benchmark(int runs, std::function<void()> fun, std::vector<long long>& cycles) {
-    if (cycles.size() != runs) {
-        cycles.resize(runs);
-    }
+
+
+
+BenchmarkResults benchmark(int runs, std::function<void()> fun) {
+    std::vector<long long> cycles(runs, 0);
+    std::vector<long long> flop(runs, 0);
 #ifdef __x86_64__
+#ifdef COUNT_FLOPS
+    struct perf_event_attr pea;
+    memset(&pea, 0, sizeof(struct perf_event_attr));
+    pea.type = PERF_TYPE_RAW;
+    pea.size = sizeof(struct perf_event_attr);
+    pea.config = (0x02 << 8) | 0xC7; // EventSel=0xC7, UMask=0x02
+    pea.exclude_kernel = 1; // Exclude kernel mode
+    pea.exclude_hv = 1;     // Exclude hypervisor mode
+
+    for (int run = 0; run < runs; run++) {
+        int fd = syscall(__NR_perf_event_open, &pea, 0, -1, -1, 0);
+        if (fd == -1) {
+            perror("perf_event_open");
+        }
+
+        ioctl(fd, PERF_EVENT_IOC_RESET, 0);
+        ioctl(fd, PERF_EVENT_IOC_ENABLE, 0);
+
+        uint64_t start = start_tsc();
+        fun();
+        cycles[run] = stop_tsc(start);
+
+        ioctl(fd, PERF_EVENT_IOC_DISABLE, 0);
+
+        uint64_t count;
+        if (read(fd, &count, sizeof(count)) == -1) {
+            perror("read");
+            close(fd);
+        }
+
+        flop[run] = count;
+        close(fd);
+    }
+#else
     myInt64 start = 0;
     for (int run = 0; run < runs; run++) {
         start = start_tsc();
         fun();
         cycles[run] = stop_tsc(start);
     }
+#endif
 #endif
 #ifdef __aarch64__
 #ifdef PMU
@@ -40,6 +77,8 @@ void benchmark(int runs, std::function<void()> fun, std::vector<long long>& cycl
     }
 #endif
 #endif
+BenchmarkResults results = {cycles, flop};
+    return results;
 }
 
 const std::string CLIFFORD_G3_SUM_VSILU = "clifford_g3_sum_vsilu";
@@ -54,14 +93,12 @@ const std::string CLIFFORD_CONV_3D_FORWARD = "clifford_conv_3d_forward";
 const std::string CLIFFORD_G3_CONV_2D_FORWARD = "clifford_g3_conv_2d_forward";
 const std::string CLIFFORD_G3_CONV_2D_TRANS_FORWARD = "clifford_g3_conv_2d_trans_forward";
 
-std::vector<long long> benchmark_function(const std::string& function_name,
+BenchmarkResults benchmark_function(const std::string& function_name,
                                           const std::string& version, int matrix_size,
                                           int num_runs) {
-    using function_pair = std::array<std::function<void()>, 2>;
 
-    // Dispatch table: maps function names to the correct callable
     static const std::unordered_map<std::string,
-                                    std::function<function_pair(int, const std::string&)>>
+                                    std::function<DataCreation(int, const std::string&)>>
         dispatch_table = {{CLIFFORD_G3_SUM_VSILU,
                            [](int size, const std::string& ver) {
                                return data_activation(size, map_clifford_g3_sum_vsilu.at(ver));
@@ -114,15 +151,14 @@ std::vector<long long> benchmark_function(const std::string& function_name,
         throw std::invalid_argument("Unknown function name: " + function_name);
     }
 
-    function_pair packed_functions = it->second(matrix_size, version);
-    std::function<void()> function_to_benchmark = packed_functions[0];
-    std::function<void()> cleanup_function = packed_functions[1];
+    DataCreation packed_functions = it->second(matrix_size, version);
+    std::function<void()> function_to_benchmark = packed_functions.benchmark;
+    std::function<void()> cleanup_function = packed_functions.cleanup;
 
-    std::vector<long long> benchmark_cycles;
-    benchmark(num_runs, function_to_benchmark, benchmark_cycles);
+    auto res=benchmark(num_runs, function_to_benchmark);
     cleanup_function();
-
-    return benchmark_cycles;
+    res.bytes = packed_functions.bytes_created;
+    return res;
 }
 
 std::vector<std::string> list_functions() {
@@ -168,4 +204,8 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def("list_functions", &list_functions, "Returns a list of available activation functions.");
     m.def("list_function_versions", &list_function_version,
           "Returns a list of available versions for a given activation function.");
+    pybind11::class_<BenchmarkResults>(m, "BenchmarkResults")
+        .def_readwrite("cycles", &BenchmarkResults::cycles)
+        .def_readwrite("flop", &BenchmarkResults::flop)
+        .def_readwrite("bytes", &BenchmarkResults::bytes);
 }
