@@ -7,7 +7,12 @@ void fill_vector(float *x, int n) {
 }
 
 float *create_rand_vector(int total_elements) {
+// if linux used aligned_alloc
+#ifdef __linux__
+    float *output = (float *)aligned_alloc(64, total_elements * sizeof(float));
+#else
     float *output = (float *)malloc(total_elements * sizeof(float));
+#endif
     fill_vector(output, total_elements);
     return output;
 }

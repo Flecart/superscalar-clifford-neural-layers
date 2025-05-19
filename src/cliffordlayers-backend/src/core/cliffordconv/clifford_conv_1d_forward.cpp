@@ -1,3 +1,5 @@
+#include <iostream>
+
 #include "cliffordconv.h"
 #include "cliffordkernels.h"
 
@@ -102,6 +104,1075 @@ void _clifford_conv_1d_forward_first_optimization(const int B, const int CI, con
                 int k_end = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
                 for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
                     for (int k_idx = k_start; k_idx < k_end; k_idx++) {
+                        int li_idx = lo_idx * stride + k_idx * dilation - padding;
+                        float a0, a1, b0, b1;
+
+                        int a_base_idx =
+                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                        a0 = x_ptr[a_base_idx + 0];
+                        a1 = x_ptr[a_base_idx + 1];
+
+                        int b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                        b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                        sum0 += a0 * b0 + g1 * a1 * b1;
+                        sum1 += a0 * b1 + a1 * b0;
+                    }
+                }
+                int out_base_idx =
+                    b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx + 0] = sum0 + bias0;
+                out_ptr[out_base_idx + 1] = sum1 + bias1;
+            }
+        }
+    }
+}
+
+void _clifford_conv_1d_forward_unrolling_2co(const int B, const int CI, const int LI, const int N,
+                                             const int CO, const int LO, const int K,
+                                             const int stride, const int padding,
+                                             const int dilation, const int groups,
+                                             const float *x_ptr, const float *w_ptr,
+                                             const float *g_ptr, const float *bias_ptr,
+                                             float *kernel_ptr, float *out_ptr) {
+    const int x_stride_li = N;
+    const int x_stride_ci = N * LI;
+    const int x_stride_b = N * LI * CI;
+
+    const int w_stride_ci = K;
+    const int w_stride_co = K * CI;
+    const int w_stride_n = K * CI * CO;
+
+    const int bias_stride_n = CO;
+
+    const int out_stride_lo = N;
+    const int out_stride_co = N * LO;
+    const int out_stride_b = N * LO * CO;
+
+    float g1 = g_ptr[0];
+
+    for (int b_idx = 0; b_idx < B; b_idx++) {
+        for (int co_idx = 0; co_idx < CO - 1; co_idx += 2) {
+            float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+
+            float bias0_1 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx + 1];
+            float bias1_1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx + 1];
+
+            for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                float sum0 = 0;
+                float sum1 = 0;
+
+                float sum0_1 = 0.0f;
+                float sum1_1 = 0.0f;
+
+                int k_start = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+                int k_end = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+                for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                    for (int k_idx = k_start; k_idx < k_end; k_idx++) {
+                        int li_idx = lo_idx * stride + k_idx * dilation - padding;
+                        float a0, a1, b0, b1, b0_1, b1_1;
+
+                        int a_base_idx =
+                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                        a0 = x_ptr[a_base_idx + 0];
+                        a1 = x_ptr[a_base_idx + 1];
+
+                        int b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                        b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                        sum0 += a0 * b0 + g1 * a1 * b1;
+                        sum1 += a0 * b1 + a1 * b0;
+
+                        int b_base_idx_1 =
+                            (co_idx + 1) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        b0_1 = w_ptr[0 * w_stride_n + b_base_idx_1];
+                        b1_1 = w_ptr[1 * w_stride_n + b_base_idx_1];
+                        sum0_1 += a0 * b0_1 + g1 * a1 * b1_1;
+                        sum1_1 += a0 * b1_1 + a1 * b0_1;
+                    }
+                }
+                int out_base_idx =
+                    b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx + 0] = sum0 + bias0;
+                out_ptr[out_base_idx + 1] = sum1 + bias1;
+
+                int out_base_idx_1 =
+                    b_idx * out_stride_b + (co_idx + 1) * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx_1 + 0] = sum0_1 + bias0_1;
+                out_ptr[out_base_idx_1 + 1] = sum1_1 + bias1_1;
+            }
+        }
+    }
+
+    if (CO % 2 != 0) {
+        for (int b_idx = 0; b_idx < B; b_idx++) {
+            int co_idx = CO - 1;
+            float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+
+            for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                float sum0 = 0;
+                float sum1 = 0;
+                int k_start = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+                int k_end = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+                for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                    for (int k_idx = k_start; k_idx < k_end; k_idx++) {
+                        int li_idx = lo_idx * stride + k_idx * dilation - padding;
+                        float a0, a1, b0, b1;
+
+                        int a_base_idx =
+                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                        a0 = x_ptr[a_base_idx + 0];
+                        a1 = x_ptr[a_base_idx + 1];
+
+                        int b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                        b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                        sum0 += a0 * b0 + g1 * a1 * b1;
+                        sum1 += a0 * b1 + a1 * b0;
+                    }
+                }
+                int out_base_idx =
+                    b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx + 0] = sum0 + bias0;
+                out_ptr[out_base_idx + 1] = sum1 + bias1;
+            }
+        }
+    }
+}
+
+void _clifford_conv_1d_forward_unrolling_4co(const int B, const int CI, const int LI, const int N,
+                                             const int CO, const int LO, const int K,
+                                             const int stride, const int padding,
+                                             const int dilation, const int groups,
+                                             const float *x_ptr, const float *w_ptr,
+                                             const float *g_ptr, const float *bias_ptr,
+                                             float *kernel_ptr, float *out_ptr) {
+    const int x_stride_li = N;
+    const int x_stride_ci = N * LI;
+    const int x_stride_b = N * LI * CI;
+
+    const int w_stride_ci = K;
+    const int w_stride_co = K * CI;
+    const int w_stride_n = K * CI * CO;
+
+    const int bias_stride_n = CO;
+
+    const int out_stride_lo = N;
+    const int out_stride_co = N * LO;
+    const int out_stride_b = N * LO * CO;
+
+    float g1 = g_ptr[0];
+
+    for (int b_idx = 0; b_idx < B; b_idx++) {
+        for (int co_idx = 0; co_idx < CO - 3; co_idx += 4) {
+            // IDEA: one idea to speed up null pointer case is just to have else if and have two
+            // copies of this func
+            float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+
+            float bias0_1 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx + 1];
+            float bias1_1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx + 1];
+
+            float bias0_2 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx + 2];
+            float bias1_2 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx + 2];
+
+            float bias0_3 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx + 3];
+            float bias1_3 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx + 3];
+
+            for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                float sum0 = 0;
+                float sum1 = 0;
+                float sum0_1 = 0.0f;
+                float sum1_1 = 0.0f;
+                float sum0_2 = 0.0f;
+                float sum1_2 = 0.0f;
+                float sum0_3 = 0.0f;
+                float sum1_3 = 0.0f;
+
+                int k_start = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+                int k_end = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+                for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                    for (int k_idx = k_start; k_idx < k_end; k_idx++) {
+                        int li_idx = lo_idx * stride + k_idx * dilation - padding;
+
+                        int a_base_idx =
+                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                        float a0 = x_ptr[a_base_idx + 0];
+                        float a1 = x_ptr[a_base_idx + 1];
+
+                        int b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                        float b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                        sum0 += a0 * b0 + g1 * a1 * b1;
+                        sum1 += a0 * b1 + a1 * b0;
+
+                        int b_base_idx_1 =
+                            (co_idx + 1) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_1 = w_ptr[0 * w_stride_n + b_base_idx_1];
+                        float b1_1 = w_ptr[1 * w_stride_n + b_base_idx_1];
+                        sum0_1 += a0 * b0_1 + g1 * a1 * b1_1;
+                        sum1_1 += a0 * b1_1 + a1 * b0_1;
+
+                        int b_base_idx_2 =
+                            (co_idx + 2) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_2 = w_ptr[0 * w_stride_n + b_base_idx_2];
+                        float b1_2 = w_ptr[1 * w_stride_n + b_base_idx_2];
+                        sum0_2 += a0 * b0_2 + g1 * a1 * b1_2;
+                        sum1_2 += a0 * b1_2 + a1 * b0_2;
+
+                        int b_base_idx_3 =
+                            (co_idx + 3) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_3 = w_ptr[0 * w_stride_n + b_base_idx_3];
+                        float b1_3 = w_ptr[1 * w_stride_n + b_base_idx_3];
+                        sum0_3 += a0 * b0_3 + g1 * a1 * b1_3;
+                        sum1_3 += a0 * b1_3 + a1 * b0_3;
+                    }
+                }
+                int out_base_idx =
+                    b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx + 0] = sum0 + bias0;
+                out_ptr[out_base_idx + 1] = sum1 + bias1;
+
+                int out_base_idx_1 =
+                    b_idx * out_stride_b + (co_idx + 1) * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx_1 + 0] = sum0_1 + bias0_1;
+                out_ptr[out_base_idx_1 + 1] = sum1_1 + bias1_1;
+
+                int out_base_idx_2 =
+                    b_idx * out_stride_b + (co_idx + 2) * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx_2 + 0] = sum0_2 + bias0_2;
+                out_ptr[out_base_idx_2 + 1] = sum1_2 + bias1_2;
+
+                int out_base_idx_3 =
+                    b_idx * out_stride_b + (co_idx + 3) * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx_3 + 0] = sum0_3 + bias0_3;
+                out_ptr[out_base_idx_3 + 1] = sum1_3 + bias1_3;
+            }
+        }
+    }
+
+    if (CO % 4 != 0) {
+        for (int b_idx = 0; b_idx < B; b_idx++) {
+            for (int co_idx = CO - (CO % 4); co_idx < CO; co_idx++) {
+                float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+                float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+
+                for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                    float sum0 = 0;
+                    float sum1 = 0;
+                    int k_start =
+                        std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+                    int k_end =
+                        std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+                    for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                        for (int k_idx = k_start; k_idx < k_end; k_idx++) {
+                            int li_idx = lo_idx * stride + k_idx * dilation - padding;
+                            float a0, a1, b0, b1;
+
+                            int a_base_idx =
+                                b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                            a0 = x_ptr[a_base_idx + 0];
+                            a1 = x_ptr[a_base_idx + 1];
+
+                            int b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                            b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                            b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                            sum0 += a0 * b0 + g1 * a1 * b1;
+                            sum1 += a0 * b1 + a1 * b0;
+                        }
+                    }
+                    int out_base_idx =
+                        b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
+                    out_ptr[out_base_idx + 0] = sum0 + bias0;
+                    out_ptr[out_base_idx + 1] = sum1 + bias1;
+                }
+            }
+        }
+    }
+}
+
+void _clifford_conv_1d_forward_unrolling_4co_no_ifs(
+    const int B, const int CI, const int LI, const int N, const int CO, const int LO, const int K,
+    const int stride, const int padding, const int dilation, const int groups, const float *x_ptr,
+    const float *w_ptr, const float *g_ptr, const float *bias_ptr, float *kernel_ptr,
+    float *out_ptr) {
+    const int x_stride_li = N;
+    const int x_stride_ci = N * LI;
+    const int x_stride_b = N * LI * CI;
+
+    const int w_stride_ci = K;
+    const int w_stride_co = K * CI;
+    const int w_stride_n = K * CI * CO;
+
+    const int bias_stride_n = CO;
+
+    const int out_stride_lo = N;
+    const int out_stride_co = N * LO;
+    const int out_stride_b = N * LO * CO;
+
+    float g1 = g_ptr[0];
+
+    float *bias_ptr_ = (float *)bias_ptr;
+    if (bias_ptr == nullptr) {
+        for (int b_idx = 0; b_idx < B; b_idx++) {
+            for (int co_idx = 0; co_idx < CO - 3; co_idx += 4) {
+                for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                    float sum0 = 0;
+                    float sum1 = 0;
+                    float sum0_1 = 0.0f;
+                    float sum1_1 = 0.0f;
+                    float sum0_2 = 0.0f;
+                    float sum1_2 = 0.0f;
+                    float sum0_3 = 0.0f;
+                    float sum1_3 = 0.0f;
+
+                    int k_start =
+                        std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+                    int k_end =
+                        std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+                    for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                        for (int k_idx = k_start; k_idx < k_end; k_idx++) {
+                            int li_idx = lo_idx * stride + k_idx * dilation - padding;
+
+                            int a_base_idx =
+                                b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                            float a0 = x_ptr[a_base_idx + 0];
+                            float a1 = x_ptr[a_base_idx + 1];
+
+                            int b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                            float b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                            float b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                            sum0 += a0 * b0 + g1 * a1 * b1;
+                            sum1 += a0 * b1 + a1 * b0;
+
+                            int b_base_idx_1 =
+                                (co_idx + 1) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                            float b0_1 = w_ptr[0 * w_stride_n + b_base_idx_1];
+                            float b1_1 = w_ptr[1 * w_stride_n + b_base_idx_1];
+                            sum0_1 += a0 * b0_1 + g1 * a1 * b1_1;
+                            sum1_1 += a0 * b1_1 + a1 * b0_1;
+
+                            int b_base_idx_2 =
+                                (co_idx + 2) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                            float b0_2 = w_ptr[0 * w_stride_n + b_base_idx_2];
+                            float b1_2 = w_ptr[1 * w_stride_n + b_base_idx_2];
+                            sum0_2 += a0 * b0_2 + g1 * a1 * b1_2;
+                            sum1_2 += a0 * b1_2 + a1 * b0_2;
+
+                            int b_base_idx_3 =
+                                (co_idx + 3) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                            float b0_3 = w_ptr[0 * w_stride_n + b_base_idx_3];
+                            float b1_3 = w_ptr[1 * w_stride_n + b_base_idx_3];
+                            sum0_3 += a0 * b0_3 + g1 * a1 * b1_3;
+                            sum1_3 += a0 * b1_3 + a1 * b0_3;
+                        }
+                    }
+                    int out_base_idx =
+                        b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
+                    out_ptr[out_base_idx + 0] = sum0;
+                    out_ptr[out_base_idx + 1] = sum1;
+
+                    int out_base_idx_1 = b_idx * out_stride_b + (co_idx + 1) * out_stride_co +
+                                         lo_idx * out_stride_lo;
+                    out_ptr[out_base_idx_1 + 0] = sum0_1;
+                    out_ptr[out_base_idx_1 + 1] = sum1_1;
+
+                    int out_base_idx_2 = b_idx * out_stride_b + (co_idx + 2) * out_stride_co +
+                                         lo_idx * out_stride_lo;
+                    out_ptr[out_base_idx_2 + 0] = sum0_2;
+                    out_ptr[out_base_idx_2 + 1] = sum1_2;
+
+                    int out_base_idx_3 = b_idx * out_stride_b + (co_idx + 3) * out_stride_co +
+                                         lo_idx * out_stride_lo;
+                    out_ptr[out_base_idx_3 + 0] = sum0_3;
+                    out_ptr[out_base_idx_3 + 1] = sum1_3;
+                }
+            }
+        }
+
+        if (CO % 4 != 0) {
+            for (int b_idx = 0; b_idx < B; b_idx++) {
+                for (int co_idx = CO - (CO % 4); co_idx < CO; co_idx++) {
+                    float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+                    float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+
+                    for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                        float sum0 = 0;
+                        float sum1 = 0;
+                        int k_start =
+                            std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+                        int k_end =
+                            std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+                        for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                            for (int k_idx = k_start; k_idx < k_end; k_idx++) {
+                                int li_idx = lo_idx * stride + k_idx * dilation - padding;
+                                float a0, a1, b0, b1;
+
+                                int a_base_idx = b_idx * x_stride_b + ci_idx * x_stride_ci +
+                                                 li_idx * x_stride_li;
+                                a0 = x_ptr[a_base_idx + 0];
+                                a1 = x_ptr[a_base_idx + 1];
+
+                                int b_base_idx =
+                                    co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                                b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                                b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                                sum0 += a0 * b0 + g1 * a1 * b1;
+                                sum1 += a0 * b1 + a1 * b0;
+                            }
+                        }
+                        int out_base_idx =
+                            b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
+                        out_ptr[out_base_idx + 0] = sum0 + bias0;
+                        out_ptr[out_base_idx + 1] = sum1 + bias1;
+                    }
+                }
+            }
+        }
+
+    } else {  // bias checks
+        for (int b_idx = 0; b_idx < B; b_idx++) {
+            for (int co_idx = 0; co_idx < CO - 3; co_idx += 4) {
+                float bias0 = bias_ptr[0 * bias_stride_n + co_idx];
+                float bias1 = bias_ptr[1 * bias_stride_n + co_idx];
+                float bias0_1 = bias_ptr[0 * bias_stride_n + co_idx + 1];
+                float bias1_1 = bias_ptr[1 * bias_stride_n + co_idx + 1];
+                float bias0_2 = bias_ptr[0 * bias_stride_n + co_idx + 2];
+                float bias1_2 = bias_ptr[1 * bias_stride_n + co_idx + 2];
+                float bias0_3 = bias_ptr[0 * bias_stride_n + co_idx + 3];
+                float bias1_3 = bias_ptr[1 * bias_stride_n + co_idx + 3];
+
+                for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                    float sum0 = 0;
+                    float sum1 = 0;
+                    float sum0_1 = 0.0f;
+                    float sum1_1 = 0.0f;
+                    float sum0_2 = 0.0f;
+                    float sum1_2 = 0.0f;
+                    float sum0_3 = 0.0f;
+                    float sum1_3 = 0.0f;
+
+                    int k_start =
+                        std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+                    int k_end =
+                        std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+                    for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                        for (int k_idx = k_start; k_idx < k_end; k_idx++) {
+                            int li_idx = lo_idx * stride + k_idx * dilation - padding;
+
+                            int a_base_idx =
+                                b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                            float a0 = x_ptr[a_base_idx + 0];
+                            float a1 = x_ptr[a_base_idx + 1];
+
+                            int b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                            float b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                            float b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                            sum0 += a0 * b0 + g1 * a1 * b1;
+                            sum1 += a0 * b1 + a1 * b0;
+
+                            int b_base_idx_1 =
+                                (co_idx + 1) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                            float b0_1 = w_ptr[0 * w_stride_n + b_base_idx_1];
+                            float b1_1 = w_ptr[1 * w_stride_n + b_base_idx_1];
+                            sum0_1 += a0 * b0_1 + g1 * a1 * b1_1;
+                            sum1_1 += a0 * b1_1 + a1 * b0_1;
+
+                            int b_base_idx_2 =
+                                (co_idx + 2) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                            float b0_2 = w_ptr[0 * w_stride_n + b_base_idx_2];
+                            float b1_2 = w_ptr[1 * w_stride_n + b_base_idx_2];
+                            sum0_2 += a0 * b0_2 + g1 * a1 * b1_2;
+                            sum1_2 += a0 * b1_2 + a1 * b0_2;
+
+                            int b_base_idx_3 =
+                                (co_idx + 3) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                            float b0_3 = w_ptr[0 * w_stride_n + b_base_idx_3];
+                            float b1_3 = w_ptr[1 * w_stride_n + b_base_idx_3];
+                            sum0_3 += a0 * b0_3 + g1 * a1 * b1_3;
+                            sum1_3 += a0 * b1_3 + a1 * b0_3;
+                        }
+                    }
+                    int out_base_idx =
+                        b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
+                    out_ptr[out_base_idx + 0] = sum0 + bias0;
+                    out_ptr[out_base_idx + 1] = sum1 + bias1;
+
+                    int out_base_idx_1 = b_idx * out_stride_b + (co_idx + 1) * out_stride_co +
+                                         lo_idx * out_stride_lo;
+                    out_ptr[out_base_idx_1 + 0] = sum0_1 + bias0_1;
+                    out_ptr[out_base_idx_1 + 1] = sum1_1 + bias1_1;
+
+                    int out_base_idx_2 = b_idx * out_stride_b + (co_idx + 2) * out_stride_co +
+                                         lo_idx * out_stride_lo;
+                    out_ptr[out_base_idx_2 + 0] = sum0_2 + bias0_2;
+                    out_ptr[out_base_idx_2 + 1] = sum1_2 + bias1_2;
+
+                    int out_base_idx_3 = b_idx * out_stride_b + (co_idx + 3) * out_stride_co +
+                                         lo_idx * out_stride_lo;
+                    out_ptr[out_base_idx_3 + 0] = sum0_3 + bias0_3;
+                    out_ptr[out_base_idx_3 + 1] = sum1_3 + bias1_3;
+                }
+            }
+        }
+
+        if (CO % 4 != 0) {
+            for (int b_idx = 0; b_idx < B; b_idx++) {
+                for (int co_idx = CO - (CO % 4); co_idx < CO; co_idx++) {
+                    float bias0 = bias_ptr[0 * bias_stride_n + co_idx];
+                    float bias1 = bias_ptr[1 * bias_stride_n + co_idx];
+
+                    for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                        float sum0 = 0;
+                        float sum1 = 0;
+                        int k_start =
+                            std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+                        int k_end =
+                            std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+                        for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                            for (int k_idx = k_start; k_idx < k_end; k_idx++) {
+                                int li_idx = lo_idx * stride + k_idx * dilation - padding;
+                                float a0, a1, b0, b1;
+
+                                int a_base_idx = b_idx * x_stride_b + ci_idx * x_stride_ci +
+                                                 li_idx * x_stride_li;
+                                a0 = x_ptr[a_base_idx + 0];
+                                a1 = x_ptr[a_base_idx + 1];
+
+                                int b_base_idx =
+                                    co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                                b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                                b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                                sum0 += a0 * b0 + g1 * a1 * b1;
+                                sum1 += a0 * b1 + a1 * b0;
+                            }
+                        }
+                        int out_base_idx =
+                            b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
+                        out_ptr[out_base_idx + 0] = sum0 + bias0;
+                        out_ptr[out_base_idx + 1] = sum1 + bias1;
+                    }
+                }
+            }
+        }
+    }
+}
+
+void _clifford_conv_1d_forward_unrolling_4co_2k(const int B, const int CI, const int LI,
+                                                const int N, const int CO, const int LO,
+                                                const int K, const int stride, const int padding,
+                                                const int dilation, const int groups,
+                                                const float *x_ptr, const float *w_ptr,
+                                                const float *g_ptr, const float *bias_ptr,
+                                                float *kernel_ptr, float *out_ptr) {
+    const int x_stride_li = N;
+    const int x_stride_ci = N * LI;
+    const int x_stride_b = N * LI * CI;
+
+    const int w_stride_ci = K;
+    const int w_stride_co = K * CI;
+    const int w_stride_n = K * CI * CO;
+
+    const int bias_stride_n = CO;
+
+    const int out_stride_lo = N;
+    const int out_stride_co = N * LO;
+    const int out_stride_b = N * LO * CO;
+
+    float g1 = g_ptr[0];
+
+    for (int b_idx = 0; b_idx < B; b_idx++) {
+        for (int co_idx = 0; co_idx < CO - 3; co_idx += 4) {
+            // IDEA: one idea to speed up null pointer case is just to have else if and have two
+            // copies of this func
+            float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+
+            float bias0_1 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx + 1];
+            float bias1_1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx + 1];
+
+            float bias0_2 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx + 2];
+            float bias1_2 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx + 2];
+
+            float bias0_3 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx + 3];
+            float bias1_3 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx + 3];
+
+            for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                float sum0 = 0;
+                float sum1 = 0;
+                float sum0_1 = 0.0f;
+                float sum1_1 = 0.0f;
+                float sum0_2 = 0.0f;
+                float sum1_2 = 0.0f;
+                float sum0_3 = 0.0f;
+                float sum1_3 = 0.0f;
+
+                int k_start = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+                int k_end = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+                for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                    for (int k_idx = k_start; k_idx < k_end - 1; k_idx += 2) {
+                        int li_idx = lo_idx * stride + k_idx * dilation - padding;
+
+                        int a_base_idx =
+                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                        float a0 = x_ptr[a_base_idx + 0];
+                        float a1 = x_ptr[a_base_idx + 1];
+
+                        int a_base_idx_1 =
+                            b_idx * x_stride_b + ci_idx * x_stride_ci + (li_idx + 1) * x_stride_li;
+                        float a0_1 = x_ptr[a_base_idx_1 + 0];
+                        float a1_1 = x_ptr[a_base_idx_1 + 1];
+
+                        int b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                        float b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                        float b00 = w_ptr[0 * w_stride_n + b_base_idx + 1];
+                        float b11 = w_ptr[1 * w_stride_n + b_base_idx + 1];
+                        sum0 += a0 * b0 + g1 * a1 * b1 + a0_1 * b00 + g1 * a1_1 * b11;
+                        sum1 += a0 * b1 + a1 * b0 + a0_1 * b11 + a1_1 * b00;
+
+                        int b_base_idx_1 =
+                            (co_idx + 1) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_1 = w_ptr[0 * w_stride_n + b_base_idx_1];
+                        float b1_1 = w_ptr[1 * w_stride_n + b_base_idx_1];
+                        float b00_1 = w_ptr[0 * w_stride_n + b_base_idx_1 + 1];
+                        float b11_1 = w_ptr[1 * w_stride_n + b_base_idx_1 + 1];
+                        sum0_1 += a0 * b0_1 + g1 * a1 * b1_1 + a0_1 * b00_1 + g1 * a1_1 * b11_1;
+                        sum1_1 += a0 * b1_1 + a1 * b0_1 + a0_1 * b11_1 + a1_1 * b00_1;
+
+                        int b_base_idx_2 =
+                            (co_idx + 2) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_2 = w_ptr[0 * w_stride_n + b_base_idx_2];
+                        float b1_2 = w_ptr[1 * w_stride_n + b_base_idx_2];
+                        float b00_2 = w_ptr[0 * w_stride_n + b_base_idx_2 + 1];
+                        float b11_2 = w_ptr[1 * w_stride_n + b_base_idx_2 + 1];
+                        sum0_2 += a0 * b0_2 + g1 * a1 * b1_2 + a0_1 * b00_2 + g1 * a1_1 * b11_2;
+                        sum1_2 += a0 * b1_2 + a1 * b0_2 + a0_1 * b11_2 + a1_1 * b00_2;
+
+                        int b_base_idx_3 =
+                            (co_idx + 3) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_3 = w_ptr[0 * w_stride_n + b_base_idx_3];
+                        float b1_3 = w_ptr[1 * w_stride_n + b_base_idx_3];
+                        float b00_3 = w_ptr[0 * w_stride_n + b_base_idx_3 + 1];
+                        float b11_3 = w_ptr[1 * w_stride_n + b_base_idx_3 + 1];
+                        sum0_3 += a0 * b0_3 + g1 * a1 * b1_3 + a0_1 * b00_3 + g1 * a1_1 * b11_3;
+                        sum1_3 += a0 * b1_3 + a1 * b0_3 + a0_1 * b11_3 + a1_1 * b00_3;
+                    }
+
+                    if ((k_end - k_start) % 2 != 0) {
+                        int k_idx = k_end - 1;
+                        int li_idx = lo_idx * stride + k_idx * dilation - padding;
+
+                        int a_base_idx =
+                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                        float a0 = x_ptr[a_base_idx + 0];
+                        float a1 = x_ptr[a_base_idx + 1];
+
+                        int b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                        float b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                        sum0 += a0 * b0 + g1 * a1 * b1;
+                        sum1 += a0 * b1 + a1 * b0;
+
+                        int b_base_idx_1 =
+                            (co_idx + 1) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_1 = w_ptr[0 * w_stride_n + b_base_idx_1];
+                        float b1_1 = w_ptr[1 * w_stride_n + b_base_idx_1];
+                        sum0_1 += a0 * b0_1 + g1 * a1 * b1_1;
+                        sum1_1 += a0 * b1_1 + a1 * b0_1;
+
+                        int b_base_idx_2 =
+                            (co_idx + 2) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_2 = w_ptr[0 * w_stride_n + b_base_idx_2];
+                        float b1_2 = w_ptr[1 * w_stride_n + b_base_idx_2];
+                        sum0_2 += a0 * b0_2 + g1 * a1 * b1_2;
+                        sum1_2 += a0 * b1_2 + a1 * b0_2;
+
+                        int b_base_idx_3 =
+                            (co_idx + 3) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_3 = w_ptr[0 * w_stride_n + b_base_idx_3];
+                        float b1_3 = w_ptr[1 * w_stride_n + b_base_idx_3];
+                        sum0_3 += a0 * b0_3 + g1 * a1 * b1_3;
+                        sum1_3 += a0 * b1_3 + a1 * b0_3;
+                    }
+                }
+                int out_base_idx =
+                    b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx + 0] = sum0 + bias0;
+                out_ptr[out_base_idx + 1] = sum1 + bias1;
+
+                int out_base_idx_1 =
+                    b_idx * out_stride_b + (co_idx + 1) * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx_1 + 0] = sum0_1 + bias0_1;
+                out_ptr[out_base_idx_1 + 1] = sum1_1 + bias1_1;
+
+                int out_base_idx_2 =
+                    b_idx * out_stride_b + (co_idx + 2) * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx_2 + 0] = sum0_2 + bias0_2;
+                out_ptr[out_base_idx_2 + 1] = sum1_2 + bias1_2;
+
+                int out_base_idx_3 =
+                    b_idx * out_stride_b + (co_idx + 3) * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx_3 + 0] = sum0_3 + bias0_3;
+                out_ptr[out_base_idx_3 + 1] = sum1_3 + bias1_3;
+            }
+        }
+    }
+
+    if (CO % 4 != 0) {
+        for (int b_idx = 0; b_idx < B; b_idx++) {
+            for (int co_idx = CO - (CO % 4); co_idx < CO; co_idx++) {
+                float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+                float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+
+                for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                    float sum0 = 0;
+                    float sum1 = 0;
+                    int k_start =
+                        std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+                    int k_end =
+                        std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+                    for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                        for (int k_idx = k_start; k_idx < k_end; k_idx++) {
+                            int li_idx = lo_idx * stride + k_idx * dilation - padding;
+                            float a0, a1, b0, b1;
+
+                            int a_base_idx =
+                                b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                            a0 = x_ptr[a_base_idx + 0];
+                            a1 = x_ptr[a_base_idx + 1];
+
+                            int b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                            b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                            b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                            sum0 += a0 * b0 + g1 * a1 * b1;
+                            sum1 += a0 * b1 + a1 * b0;
+                        }
+                    }
+                    int out_base_idx =
+                        b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
+                    out_ptr[out_base_idx + 0] = sum0 + bias0;
+                    out_ptr[out_base_idx + 1] = sum1 + bias1;
+                }
+            }
+        }
+    }
+}
+
+void _clifford_conv_1d_forward_unrolling_8co(const int B, const int CI, const int LI, const int N,
+                                             const int CO, const int LO, const int K,
+                                             const int stride, const int padding,
+                                             const int dilation, const int groups,
+                                             const float *x_ptr, const float *w_ptr,
+                                             const float *g_ptr, const float *bias_ptr,
+                                             float *kernel_ptr, float *out_ptr) {
+    const int x_stride_li = N;
+    const int x_stride_ci = N * LI;
+    const int x_stride_b = N * LI * CI;
+
+    const int w_stride_ci = K;
+    const int w_stride_co = K * CI;
+    const int w_stride_n = K * CI * CO;
+
+    const int bias_stride_n = CO;
+
+    const int out_stride_lo = N;
+    const int out_stride_co = N * LO;
+    const int out_stride_b = N * LO * CO;
+
+    float g1 = g_ptr[0];
+
+    for (int b_idx = 0; b_idx < B; b_idx++) {
+        for (int co_idx = 0; co_idx < CO - 7; co_idx += 8) {
+            // IDEA: one idea to speed up null pointer case is just to have else if and have two
+            // copies of this func
+            float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+
+            float bias0_1 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx + 1];
+            float bias1_1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx + 1];
+
+            float bias0_2 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx + 2];
+            float bias1_2 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx + 2];
+
+            float bias0_3 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx + 3];
+            float bias1_3 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx + 3];
+
+            float bias0_4 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx + 4];
+            float bias1_4 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx + 4];
+
+            float bias0_5 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx + 5];
+            float bias1_5 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx + 5];
+
+            float bias0_6 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx + 6];
+            float bias1_6 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx + 6];
+
+            float bias0_7 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx + 7];
+            float bias1_7 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx + 7];
+
+            for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                float sum0 = 0;
+                float sum1 = 0;
+                float sum0_1 = 0.0f;
+                float sum1_1 = 0.0f;
+                float sum0_2 = 0.0f;
+                float sum1_2 = 0.0f;
+                float sum0_3 = 0.0f;
+                float sum1_3 = 0.0f;
+                float sum0_4 = 0.0f;
+                float sum1_4 = 0.0f;
+                float sum0_5 = 0.0f;
+                float sum1_5 = 0.0f;
+                float sum0_6 = 0.0f;
+                float sum1_6 = 0.0f;
+                float sum0_7 = 0.0f;
+                float sum1_7 = 0.0f;
+
+                int k_start = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+                int k_end = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+                for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                    for (int k_idx = k_start; k_idx < k_end; k_idx++) {
+                        int li_idx = lo_idx * stride + k_idx * dilation - padding;
+
+                        int a_base_idx =
+                            b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                        float a0 = x_ptr[a_base_idx + 0];
+                        float a1 = x_ptr[a_base_idx + 1];
+
+                        int b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                        float b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                        sum0 += a0 * b0 + g1 * a1 * b1;
+                        sum1 += a0 * b1 + a1 * b0;
+
+                        int b_base_idx_1 =
+                            (co_idx + 1) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_1 = w_ptr[0 * w_stride_n + b_base_idx_1];
+                        float b1_1 = w_ptr[1 * w_stride_n + b_base_idx_1];
+                        sum0_1 += a0 * b0_1 + g1 * a1 * b1_1;
+                        sum1_1 += a0 * b1_1 + a1 * b0_1;
+
+                        int b_base_idx_2 =
+                            (co_idx + 2) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_2 = w_ptr[0 * w_stride_n + b_base_idx_2];
+                        float b1_2 = w_ptr[1 * w_stride_n + b_base_idx_2];
+                        sum0_2 += a0 * b0_2 + g1 * a1 * b1_2;
+                        sum1_2 += a0 * b1_2 + a1 * b0_2;
+
+                        int b_base_idx_3 =
+                            (co_idx + 3) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_3 = w_ptr[0 * w_stride_n + b_base_idx_3];
+                        float b1_3 = w_ptr[1 * w_stride_n + b_base_idx_3];
+                        sum0_3 += a0 * b0_3 + g1 * a1 * b1_3;
+                        sum1_3 += a0 * b1_3 + a1 * b0_3;
+
+                        int b_base_idx_4 =
+                            (co_idx + 4) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_4 = w_ptr[0 * w_stride_n + b_base_idx_4];
+                        float b1_4 = w_ptr[1 * w_stride_n + b_base_idx_4];
+                        sum0_4 += a0 * b0_4 + g1 * a1 * b1_4;
+                        sum1_4 += a0 * b1_4 + a1 * b0_4;
+
+                        int b_base_idx_5 =
+                            (co_idx + 5) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_5 = w_ptr[0 * w_stride_n + b_base_idx_5];
+                        float b1_5 = w_ptr[1 * w_stride_n + b_base_idx_5];
+                        sum0_5 += a0 * b0_5 + g1 * a1 * b1_5;
+                        sum1_5 += a0 * b1_5 + a1 * b0_5;
+
+                        int b_base_idx_6 =
+                            (co_idx + 6) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_6 = w_ptr[0 * w_stride_n + b_base_idx_6];
+                        float b1_6 = w_ptr[1 * w_stride_n + b_base_idx_6];
+                        sum0_6 += a0 * b0_6 + g1 * a1 * b1_6;
+                        sum1_6 += a0 * b1_6 + a1 * b0_6;
+
+                        int b_base_idx_7 =
+                            (co_idx + 7) * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                        float b0_7 = w_ptr[0 * w_stride_n + b_base_idx_7];
+                        float b1_7 = w_ptr[1 * w_stride_n + b_base_idx_7];
+                        sum0_7 += a0 * b0_7 + g1 * a1 * b1_7;
+                        sum1_7 += a0 * b1_7 + a1 * b0_7;
+                    }
+                }
+                int out_base_idx =
+                    b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx + 0] = sum0 + bias0;
+                out_ptr[out_base_idx + 1] = sum1 + bias1;
+
+                int out_base_idx_1 =
+                    b_idx * out_stride_b + (co_idx + 1) * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx_1 + 0] = sum0_1 + bias0_1;
+                out_ptr[out_base_idx_1 + 1] = sum1_1 + bias1_1;
+
+                int out_base_idx_2 =
+                    b_idx * out_stride_b + (co_idx + 2) * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx_2 + 0] = sum0_2 + bias0_2;
+                out_ptr[out_base_idx_2 + 1] = sum1_2 + bias1_2;
+
+                int out_base_idx_3 =
+                    b_idx * out_stride_b + (co_idx + 3) * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx_3 + 0] = sum0_3 + bias0_3;
+                out_ptr[out_base_idx_3 + 1] = sum1_3 + bias1_3;
+
+                int out_base_idx_4 =
+                    b_idx * out_stride_b + (co_idx + 4) * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx_4 + 0] = sum0_4 + bias0_4;
+                out_ptr[out_base_idx_4 + 1] = sum1_4 + bias1_4;
+
+                int out_base_idx_5 =
+                    b_idx * out_stride_b + (co_idx + 5) * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx_5 + 0] = sum0_5 + bias0_5;
+                out_ptr[out_base_idx_5 + 1] = sum1_5 + bias1_5;
+
+                int out_base_idx_6 =
+                    b_idx * out_stride_b + (co_idx + 6) * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx_6 + 0] = sum0_6 + bias0_6;
+                out_ptr[out_base_idx_6 + 1] = sum1_6 + bias1_6;
+
+                int out_base_idx_7 =
+                    b_idx * out_stride_b + (co_idx + 7) * out_stride_co + lo_idx * out_stride_lo;
+                out_ptr[out_base_idx_7 + 0] = sum0_7 + bias0_7;
+                out_ptr[out_base_idx_7 + 1] = sum1_7 + bias1_7;
+            }
+        }
+    }
+
+    if (CO % 8 != 0) {
+        for (int b_idx = 0; b_idx < B; b_idx++) {
+            for (int co_idx = CO - (CO % 8); co_idx < CO; co_idx++) {
+                float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+                float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+
+                for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                    float sum0 = 0;
+                    float sum1 = 0;
+                    int k_start =
+                        std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+                    int k_end =
+                        std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+                    for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                        for (int k_idx = k_start; k_idx < k_end; k_idx++) {
+                            int li_idx = lo_idx * stride + k_idx * dilation - padding;
+                            float a0, a1, b0, b1;
+
+                            int a_base_idx =
+                                b_idx * x_stride_b + ci_idx * x_stride_ci + li_idx * x_stride_li;
+                            a0 = x_ptr[a_base_idx + 0];
+                            a1 = x_ptr[a_base_idx + 1];
+
+                            int b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci + k_idx;
+                            b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                            b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                            sum0 += a0 * b0 + g1 * a1 * b1;
+                            sum1 += a0 * b1 + a1 * b0;
+                        }
+                    }
+                    int out_base_idx =
+                        b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
+                    out_ptr[out_base_idx + 0] = sum0 + bias0;
+                    out_ptr[out_base_idx + 1] = sum1 + bias1;
+                }
+            }
+        }
+    }
+}
+
+void _clifford_conv_1d_forward_first_optimization_mem(
+    const int B, const int CI, const int LI, const int N, const int CO, const int LO, const int K,
+    const int stride, const int padding, const int dilation, const int groups, const float *x_ptr,
+    const float *w_ptr, const float *g_ptr, const float *bias_ptr, float *kernel_ptr,
+    float *out_ptr) {
+    const int x_stride_li = N;
+    const int x_stride_ci = N * LI;
+    const int x_stride_b = N * LI * CI;
+
+    const int w_stride_ci = K;
+    const int w_stride_co = K * CI;
+    const int w_stride_n = K * CI * CO;
+
+    const int bias_stride_n = CO;
+
+    const int out_stride_lo = N;
+    const int out_stride_co = N * LO;
+    const int out_stride_b = N * LO * CO;
+
+    float g1 = g_ptr[0];
+
+    // Uncomment for free debug prints :)
+    // std::cout << "B: " << B << std::endl;
+    // std::cout << "CI: " << CI << std::endl;
+    // std::cout << "LI: " << LI << std::endl;
+    // std::cout << "N: " << N << std::endl;
+    // std::cout << "CO: " << CO << std::endl;
+    // std::cout << "LO: " << LO << std::endl;
+    // std::cout << "K: " << K << std::endl;
+    // std::cout << "stride: " << stride << std::endl;
+    // std::cout << "padding: " << padding << std::endl;
+    // std::cout << "dilation: " << dilation << std::endl;
+    // std::cout << "groups: " << groups << std::endl;
+
+    alignas(64) int k_start[LO];
+    alignas(64) int k_end[LO];
+
+    /**
+     * @brief I tried to apply this change to the unrolled ones, but it is not significant, probably
+     * you get some cache miss / register conflict later
+     *
+     */
+    for (int lo_idx = 0; lo_idx < LO - 7; lo_idx += 8) {
+        k_start[lo_idx] = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+        k_end[lo_idx] = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+        k_start[lo_idx + 1] =
+            std::max(0, (padding - (lo_idx + 1) * stride + dilation - 1) / dilation);
+        k_end[lo_idx + 1] =
+            std::min(K, (LI + padding - (lo_idx + 1) * stride + dilation - 1) / dilation);
+        k_start[lo_idx + 2] =
+            std::max(0, (padding - (lo_idx + 2) * stride + dilation - 1) / dilation);
+        k_end[lo_idx + 2] =
+            std::min(K, (LI + padding - (lo_idx + 2) * stride + dilation - 1) / dilation);
+        k_start[lo_idx + 3] =
+            std::max(0, (padding - (lo_idx + 3) * stride + dilation - 1) / dilation);
+        k_end[lo_idx + 3] =
+            std::min(K, (LI + padding - (lo_idx + 3) * stride + dilation - 1) / dilation);
+        k_start[lo_idx + 4] =
+            std::max(0, (padding - (lo_idx + 4) * stride + dilation - 1) / dilation);
+        k_end[lo_idx + 4] =
+            std::min(K, (LI + padding - (lo_idx + 4) * stride + dilation - 1) / dilation);
+        k_start[lo_idx + 5] =
+            std::max(0, (padding - (lo_idx + 5) * stride + dilation - 1) / dilation);
+        k_end[lo_idx + 5] =
+            std::min(K, (LI + padding - (lo_idx + 5) * stride + dilation - 1) / dilation);
+        k_start[lo_idx + 6] =
+            std::max(0, (padding - (lo_idx + 6) * stride + dilation - 1) / dilation);
+        k_end[lo_idx + 6] =
+            std::min(K, (LI + padding - (lo_idx + 6) * stride + dilation - 1) / dilation);
+        k_start[lo_idx + 7] =
+            std::max(0, (padding - (lo_idx + 7) * stride + dilation - 1) / dilation);
+        k_end[lo_idx + 7] =
+            std::min(K, (LI + padding - (lo_idx + 7) * stride + dilation - 1) / dilation);
+    }
+
+    for (int lo_idx = LO - 7; lo_idx < LO; lo_idx++) {
+        k_start[lo_idx] = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
+        k_end[lo_idx] = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
+    }
+
+    for (int b_idx = 0; b_idx < B; b_idx++) {
+        for (int co_idx = 0; co_idx < CO; co_idx++) {
+            float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+            for (int lo_idx = 0; lo_idx < LO; lo_idx++) {
+                float sum0 = 0;
+                float sum1 = 0;
+                // std::cout << padding - lo_idx * stride + dilation - 1 << std::endl;
+
+                // max and min are used to move if outside the inner loops, they are computed so
+                // that the values of start and end are correct.
+                for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                    for (int k_idx = k_start[lo_idx]; k_idx < k_end[lo_idx]; k_idx++) {
                         int li_idx = lo_idx * stride + k_idx * dilation - padding;
                         float a0, a1, b0, b1;
 
@@ -633,9 +1704,9 @@ void _clifford_conv_1d_forward(const int B, const int CI, const int LI, const in
                                const int dilation, const int groups, const float *x_ptr,
                                const float *w_ptr, const float *g_ptr, const float *bias_ptr,
                                float *kernel_ptr, float *out_ptr) {
-    _clifford_conv_1d_forward_unrolling_2b(B, CI, LI, N, CO, LO, K, stride, padding, dilation,
-                                           groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr,
-                                           out_ptr);
+    _clifford_conv_1d_forward_unrolling_4co(B, CI, LI, N, CO, LO, K, stride, padding, dilation,
+                                            groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr,
+                                            out_ptr);
 }
 
 std::map<std::string, f_signature_clifford_conv_1d_forward> map_clifford_conv_1d_forward = {
@@ -644,4 +1715,8 @@ std::map<std::string, f_signature_clifford_conv_1d_forward> map_clifford_conv_1d
     {"unrolling_2b", _clifford_conv_1d_forward_unrolling_2b},
     {"unrolling_2ci", _clifford_conv_1d_forward_unrolling_2ci},
     {"unrolling_2b_2ci", _clifford_conv_1d_forward_unrolling_2b_2ci},
-};
+    {"unrolling_2co", _clifford_conv_1d_forward_unrolling_2co},
+    {"unrolling_4co", _clifford_conv_1d_forward_unrolling_4co},
+    {"unrolling_8co", _clifford_conv_1d_forward_unrolling_8co},  // same speed as 2
+    // but slower than the best so ignore this
+    {"first_optimization_mem", _clifford_conv_1d_forward_first_optimization_mem}};
