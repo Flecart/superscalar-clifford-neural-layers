@@ -5,7 +5,7 @@ from pathlib import Path
 
 # debug_compile_args = ["-g", "-O0", "-fno-omit-frame-pointer"]
 # debug_link_args = ["-fsanitize=address"]
-compile_args = ["-O3", "-march=native", "-ffast-math", "-fno-tree-vectorize"]
+compile_args = ["-O3", "-march=native", "-ffast-math", "-fno-tree-vectorize", "-mfma"]
 benchmark_compile_args = []
 if platform.system() == "Darwin" and platform.machine() == "arm64":
     benchmark_compile_args = ["-DPMU"]  # Enable PMU (only on mac M architecture)
@@ -17,7 +17,7 @@ if platform.system() == "Linux":
         if "clang" in compiler:
             compile_args += ["-fno-slp-vectorize"]
 else:
-    compile_args = ["-O3", "-march=native", "-ffast-math", "-fno-tree-vectorize"]
+    compile_args = ["-O3", "-march=native", "-ffast-math", "-fno-tree-vectorize", ""]
 
 base_dir = Path("src", "cliffordlayers-backend", "src")
 include_dir = [str(Path("src", "cliffordlayers-backend", "include").resolve())]

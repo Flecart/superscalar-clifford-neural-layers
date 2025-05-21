@@ -14,7 +14,7 @@ def get_git_commit_hash() -> str:
     return commit_hash
 
 
-def generate_full_report(results: Results, output_filepath: Optional[str] = None) -> None:
+def generate_single_report(results: Results, output_filepath: str, speedup=True) -> None:
     """
     Generate a full report with all performance plots in a single PDF or PNG file.
     Each page contains two columns of plots.
@@ -28,6 +28,53 @@ def generate_full_report(results: Results, output_filepath: Optional[str] = None
     """
     # Extract data from results
     performance_data = results.results
+    if speedup:
+        performance_data = results.to_speedup()
+
+    # Plot each performance curve in a separate figure
+    for name, sub_dict in performance_data.items():
+        plt.figure(figsize=(20, 10))  # Create a new figure for each plot
+
+        # Plot each line for the second-level dictionary
+        for sub_name, list_result in sub_dict.items():
+            performance_array = np.array(list_result)
+            n_values = np.array(results.config.n[name])
+            plt.plot(n_values, performance_array, marker="o", linestyle="-", label=sub_name)
+
+        plt.title(name, fontsize=20, loc="left")
+        plt.xlabel(r"$n = \text{input size}$")
+        plt.xticks(n_values)
+        if results.results_type == ResultsType.PERFORMANCE:
+            plt.ylabel("Performance\n(flops/cycle)", rotation=0, labelpad=25, fontsize=12)
+        else:
+            plt.ylabel("Runtime\n(cycle)", rotation=0, labelpad=25, fontsize=12)
+
+        if results.results_type == ResultsType.PERFORMANCE:
+            plt.ylim(0, 5)
+
+        plt.grid(True)
+        plt.legend(fontsize=10)  # Add a legend to distinguish lines
+
+        plt.savefig(f"{output_filepath}_{name}.png")
+        plt.close()
+
+
+def generate_full_report(results: Results, output_filepath: Optional[str] = None, speedup=True) -> None:
+    """
+    Generate a full report with all performance plots in a single PDF or PNG file.
+    Each page contains two columns of plots.
+
+    Args:
+        results (Results): The results object containing performance data and configuration.
+        output_filepath (str): The file path to save the report (PDF or PNG).
+
+    Returns:
+        None
+    """
+    # Extract data from results
+    performance_data = results.results
+    if speedup:
+        performance_data = results.to_speedup()
 
     # Determine the number of plots and layout
     num_plots = len(performance_data)

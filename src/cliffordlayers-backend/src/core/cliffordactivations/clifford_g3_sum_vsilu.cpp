@@ -1,7 +1,7 @@
 #include "cliffordactivations.h"
 
 
-void _clifford_g3_sum_vsilu_current_test(const float *input, float *output,
+void _clifford_g3_sum_vsilu_unrolling(const float *input, float *output,
                                                int total_elements, int last_dim_size) {
     long long outer_elements = total_elements / last_dim_size;
     for (long long i = 0; i < outer_elements; ++i) {
@@ -90,5 +90,5 @@ void _clifford_g3_sum_vsilu(const float *input, float *output, int total_element
 std::map<std::string, f_activation> map_clifford_g3_sum_vsilu = {
     {"baseline", _clifford_g3_sum_vsilu_baseline},
     {"first optimization", _clifford_g3_sum_vsilu_first_optimization},
-    {"current test", _clifford_g3_sum_vsilu_current_test},
+    {"unrolling", _clifford_g3_sum_vsilu_unrolling},
 };

@@ -1,7 +1,7 @@
 import yaml
 import argparse
 import torch  # noqa: F401
-from performance_plot import generate_full_report
+from performance_plot import generate_full_report, generate_single_report
 from config import FUNCTIONS_VERSION
 from datatypes import Config, ResultsType
 from benchmark import benchmark_config
@@ -66,4 +66,7 @@ if __name__ == "__main__":
             print(", ".join([f"{n}: {v:.2f}x" for n, v in zip(config.n[fun], val)]))
 
     if not args.plot:
-        generate_full_report(results)
+        if args.save:
+            generate_single_report(results, args.save)
+        else:
+            generate_full_report(results)
