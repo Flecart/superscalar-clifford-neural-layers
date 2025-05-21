@@ -10,23 +10,30 @@
 #include <array>
 #include <functional>
 
+
+typedef struct DataCreation{
+    std::function<void()> cleanup;
+    std::function<void()> benchmark;
+    long long bytes_created;
+} DataCreation;
+
 void fill_vector(float *x, int n);
 
 float *create_rand_vector(int total_elements);
 
-std::array<std::function<void()>, 2> data_activation_linear(int n, f_activation_linear call_fun);
+DataCreation data_activation_linear(int n, f_activation_linear call_fun);
 
-std::array<std::function<void()>, 2> data_activation(int n, f_activation call_fun);
+DataCreation data_activation(int n, f_activation call_fun);
 
-std::array<std::function<void()>,2>  data_linear(int n,int N,f_linear call_fun) ;
+DataCreation data_linear(int n,int N,f_linear call_fun) ;
 
-std::array<std::function<void()>, 2> data_conv_1d_forward(int n, f_signature_clifford_conv_1d_forward call_fun);
+DataCreation data_conv_1d_forward(int n, f_signature_clifford_conv_1d_forward call_fun);
 
-std::array<std::function<void()>, 2> data_conv_2d_forward(int n, f_signature_clifford_conv_2d_forward call_fun);
+DataCreation data_conv_2d_forward(int n, f_signature_clifford_conv_2d_forward call_fun);
 
-std::array<std::function<void()>, 2> data_conv_3d_forward(int n, f_signature_clifford_conv_3d_forward call_fun);
+DataCreation data_conv_3d_forward(int n, f_signature_clifford_conv_3d_forward call_fun);
 
-std::array<std::function<void()>, 2> data_conv_clifford_g3_conv_forward(int n, f_signature_clifford_g3_conv_2d_forward call_fun);
+DataCreation data_conv_clifford_g3_conv_forward(int n, f_signature_clifford_g3_conv_2d_forward call_fun);
 
-std::array<std::function<void()>, 2> data_conv_clifford_g3_conv_trans_forward(int n, f_signature_clifford_g3_conv_2d_forward call_fun);
+DataCreation data_conv_clifford_g3_conv_trans_forward(int n, f_signature_clifford_g3_conv_2d_forward call_fun);
 #endif // DATA_CREATION_H

@@ -1,10 +1,14 @@
 import yaml
+import os
 import argparse
 import torch  # noqa: F401
-from performance_plot import generate_full_report, generate_single_report
+from performance_plot import generate_full_report, generate_single_report, roofline_plot
 from config import FUNCTIONS_VERSION
-from datatypes import Config, ResultsType
+from datatypes import Config, Results
 from benchmark import benchmark_config
+from pathlib import Path
+from datetime import datetime
+from flops_counting import flops_analyze_save
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Benchmarking script for Clifford Layers.")
@@ -15,10 +19,20 @@ if __name__ == "__main__":
     parser.add_argument("--config", type=str, default="benchmark/config.yaml", help="config file for the run")
     parser.add_argument(
         "--plot",
-        nargs="?",
-        const=True,
-        default=False,
-        help="Generate a performance plot after benchmarking. If a path is provided, store the path.",
+        action="store_true",
+        help="Generate a performance plot after benchmarking.",
+    )
+    parser.add_argument(
+        "--rplot",
+        action="store_true",
+        help="Generate a roofline model plot after benchmarking.",
+    )
+    parser.add_argument("--save-result", type=str, help="Save the results in the results/{username} subdirectory")
+    parser.add_argument("--load-result", type=str, help="Load the results in the results/{username} subdirectory")
+    parser.add_argument(
+        "--analyze-flops",
+        action="store_true",
+        help="Write the file flops analyze, so can be use by other to plot the roofline.",
     )
     parser.add_argument(
         "--save",
@@ -27,8 +41,6 @@ if __name__ == "__main__":
         type=str,
         help="Save the performance plot to the specified path.",
     )
-    parser.add_argument("--performance", action="store_true", help="Performance plot")
-    parser.add_argument("--runtime", action="store_true", help="Performance plot")
     args = parser.parse_args()
 
     with open(args.config) as file:
@@ -46,18 +58,19 @@ if __name__ == "__main__":
         for val in to_del:
             del config.n[val]
 
-    if args.performance:
-        config.result_type = ResultsType.PERFORMANCE
+    results = None
+    if args.load_result:
+        load_path = Path(f"benchmark/results/{os.getlogin()}/{args.load_result}.json")
+        if load_path.exists():
+            results = Results.parse_file(load_path)
+        else:
+            raise FileNotFoundError(f"Results file not found at {load_path}")
+    else:
+        results = benchmark_config(config).to_median_result()
 
-    if args.runtime:
-        config.result_type = ResultsType.RUNTIME
+    if args.analyze_flops:
+        flops_analyze_save(results)
 
-    results = benchmark_config(config).to_median_result()
-
-    if config.result_type == ResultsType.PERFORMANCE:
-        results = results.from_performance_to_runtime()
-
-    print("Results:")
     for fun, res in results.to_speedup().items():
         print(fun, end=" :\n")
         for version, val in res.items():
@@ -65,8 +78,19 @@ if __name__ == "__main__":
             print(" " * max((30 - len(f"- {version} : "), 0)), end="")
             print(", ".join([f"{n}: {v:.2f}x" for n, v in zip(config.n[fun], val)]))
 
-    if not args.plot:
+    if args.save_result:
+        save_path = Path(f"benchmark/results/{os.getlogin()}/{args.save_result}.json")
+        save_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(save_path, "w") as f:
+            f.write(results.model_dump_json())
+    if args.plot:
         if args.save:
             generate_single_report(results, args.save)
         else:
             generate_full_report(results)
+
+    if args.rplot:
+        if args.save:
+            roofline_plot(results, args.save)
+        else:
+            roofline_plot(results)

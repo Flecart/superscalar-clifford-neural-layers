@@ -1,16 +1,14 @@
-_0: &reallylow [4, 8]
-_1: &low [16, 32, 64]
-_2: &mid [64, 128, 256]
-_3: &high [512, 1024, 2048]
-# _2: &high [1000]
-burn_in_steps: 100
-runs: 100
-result_type: "Runtime"
+_0: &reallylow [1, 2, 4, 8]
+_1: &low [4, 8, 16, 32, 64]
+_2: &mid [16, 32, 64, 128, 256]
+_3: &high [64, 128, 256, 512, 1024, 2048]
+burn_in_steps: 10
+runs: 10
 debug: False
 n:
-  clifford_g3_linear_vsilu: *mid
-  clifford_g3_mean_vsilu: *high
   clifford_g3_sum_vsilu: *high
+  clifford_g3_mean_vsilu: *high
+  clifford_g3_linear_vsilu: *low
   clifford_linear_1d_forward: *mid
   clifford_linear_2d_forward: *mid
   clifford_linear_3d_forward: *low

@@ -17,23 +17,28 @@ float *create_rand_vector(int total_elements) {
     return output;
 }
 
-std::array<std::function<void()>, 2> data_activation(int n, f_activation call_fun) {
+DataCreation data_activation(int n, f_activation call_fun) {
     const int total_elements = n * n;
     const int last_dim_size = n;
     float *input = create_rand_vector(total_elements);
     float *output = create_rand_vector(total_elements);
+
     auto fun = [=]() { call_fun(input, output, total_elements, last_dim_size); };
-    return {fun, [=]() {
-                free(input);
-                free(output);
-            }};
+    auto cleanup = [=]() {
+        free(input);
+        free(output);
+    };
+
+    long long bytes_created = 2 * total_elements * sizeof(float);
+
+    return {cleanup, fun, bytes_created};
 }
 
-std::array<std::function<void()>, 2> data_activation_linear(int n, f_activation_linear call_fun) {
+DataCreation data_activation_linear(int n, f_activation_linear call_fun) {
     const int batch_size = n;
     const int channel_size = n;
-    const int D = 10;
-    const int H = 10;
+    const int D = 20;
+    const int H = 20;
     const int C = 3;  // Hardcoded in the kernel
     size_t input_size = batch_size * channel_size * D * H * C;
     size_t weights_size = channel_size * C;
@@ -47,15 +52,19 @@ std::array<std::function<void()>, 2> data_activation_linear(int n, f_activation_
     auto fun = [=]() {
         call_fun(input, conv_weights, conv_bias, output, batch_size, channel_size, D, H);
     };
-    return {fun, [=]() {
-                free(input);
-                free(conv_weights);
-                free(conv_bias);
-                free(output);
-            }};
+    auto cleanup = [=]() {
+        free(input);
+        free(conv_weights);
+        free(conv_bias);
+        free(output);
+    };
+
+    long long bytes_created = (input_size + weights_size + bias_size + input_size) * sizeof(float);
+
+    return {cleanup, fun, bytes_created};
 }
 
-std::array<std::function<void()>, 2> data_linear(int n, int N, f_linear call_fun) {
+DataCreation data_linear(int n, int N, f_linear call_fun) {
     const int B = n;
     int I = 100;
     const int O = 100;
@@ -67,18 +76,21 @@ std::array<std::function<void()>, 2> data_linear(int n, int N, f_linear call_fun
     float *out_ptr = create_rand_vector(B * O * N);
 
     auto fun = [=]() { call_fun(B, I, N, O, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr); };
-    return {fun, [=]() {
-                free(x_ptr);
-                free(w_ptr);
-                free(g_ptr);
-                free(bias_ptr);
-                free(kernel_ptr);
-                free(out_ptr);
-            }};
+    auto cleanup = [=]() {
+        free(x_ptr);
+        free(w_ptr);
+        free(g_ptr);
+        free(bias_ptr);
+        free(kernel_ptr);
+        free(out_ptr);
+    };
+
+    long long bytes_created = (B * I * N + O * I * N + 1 + N * O + N * O * N * I + B * O * N) * sizeof(float);
+
+    return {cleanup, fun, bytes_created};
 }
 
-std::array<std::function<void()>, 2> data_conv_1d_forward(
-    int n, f_signature_clifford_conv_1d_forward call_fun) {
+DataCreation data_conv_1d_forward(int n, f_signature_clifford_conv_1d_forward call_fun) {
     const int B = n;
     const int CI = 8, LI = 100, N = 2, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1,
               groups = 1;
@@ -96,19 +108,23 @@ std::array<std::function<void()>, 2> data_conv_1d_forward(
         call_fun(B, CI, LI, N, CO, LO, K, stride, padding, dilation, groups, x_ptr, w_ptr, g_ptr,
                  bias_ptr, kernel_ptr, out_ptr);
     };
+    auto cleanup = [=]() {
+        free(x_ptr);
+        free(w_ptr);
+        free(g_ptr);
+        free(bias_ptr);
+        free(kernel_ptr);
+        free(out_ptr);
+    };
 
-    return {fun, [=]() {
-                free(x_ptr);
-                free(w_ptr);
-                free(g_ptr);
-                free(bias_ptr);
-                free(kernel_ptr);
-                free(out_ptr);
-            }};
+    long long bytes_created = (B * CI * LI * N + N * CO * CI * K / groups + 1 + N * CO +
+                               N * CO * N * CI * K / groups + B * CO * LO * N) *
+                              sizeof(float);
+
+    return {cleanup, fun, bytes_created};
 }
 
-std::array<std::function<void()>, 2> data_conv_2d_forward(
-    int n, f_signature_clifford_conv_2d_forward call_fun) {
+DataCreation data_conv_2d_forward(int n, f_signature_clifford_conv_2d_forward call_fun) {
     const int B = n;
     const int CI = 8, LI = 10, N = 4, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1,
               groups = 1;
@@ -126,19 +142,23 @@ std::array<std::function<void()>, 2> data_conv_2d_forward(
         call_fun(B, CI, LI, LI, N, CO, LO, LO, K, K, stride, stride, padding, padding, dilation,
                  dilation, groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
     };
+    auto cleanup = [=]() {
+        free(x_ptr);
+        free(w_ptr);
+        free(g_ptr);
+        free(bias_ptr);
+        free(kernel_ptr);
+        free(out_ptr);
+    };
 
-    return {fun, [=]() {
-                free(x_ptr);
-                free(w_ptr);
-                free(g_ptr);
-                free(bias_ptr);
-                free(kernel_ptr);
-                free(out_ptr);
-            }};
+    long long bytes_created = (B * CI * LI * LI * N + N * CO * CI * K * K / groups + 2 + N * CO +
+                               N * CO * N * CI * K * K / groups + B * CO * LO * LO * N) *
+                              sizeof(float);
+
+    return {cleanup, fun, bytes_created};
 }
 
-std::array<std::function<void()>, 2> data_conv_3d_forward(
-    int n, f_signature_clifford_conv_3d_forward call_fun) {
+DataCreation data_conv_3d_forward(int n, f_signature_clifford_conv_3d_forward call_fun) {
     const int B = n;
     const int CI = 8, LI = 10, N = 8, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1,
               groups = 1;
@@ -158,19 +178,24 @@ std::array<std::function<void()>, 2> data_conv_3d_forward(
                  padding, padding, dilation, dilation, dilation, groups, x_ptr, w_ptr, g_ptr,
                  bias_ptr, kernel_ptr, out_ptr);
     };
+    auto cleanup = [=]() {
+        free(x_ptr);
+        free(w_ptr);
+        free(g_ptr);
+        free(bias_ptr);
+        free(kernel_ptr);
+        free(out_ptr);
+    };
 
-    return {fun, [=]() {
-                free(x_ptr);
-                free(w_ptr);
-                free(g_ptr);
-                free(bias_ptr);
-                free(kernel_ptr);
-                free(out_ptr);
-            }};
+    long long bytes_created = (B * CI * LI * LI * LI * N + N * CO * CI * K * K * K / groups + 3 +
+                               N * CO + N * CO * N * CI * K * K * K / groups +
+                               B * CO * LO * LO * LO * N) *
+                              sizeof(float);
+
+    return {cleanup, fun, bytes_created};
 }
 
-std::array<std::function<void()>, 2> data_conv_clifford_g3_conv_forward(
-    int n, f_signature_clifford_g3_conv_2d_forward call_fun) {
+DataCreation data_conv_clifford_g3_conv_forward(int n, f_signature_clifford_g3_conv_2d_forward call_fun) {
     const int B = n;
     const int CI = 8, LI = 10, N = 3, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1,
               groups = 1;
@@ -185,18 +210,22 @@ std::array<std::function<void()>, 2> data_conv_clifford_g3_conv_forward(
         call_fun(B, CI, LI, LI, N, CO, LO, LO, K, K, stride, stride, padding, padding, dilation,
                  dilation, groups, x_ptr, w_ptr, bias_ptr, kernel_ptr, out_ptr);
     };
+    auto cleanup = [=]() {
+        free(x_ptr);
+        free(w_ptr);
+        free(bias_ptr);
+        free(kernel_ptr);
+        free(out_ptr);
+    };
 
-    return {fun, [=]() {
-                free(x_ptr);
-                free(w_ptr);
-                free(bias_ptr);
-                free(kernel_ptr);
-                free(out_ptr);
-            }};
+    long long bytes_created = (B * CI * LI * LI * N + N * CO * CI * K * K / groups + N * CO +
+                               N * CO * N * CI * K * K / groups + B * CO * LO * LO * N) *
+                              sizeof(float);
+
+    return {cleanup, fun, bytes_created};
 }
 
-std::array<std::function<void()>, 2> data_conv_clifford_g3_conv_trans_forward(
-    int n, f_signature_clifford_g3_conv_2d_forward call_fun) {
+DataCreation data_conv_clifford_g3_conv_trans_forward(int n, f_signature_clifford_g3_conv_2d_forward call_fun) {
     const int B = n;
     const int CI = 8, LI = 10, N = 3, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1,
               groups = 1;
@@ -211,12 +240,17 @@ std::array<std::function<void()>, 2> data_conv_clifford_g3_conv_trans_forward(
         call_fun(B, CI, LI, LI, N, CO, LO, LO, K, K, stride, stride, padding, padding, dilation,
                  dilation, groups, x_ptr, w_ptr, bias_ptr, kernel_ptr, out_ptr);
     };
+    auto cleanup = [=]() {
+        free(x_ptr);
+        free(w_ptr);
+        free(bias_ptr);
+        free(kernel_ptr);
+        free(out_ptr);
+    };
 
-    return {fun, [=]() {
-                free(x_ptr);
-                free(w_ptr);
-                free(bias_ptr);
-                free(kernel_ptr);
-                free(out_ptr);
-            }};
+    long long bytes_created = (B * CI * LI * LI * N + N * CO * CI * K * K / groups + N * CO +
+                               N * CO * N * CI * K * K / groups + B * CO * LO * LO * N) *
+                              sizeof(float);
+
+    return {cleanup, fun, bytes_created};
 }

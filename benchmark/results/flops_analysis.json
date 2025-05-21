@@ -1,0 +1,218 @@
+[
+    {
+        "function": "clifford_g3_sum_vsilu",
+        "version": "baseline",
+        "type": "quadratic_linear",
+        "coefficients": [
+            8.0,
+            0.0
+        ]
+    },
+    {
+        "function": "clifford_g3_sum_vsilu",
+        "version": "current test",
+        "type": "quadratic_linear",
+        "coefficients": [
+            8.0,
+            0.0
+        ]
+    },
+    {
+        "function": "clifford_g3_sum_vsilu",
+        "version": "first optimization",
+        "type": "quadratic_linear",
+        "coefficients": [
+            8.0,
+            0.0
+        ]
+    },
+    {
+        "function": "clifford_g3_mean_vsilu",
+        "version": "baseline",
+        "type": "quadratic_linear",
+        "coefficients": [
+            8.0,
+            0.0
+        ]
+    },
+    {
+        "function": "clifford_g3_mean_vsilu",
+        "version": "first optimization",
+        "type": "quadratic_linear",
+        "coefficients": [
+            8.0,
+            0.0
+        ]
+    },
+    {
+        "function": "clifford_g3_linear_vsilu",
+        "version": "baseline",
+        "type": "quadratic_linear",
+        "coefficients": [
+            9601.333333333334,
+            42.666666666656965
+        ]
+    },
+    {
+        "function": "clifford_g3_linear_vsilu",
+        "version": "current test",
+        "type": "quadratic_linear",
+        "coefficients": [
+            9601.333333333334,
+            42.666666666656965
+        ]
+    },
+    {
+        "function": "clifford_g3_linear_vsilu",
+        "version": "first optimization",
+        "type": "quadratic_linear",
+        "coefficients": [
+            9601.333333333334,
+            42.666666666656965
+        ]
+    },
+    {
+        "function": "clifford_linear_1d_forward",
+        "version": "baseline",
+        "type": "linear",
+        "coefficients": [
+            1600.0,
+            240804.0
+        ]
+    },
+    {
+        "function": "clifford_linear_1d_forward",
+        "version": "first_optimization",
+        "type": "linear",
+        "coefficients": [
+            1600.0,
+            240804.0
+        ]
+    },
+    {
+        "function": "clifford_linear_2d_forward",
+        "version": "baseline",
+        "type": "linear",
+        "coefficients": [
+            3200.0,
+            801604.0
+        ]
+    },
+    {
+        "function": "clifford_linear_2d_forward",
+        "version": "first_optimization",
+        "type": "linear",
+        "coefficients": [
+            3200.0,
+            801604.0
+        ]
+    },
+    {
+        "function": "clifford_linear_3d_forward",
+        "version": "baseline",
+        "type": "linear",
+        "coefficients": [
+            6400.0,
+            2883204.0
+        ]
+    },
+    {
+        "function": "clifford_linear_3d_forward",
+        "version": "first_optimization",
+        "type": "linear",
+        "coefficients": [
+            6400.0,
+            2883204.0
+        ]
+    },
+    {
+        "function": "clifford_conv_1d_forward",
+        "version": "baseline",
+        "type": "linear",
+        "coefficients": [
+            13680.0,
+            19284.0
+        ]
+    },
+    {
+        "function": "clifford_conv_1d_forward",
+        "version": "first_optimization",
+        "type": "linear",
+        "coefficients": [
+            13680.0,
+            19284.0
+        ]
+    },
+    {
+        "function": "clifford_conv_1d_forward",
+        "version": "unrolling_2b",
+        "type": "linear",
+        "coefficients": [
+            13680.0,
+            19284.0
+        ]
+    },
+    {
+        "function": "clifford_conv_1d_forward",
+        "version": "unrolling_2b_2ci",
+        "type": "linear",
+        "coefficients": [
+            13680.0,
+            19284.0
+        ]
+    },
+    {
+        "function": "clifford_conv_1d_forward",
+        "version": "unrolling_2ci",
+        "type": "linear",
+        "coefficients": [
+            13680.0,
+            19284.0
+        ]
+    },
+    {
+        "function": "clifford_conv_2d_forward",
+        "version": "baseline",
+        "type": "linear",
+        "coefficients": [
+            12960.0,
+            640168.0
+        ]
+    },
+    {
+        "function": "clifford_conv_3d_forward",
+        "version": "baseline",
+        "type": "linear",
+        "coefficients": [
+            256320.0,
+            23040332.0
+        ]
+    },
+    {
+        "function": "clifford_g3_conv_2d_forward",
+        "version": "baseline",
+        "type": "linear",
+        "coefficients": [
+            9720.0,
+            384120.0
+        ]
+    },
+    {
+        "function": "clifford_g3_conv_2d_trans_forward",
+        "version": "baseline",
+        "type": "linear",
+        "coefficients": [
+            52920.0,
+            384120.0
+        ]
+    },
+    {
+        "function": "clifford_g3_conv_2d_trans_forward",
+        "version": "first_optimization",
+        "type": "linear",
+        "coefficients": [
+            52920.0,
+            384120.0
+        ]
+    }
+]

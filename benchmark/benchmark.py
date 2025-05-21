@@ -11,7 +11,7 @@ from cliffordlayers._backend._perf._benchmark import (
 )
 
 
-def benchmark_version(config: Config, name: str, version: str) -> List[List[float]]:
+def benchmark_version(config: Config, name: str, version: str):
     res = []
     for n in config.n[name]:
         start = time.time()
@@ -23,14 +23,24 @@ def benchmark_version(config: Config, name: str, version: str) -> List[List[floa
 
 
 def benchmark_config(config: Config) -> ResultsFull:
-    performance = ResultsFull(
-        config=config,
-        results={},
-    )
-    performance.results = {}
+    results = {}
     for name in config.n.keys():
-        performance.results[name] = {}
+        results[name] = {}
         for version in FUNCTIONS_VERSION[name]:
-            performance.results[name][version] = benchmark_version(config, name, version)
+            results[name][version] = benchmark_version(config, name, version)
 
-    return performance
+    return ResultsFull(
+        config=config,
+        cycles={
+            name: {version: [item.cycles for item in objs] for version, objs in dict_versions.items()}
+            for name, dict_versions in results.items()
+        },
+        flops={
+            name: {version: [item.flop for item in objs] for version, objs in dict_versions.items()}
+            for name, dict_versions in results.items()
+        },
+        bytes={
+            name: {version: [item.bytes for item in objs] for version, objs in dict_versions.items()}
+            for name, dict_versions in results.items()
+        },
+    )
