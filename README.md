@@ -27,7 +27,7 @@ pytest
 python benchmark/main.py --plot --debug
 ```
 
-If you want to benchmark a single funcion you can run something like:
+If you want to benchmark a single function you can run something like:
 ```bash
 python benchmark/main.py --plot --debug --functions clifford_conv_2d_forward
 ```

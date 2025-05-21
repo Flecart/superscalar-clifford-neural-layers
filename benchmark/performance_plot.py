@@ -1,17 +1,17 @@
 from typing import Optional
-from datatypes import Results
 from pathlib import Path
+from datatypes import Results
+from flops_counting import FlopReader
+
 import git
 import math
 import numpy as np
 import matplotlib.pyplot as plt
 
-from typing import Optional
-from datatypes import Results
-from flops_counting import FlopReader
-
 
 plt.rcParams.update({"font.size": 12})
+
+markers = ["o", "s", "D", "^", "v", "<", ">", "p", "*", "h", "+", "x"]
 
 
 def get_git_commit_hash() -> str:
@@ -41,39 +41,47 @@ def generate_single_report(results: Results, output_dir: str, speedup=True) -> N
 
     # Plot each performance curve in a separate figure
     for name, sub_dict in performance_data.items():
-        plt.figure(figsize=(20, 10))  # Create a new figure for each plot
+        i = 0
+        plt.figure(figsize=(10, 5))  # Create a new figure for each plot
+        n_values = np.array(results.config.n[name])
 
         # Plot each line for the second-level dictionary
         for sub_name, list_result in sub_dict.items():
             performance_array = np.array(list_result)
-            n_values = np.array(results.config.n[name])
-            plt.plot(n_values, performance_array, marker="o", linestyle="-", label=sub_name)
+            plt.plot(n_values, performance_array, marker=markers[i % len(markers)], linestyle="-", label=sub_name)
+            i += 1
 
-        plt.title(name, fontsize=20, loc="left")
+        plt.title(name, fontsize=16, loc="left")
         plt.xlabel(r"$n = \text{input size}$")
         plt.xticks(n_values)
         if not speedup:
             plt.ylabel("Runtime\n(cycle)", rotation=0, labelpad=25, fontsize=12)
         else:
-            plt.ylabel("Speed up", rotation=0, labelpad=25, fontsize=12)
+            plt.ylabel("Speedup", rotation=0, labelpad=25, fontsize=12)
 
         plt.grid(True)
+        plt.xscale("log", base=2)
+        # put labels not as 2^x but as x
+        plt.xticks(n_values, [f"{int(val)}" for val in n_values])
+
         plt.legend(fontsize=10)  # Add a legend to distinguish lines
 
-        plt.savefig(f"{output_dir}/plot_{name}.png")
+        plt.savefig(f"{output_dir}/plot_{name}.pdf")
         plt.close()
 
 
 def roofline_single_plot(results: Results, path: Optional[str] = None) -> None:
     f_reader = FlopReader()
     # Define the x and y axis values for the roofline plot
-    x = np.array([2**i for i in range(-3, 7)])  # Operational Intensity (FLOP/Byte)
+    # Operational Intensity (FLOP/Byte)
+    x = np.array([2**i for i in range(-3, 7)])
     y = np.array([2**i for i in range(-3, 5)])  # Performance (GFLOP/s)
     linea = np.array([2**i for i in range(-6, 4)])  # Line for application data
 
     # Iterate over each function and its versions in the results
     for func_name, versions in results.cycles.items():
-        plt.figure(figsize=(10, 6), dpi=100)  # Create a new figure for each function
+        # Create a new figure for each function
+        plt.figure(figsize=(10, 6), dpi=100)
 
         # Plot the performance ceiling lines (horizontal rooflines)
         plt.plot(x, np.ones_like(x) * 4, label="Base", color="red", linestyle="--", alpha=0.3)
@@ -144,7 +152,7 @@ def roofline_single_plot(results: Results, path: Optional[str] = None) -> None:
 
         # Save or display the plot
         if path:
-            plt.savefig(f"{path}_{func_name}.png")
+            plt.savefig(f"{path}_{func_name}.pdf")
         else:
             plt.show()
         plt.close()
@@ -216,7 +224,8 @@ def generate_full_report(results: Results, output_filepath: Optional[str] = None
 def roofline_plot(results: Results, path: Optional[str] = None):
     f_reader = FlopReader()
     # Define the x and y axis values for the roofline plot
-    x = np.array([2**i for i in range(-3, 7)])  # Operational Intensity (FLOP/Byte)
+    # Operational Intensity (FLOP/Byte)
+    x = np.array([2**i for i in range(-3, 7)])
     y = np.array([2**i for i in range(-3, 5)])  # Performance (GFLOP/s)
     linea = np.array([2**i for i in range(-6, 4)])  # Line for application data
 
