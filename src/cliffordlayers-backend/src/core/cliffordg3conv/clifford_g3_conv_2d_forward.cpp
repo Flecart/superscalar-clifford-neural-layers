@@ -83,6 +83,234 @@ void _clifford_g3_conv_2d_forward_baseline(
     }
 }
 
+void _clifford_g3_conv_2d_forward_2b(
+    const int B, const int CI, const int LI1, const int LI2, const int N, const int CO,
+    const int LO1, const int LO2, const int K1, const int K2, const int stride1, const int stride2,
+    const int padding1, const int padding2, const int dilation1, const int dilation2,
+    const int groups, const float *x_ptr, const float *w_ptr, const float *bias_ptr,
+    float *kernel_ptr, float *out_ptr) {
+    int I = CO * CI * K1 * K2;
+    const float *w0 = w_ptr + 0 * I;
+    const float *w1 = w_ptr + 1 * I;
+    const float *w2 = w_ptr + 2 * I;
+    const float *w3 = w_ptr + 3 * I;
+    const float *w4 = w_ptr + 4 * I;
+
+    const int K12 = K1 * K2;
+    const int LI12N = LI1 * LI2 * N;
+    const int LO12N = LO1 * LO2 * N;
+    int b=0;
+    for (; b+1 < B; b+=2) {
+        for (int co = 0; co < CO; co++) {
+            for (int lo1 = 0; lo1 < LO1; lo1++) {
+                for (int lo2 = 0; lo2 < LO2; lo2++) {
+                    float sum0_0 = 0;
+                    float sum0_1 = 0;
+                    float sum0_2 = 0;
+                    float sum1_0 = 0;
+                    float sum1_1 = 0;
+                    float sum1_2 = 0;
+                    for (int ci = 0; ci < CI; ci++) {
+                        // calculate bounds on k1
+                        int base1 = lo1 * stride1 - padding1;
+                        int k1_min = std::max(0, (-base1 + dilation1 - 1) / dilation1);
+                        int k1_max = std::min(K1 - 1, (LI1 - base1 - 1) / dilation1);
+                        for (int k1 = k1_min; k1 <= k1_max; ++k1) {
+                            int li1 = base1 + k1 * dilation1;
+
+                            // calculate bounts on k2
+                            int base2 = lo2 * stride2 - padding2;
+                            int k2_min = std::max(0, (-base2 + dilation2 - 1) / dilation2);
+                            int k2_max = std::min(K2 - 1, (LI2 - 1 - base2) / dilation2);
+                            for (int k2 = k2_min; k2 <= k2_max; ++k2) {
+                                int li2 = base2 + k2 * dilation2;
+
+                                // compute "kernel" values
+                                int read_w_idx = (co * CI + ci) * K12 + k1 * K2 + k2;
+                                float w0_val = w0[read_w_idx];
+                                float w1_val = w1[read_w_idx];
+                                float w2_val = w2[read_w_idx];
+                                float w3_val = w3[read_w_idx];
+                                float w4_val = w4[read_w_idx];
+
+                                float s1 = w0_val * w0_val;
+                                float s2 = w1_val * w1_val;
+                                float s3 = w2_val * w2_val;
+                                float s4 = w3_val * w3_val;
+
+                                float norm = s1 + s2 + s3 + s4 + 0.0001;
+                                float half_norm = 0.5 * norm;
+                                float w4factor = w4_val * 2.0 / norm;
+
+                                float rot12 = w0_val * w1_val;
+                                float rot13 = w0_val * w2_val;
+                                float rot14 = w0_val * w3_val;
+                                float rot23 = w1_val * w2_val;
+                                float rot24 = w1_val * w3_val;
+                                float rot34 = w2_val * w3_val;
+
+                                float k00 = (half_norm - s3 - s4) * w4factor;
+                                float k11 = (half_norm - s2 - s4) * w4factor;
+                                float k22 = (half_norm - s2 - s3) * w4factor;
+
+                                float k01 = (rot23 - rot14) * w4factor;
+                                float k10 = (rot23 + rot14) * w4factor;
+
+                                float k12 = (rot34 - rot12) * w4factor;
+                                float k21 = (rot34 + rot12) * w4factor;
+
+                                float k02 = (rot24 + rot13) * w4factor;
+                                float k20 = (rot24 - rot13) * w4factor;
+
+                                // compute convolution values
+                                int read_x_idx =
+                                    b * CI * LI12N + ci * LI12N + li1 * LI2 * N + li2 * N;
+                                float x0_0 = x_ptr[read_x_idx + 0];
+                                float x0_1 = x_ptr[read_x_idx + 1];
+                                float x0_2 = x_ptr[read_x_idx + 2];
+                                float x1_0 = x_ptr[read_x_idx + 0 + CI*LI12N];
+                                float x1_1 = x_ptr[read_x_idx + 1 + CI*LI12N];
+                                float x1_2 = x_ptr[read_x_idx + 2 + CI*LI12N];
+                                sum0_0 += x0_0 * k00;
+                                sum0_0 += x0_1 * k01;
+                                sum0_0 += x0_2 * k02;
+                                sum0_1 += x0_0 * k10;
+                                sum0_1 += x0_1 * k11;
+                                sum0_1 += x0_2 * k12;
+                                sum0_2 += x0_0 * k20;
+                                sum0_2 += x0_1 * k21;
+                                sum0_2 += x0_2 * k22;
+
+                                sum1_0 += x1_0 * k00;
+                                sum1_0 += x1_1 * k01;
+                                sum1_0 += x1_2 * k02;
+                                sum1_1 += x1_0 * k10;
+                                sum1_1 += x1_1 * k11;
+                                sum1_1 += x1_2 * k12;
+                                sum1_2 += x1_0 * k20;
+                                sum1_2 += x1_1 * k21;
+                                sum1_2 += x1_2 * k22;
+                            }
+                        }
+                    }
+
+                    int write_idx = b * CO * LO12N + co * LO12N + lo1 * LO2 * N + lo2 * N;
+                    out_ptr[write_idx + 0] = sum0_0;
+                    out_ptr[write_idx + 1] = sum0_1;
+                    out_ptr[write_idx + 2] = sum0_2;
+                    out_ptr[write_idx + 0 + CO* LO12N] = sum1_0;
+                    out_ptr[write_idx + 1 + CO* LO12N] = sum1_1;
+                    out_ptr[write_idx + 2 + CO* LO12N] = sum1_2;
+                }
+            }
+        }
+    }
+    for (; b < B; b++) {
+        for (int co = 0; co < CO; co++) {
+            for (int lo1 = 0; lo1 < LO1; lo1++) {
+                for (int lo2 = 0; lo2 < LO2; lo2++) {
+                    float sum0 = 0;
+                    float sum1 = 0;
+                    float sum2 = 0;
+                    for (int ci = 0; ci < CI; ci++) {
+                        // calculate bounds on k1
+                        int base1 = lo1 * stride1 - padding1;
+                        int k1_min = std::max(0, (-base1 + dilation1 - 1) / dilation1);
+                        int k1_max = std::min(K1 - 1, (LI1 - base1 - 1) / dilation1);
+                        for (int k1 = k1_min; k1 <= k1_max; ++k1) {
+                            int li1 = base1 + k1 * dilation1;
+
+                            // calculate bounts on k2
+                            int base2 = lo2 * stride2 - padding2;
+                            int k2_min = std::max(0, (-base2 + dilation2 - 1) / dilation2);
+                            int k2_max = std::min(K2 - 1, (LI2 - 1 - base2) / dilation2);
+                            for (int k2 = k2_min; k2 <= k2_max; ++k2) {
+                                int li2 = base2 + k2 * dilation2;
+
+                                // compute "kernel" values
+                                int read_w_idx = (co * CI + ci) * K12 + k1 * K2 + k2;
+                                float w0_val = w0[read_w_idx];
+                                float w1_val = w1[read_w_idx];
+                                float w2_val = w2[read_w_idx];
+                                float w3_val = w3[read_w_idx];
+                                float w4_val = w4[read_w_idx];
+
+                                float s1 = w0_val * w0_val;
+                                float s2 = w1_val * w1_val;
+                                float s3 = w2_val * w2_val;
+                                float s4 = w3_val * w3_val;
+
+                                float norm = s1 + s2 + s3 + s4 + 0.0001;
+                                float half_norm = 0.5 * norm;
+                                float w4factor = w4_val * 2.0 / norm;
+
+                                float rot12 = w0_val * w1_val;
+                                float rot13 = w0_val * w2_val;
+                                float rot14 = w0_val * w3_val;
+                                float rot23 = w1_val * w2_val;
+                                float rot24 = w1_val * w3_val;
+                                float rot34 = w2_val * w3_val;
+
+                                float k00 = (half_norm - s3 - s4) * w4factor;
+                                float k11 = (half_norm - s2 - s4) * w4factor;
+                                float k22 = (half_norm - s2 - s3) * w4factor;
+
+                                float k01 = (rot23 - rot14) * w4factor;
+                                float k10 = (rot23 + rot14) * w4factor;
+
+                                float k12 = (rot34 - rot12) * w4factor;
+                                float k21 = (rot34 + rot12) * w4factor;
+
+                                float k02 = (rot24 + rot13) * w4factor;
+                                float k20 = (rot24 - rot13) * w4factor;
+
+                                // compute convolution values
+                                int read_x_idx =
+                                    b * CI * LI12N + ci * LI12N + li1 * LI2 * N + li2 * N;
+                                float x0 = x_ptr[read_x_idx + 0];
+                                float x1 = x_ptr[read_x_idx + 1];
+                                float x2 = x_ptr[read_x_idx + 2];
+
+                                sum0 += x0 * k00;
+                                sum0 += x1 * k01;
+                                sum0 += x2 * k02;
+
+                                sum1 += x0 * k10;
+                                sum1 += x1 * k11;
+                                sum1 += x2 * k12;
+
+                                sum2 += x0 * k20;
+                                sum2 += x1 * k21;
+                                sum2 += x2 * k22;
+                            }
+                        }
+                    }
+
+                    int write_idx = b * CO * LO12N + co * LO12N + lo1 * LO2 * N + lo2 * N;
+                    out_ptr[write_idx + 0] = sum0;
+                    out_ptr[write_idx + 1] = sum1;
+                    out_ptr[write_idx + 2] = sum2;
+                }
+            }
+        }
+    }
+    if (bias_ptr) {
+        for (int b = 0; b < B; ++b) {
+            for (int co = 0; co < CO; ++co) {
+                for (int h = 0; h < LO1; ++h) {
+                    for (int w = 0; w < LO2; ++w) {
+                        int base = ((b * CO + co) * LO1 + h) * LO2 * N + w * N;
+                        out_ptr[base + 0] += bias_ptr[0 * CO + co];
+                        out_ptr[base + 1] += bias_ptr[1 * CO + co];
+                        out_ptr[base + 2] += bias_ptr[2 * CO + co];
+                    }
+                }
+            }
+        }
+    }
+}
+
+
 void _clifford_g3_conv_2d_forward_first_optimization(
     const int B, const int CI, const int LI1, const int LI2, const int N, const int CO,
     const int LO1, const int LO2, const int K1, const int K2, const int stride1, const int stride2,
@@ -91,16 +319,16 @@ void _clifford_g3_conv_2d_forward_first_optimization(
     float *kernel_ptr, float *out_ptr) {
     // const int N = 3;  // n_blades
 
-    int I = CO * CI * K1 * K2;
+    const int I = CO * CI * K1 * K2;
     const float *w0 = w_ptr + 0 * I;
     const float *w1 = w_ptr + 1 * I;
     const float *w2 = w_ptr + 2 * I;
     const float *w3 = w_ptr + 3 * I;
     const float *w4 = w_ptr + 4 * I;
 
-    int K12 = K1 * K2;
-    int LI12N = LI1 * LI2 * N;
-    int LO12N = LO1 * LO2 * N;
+    const int K12 = K1 * K2;
+    const int LI12N = LI1 * LI2 * N;
+    const int LO12N = LO1 * LO2 * N;
     for (int b = 0; b < B; b++) {
         for (int co = 0; co < CO; co++) {
             for (int lo1 = 0; lo1 < LO1; lo1++) {
@@ -213,7 +441,7 @@ void _clifford_g3_conv_2d_forward(const int B, const int CI, const int LI1, cons
                                   const int dilation2, const int groups, const float *x_ptr,
                                   const float *w_ptr, const float *bias_ptr, float *kernel_ptr,
                                   float *out_ptr) {
-    _clifford_g3_conv_2d_forward_first_optimization(
+                                      _clifford_g3_conv_2d_forward_2b(
         B, CI, LI1, LI2, N, CO, LO1, LO2, K1, K2, stride1, stride2, padding1, padding2, dilation1,
         dilation2, groups, x_ptr, w_ptr, bias_ptr, kernel_ptr, out_ptr);
 }
@@ -221,4 +449,5 @@ void _clifford_g3_conv_2d_forward(const int B, const int CI, const int LI1, cons
 std::map<std::string, f_signature_clifford_g3_conv_2d_forward> map_clifford_g3_conv_2d_forward = {
     {"baseline", _clifford_g3_conv_2d_forward_baseline},
     {"first_optimization", _clifford_g3_conv_2d_forward_first_optimization},
+    {"2b", _clifford_g3_conv_2d_forward_2b},
 };
