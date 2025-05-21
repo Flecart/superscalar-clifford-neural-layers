@@ -1,5 +1,6 @@
 from typing import Optional
 from datatypes import Results, ResultsType
+from pathlib import Path
 
 import git
 import numpy as np
@@ -14,14 +15,14 @@ def get_git_commit_hash() -> str:
     return commit_hash
 
 
-def generate_single_report(results: Results, output_filepath: str, speedup=True) -> None:
+def generate_single_report(results: Results, output_dir: str, speedup=True) -> None:
     """
     Generate a full report with all performance plots in a single PDF or PNG file.
     Each page contains two columns of plots.
 
     Args:
         results (Results): The results object containing performance data and configuration.
-        output_filepath (str): The file path to save the report (PDF or PNG).
+        output_dir (str): The dir where to save the report.
 
     Returns:
         None
@@ -30,6 +31,8 @@ def generate_single_report(results: Results, output_filepath: str, speedup=True)
     performance_data = results.results
     if speedup:
         performance_data = results.to_speedup()
+
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
 
     # Plot each performance curve in a separate figure
     for name, sub_dict in performance_data.items():
@@ -55,7 +58,7 @@ def generate_single_report(results: Results, output_filepath: str, speedup=True)
         plt.grid(True)
         plt.legend(fontsize=10)  # Add a legend to distinguish lines
 
-        plt.savefig(f"{output_filepath}_{name}.png")
+        plt.savefig(f"{output_dir}/plot_{name}.png")
         plt.close()
 
 
