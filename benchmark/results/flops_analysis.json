@@ -10,7 +10,7 @@
     },
     {
         "function": "clifford_g3_sum_vsilu",
-        "version": "current test",
+        "version": "first optimization",
         "type": "quadratic_linear",
         "coefficients": [
             8.0,
@@ -19,7 +19,7 @@
     },
     {
         "function": "clifford_g3_sum_vsilu",
-        "version": "first optimization",
+        "version": "unrolling",
         "type": "quadratic_linear",
         "coefficients": [
             8.0,
@@ -45,6 +45,15 @@
         ]
     },
     {
+        "function": "clifford_g3_mean_vsilu",
+        "version": "unrolling",
+        "type": "quadratic_linear",
+        "coefficients": [
+            8.0,
+            0.0
+        ]
+    },
+    {
         "function": "clifford_g3_linear_vsilu",
         "version": "baseline",
         "type": "quadratic_linear",
@@ -55,7 +64,7 @@
     },
     {
         "function": "clifford_g3_linear_vsilu",
-        "version": "current test",
+        "version": "better_ilp",
         "type": "quadratic_linear",
         "coefficients": [
             9601.333333333334,
@@ -72,6 +81,15 @@
         ]
     },
     {
+        "function": "clifford_g3_linear_vsilu",
+        "version": "unrolling",
+        "type": "quadratic_linear",
+        "coefficients": [
+            9601.333333333334,
+            42.666666666656965
+        ]
+    },
+    {
         "function": "clifford_linear_1d_forward",
         "version": "baseline",
         "type": "linear",
@@ -90,71 +108,53 @@
         ]
     },
     {
-        "function": "clifford_linear_2d_forward",
-        "version": "baseline",
-        "type": "linear",
-        "coefficients": [
-            3200.0,
-            801604.0
-        ]
-    },
-    {
-        "function": "clifford_linear_2d_forward",
-        "version": "first_optimization",
-        "type": "linear",
-        "coefficients": [
-            3200.0,
-            801604.0
-        ]
-    },
-    {
-        "function": "clifford_linear_3d_forward",
-        "version": "baseline",
-        "type": "linear",
-        "coefficients": [
-            6400.0,
-            2883204.0
-        ]
-    },
-    {
-        "function": "clifford_linear_3d_forward",
-        "version": "first_optimization",
-        "type": "linear",
-        "coefficients": [
-            6400.0,
-            2883204.0
-        ]
-    },
-    {
-        "function": "clifford_conv_1d_forward",
-        "version": "baseline",
-        "type": "linear",
-        "coefficients": [
-            13680.0,
-            19284.0
-        ]
-    },
-    {
-        "function": "clifford_conv_1d_forward",
-        "version": "first_optimization",
-        "type": "linear",
-        "coefficients": [
-            13680.0,
-            19284.0
-        ]
-    },
-    {
-        "function": "clifford_conv_1d_forward",
+        "function": "clifford_linear_1d_forward",
         "version": "unrolling_2b",
         "type": "linear",
         "coefficients": [
-            13680.0,
-            19284.0
+            1600.0,
+            240804.0
+        ]
+    },
+    {
+        "function": "clifford_linear_2d_forward",
+        "version": "baseline",
+        "type": "linear",
+        "coefficients": [
+            3200.0,
+            801604.0
+        ]
+    },
+    {
+        "function": "clifford_linear_2d_forward",
+        "version": "first_optimization",
+        "type": "linear",
+        "coefficients": [
+            3200.0,
+            801604.0
+        ]
+    },
+    {
+        "function": "clifford_linear_3d_forward",
+        "version": "baseline",
+        "type": "linear",
+        "coefficients": [
+            6400.0,
+            2883204.0
+        ]
+    },
+    {
+        "function": "clifford_linear_3d_forward",
+        "version": "first_optimization",
+        "type": "linear",
+        "coefficients": [
+            6400.0,
+            2883204.0
         ]
     },
     {
         "function": "clifford_conv_1d_forward",
-        "version": "unrolling_2b_2ci",
+        "version": "baseline",
         "type": "linear",
         "coefficients": [
             13680.0,
@@ -163,7 +163,16 @@
     },
     {
         "function": "clifford_conv_1d_forward",
-        "version": "unrolling_2ci",
+        "version": "first_optimization",
+        "type": "linear",
+        "coefficients": [
+            13680.0,
+            19284.0
+        ]
+    },
+    {
+        "function": "clifford_conv_1d_forward",
+        "version": "unrolling_8co",
         "type": "linear",
         "coefficients": [
             13680.0,
@@ -172,7 +181,43 @@
     },
     {
         "function": "clifford_conv_2d_forward",
+        "version": "2co",
+        "type": "linear",
+        "coefficients": [
+            12960.0,
+            640168.0
+        ]
+    },
+    {
+        "function": "clifford_conv_2d_forward",
         "version": "baseline",
+        "type": "linear",
+        "coefficients": [
+            12960.0,
+            640168.0
+        ]
+    },
+    {
+        "function": "clifford_conv_2d_forward",
+        "version": "first_optimization",
+        "type": "linear",
+        "coefficients": [
+            12960.0,
+            640168.0
+        ]
+    },
+    {
+        "function": "clifford_conv_2d_forward",
+        "version": "second_optimization",
+        "type": "linear",
+        "coefficients": [
+            12960.0,
+            640168.0
+        ]
+    },
+    {
+        "function": "clifford_conv_2d_forward",
+        "version": "unroll compute",
         "type": "linear",
         "coefficients": [
             12960.0,
@@ -189,8 +234,44 @@
         ]
     },
     {
+        "function": "clifford_conv_3d_forward",
+        "version": "first_optimization",
+        "type": "linear",
+        "coefficients": [
+            256320.0,
+            23040332.0
+        ]
+    },
+    {
+        "function": "clifford_conv_3d_forward",
+        "version": "unrolled kernel",
+        "type": "linear",
+        "coefficients": [
+            256320.0,
+            23040332.0
+        ]
+    },
+    {
+        "function": "clifford_g3_conv_2d_forward",
+        "version": "2b",
+        "type": "linear",
+        "coefficients": [
+            9720.0,
+            384120.0
+        ]
+    },
+    {
         "function": "clifford_g3_conv_2d_forward",
         "version": "baseline",
+        "type": "linear",
+        "coefficients": [
+            9720.0,
+            384120.0
+        ]
+    },
+    {
+        "function": "clifford_g3_conv_2d_forward",
+        "version": "first_optimization",
         "type": "linear",
         "coefficients": [
             9720.0,

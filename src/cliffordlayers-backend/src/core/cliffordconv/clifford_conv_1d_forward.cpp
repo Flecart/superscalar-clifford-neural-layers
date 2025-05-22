@@ -88,7 +88,7 @@ void _clifford_conv_1d_forward_first_optimization(
     const int out_stride_co = N * LO;
     const int out_stride_b = N * LO * CO;
 
-    float g1 = g_ptr[0];
+    const float g1 = g_ptr[0];
 
     for (int b_idx = 0; b_idx < B; b_idx++) {
         for (int co_idx = 0; co_idx < CO; co_idx++) {
@@ -1247,4 +1247,5 @@ std::map<std::string, f_signature_clifford_conv_1d_forward> map_clifford_conv_1d
     // {"unrolling_2co", _clifford_conv_1d_forward_unrolling_2co},
     // {"unrolling_4co", _clifford_conv_1d_forward_unrolling_4co},
     {"unrolling_8co", _clifford_conv_1d_forward_unrolling_8co},
-    // {"first_optimization_mem", _clifford_conv_1d_forward_first_optimization_mem}};
+    // {"first_optimization_mem", _clifford_conv_1d_forward_first_optimization_mem}
+};

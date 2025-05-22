@@ -26,7 +26,8 @@ if platform.system() == "Linux":
         if "clang" in compiler:
             compile_args += ["-fno-slp-vectorize"]
 
-if platform.uname().node == "nixos-gio":
+# if platform.uname().node == "nixos-gio":.
+if platform.system() == "Linux":
     benchmark_compile_args.append("-DCOUNT_FLOPS")
 
 base_dir = Path("src", "cliffordlayers-backend", "src")
