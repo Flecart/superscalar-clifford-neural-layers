@@ -2,7 +2,12 @@ import yaml
 import os
 import argparse
 import torch  # noqa: F401
-from performance_plot import generate_full_report, generate_single_report, roofline_single_plot
+from performance_plot import (
+    generate_speedup_report_all,
+    generate_speedup_report_single,
+    roofline_single_plot,
+    generate_single_report_with_both_graph,
+)
 from config import FUNCTIONS_VERSION
 from datatypes import Config, Results
 from benchmark import benchmark_config
@@ -95,12 +100,13 @@ if __name__ == "__main__":
             f.write(results.model_dump_json())
     if args.plot:
         if args.save:
-            generate_single_report(results, args.save)
+            generate_speedup_report_single(results, args.save)
         else:
-            generate_full_report(results)
+            generate_speedup_report_all(results)
 
     if args.rplot:
         if args.save:
-            roofline_single_plot(results, args.save)
+            # roofline_single_plot(results, args.save)
+            generate_single_report_with_both_graph(results, args.save)
         else:
             roofline_single_plot(results)

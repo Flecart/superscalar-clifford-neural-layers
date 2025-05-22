@@ -60,18 +60,6 @@
         "coefficients": [
             4400.0,
             0.0
-<<<<<<< HEAD
-=======
-        ]
-    },
-    {
-        "function": "clifford_g3_linear_vsilu",
-        "version": "vectorized",
-        "type": "quadratic_linear",
-        "coefficients": [
-            2000.0,
-            0.0
->>>>>>> 8252fd4 (feat: changed roofline plots)
         ]
     },
     {
@@ -135,7 +123,6 @@
         "coefficients": [
             1288300.0,
             3.0
-<<<<<<< HEAD
         ]
     },
     {
@@ -145,8 +132,6 @@
         "coefficients": [
             606060.0,
             0.0
-=======
->>>>>>> 8252fd4 (feat: changed roofline plots)
         ]
     },
     {
@@ -165,27 +150,6 @@
         "coefficients": [
             657020.0,
             0.0
-<<<<<<< HEAD
-=======
-        ]
-    },
-    {
-        "function": "clifford_conv_1d_forward",
-        "version": "unrolling_8co",
-        "type": "linear",
-        "coefficients": [
-            606060.0,
-            0.0
-        ]
-    },
-    {
-        "function": "clifford_conv_2d_forward",
-        "version": "2co",
-        "type": "linear",
-        "coefficients": [
-            276040.0,
-            1.0
->>>>>>> 8252fd4 (feat: changed roofline plots)
         ]
     },
     {
@@ -204,18 +168,6 @@
         "coefficients": [
             296040.0,
             1.0
-<<<<<<< HEAD
-=======
-        ]
-    },
-    {
-        "function": "clifford_conv_2d_forward",
-        "version": "second_optimization",
-        "type": "linear",
-        "coefficients": [
-            296040.0,
-            1.0
->>>>>>> 8252fd4 (feat: changed roofline plots)
         ]
     },
     {
