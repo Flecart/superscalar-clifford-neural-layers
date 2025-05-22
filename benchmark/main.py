@@ -2,7 +2,7 @@ import yaml
 import os
 import argparse
 import torch  # noqa: F401
-from performance_plot import generate_full_report, generate_single_report, roofline_plot
+from performance_plot import generate_full_report, generate_single_report, roofline_plot,roofline_single_plot
 from config import FUNCTIONS_VERSION
 from datatypes import Config, Results
 from benchmark import benchmark_config
@@ -60,7 +60,7 @@ if __name__ == "__main__":
 
     results = None
     if args.load_result:
-        load_path = Path(f"benchmark/results/{os.getlogin()}/{args.load_result}.json")
+        load_path = Path(f"benchmark/results/{args.load_result}.json")
         if load_path.exists():
             results = Results.parse_file(load_path)
         else:
@@ -91,6 +91,6 @@ if __name__ == "__main__":
 
     if args.rplot:
         if args.save:
-            roofline_plot(results, args.save)
+            roofline_single_plot(results, args.save)
         else:
             roofline_plot(results)

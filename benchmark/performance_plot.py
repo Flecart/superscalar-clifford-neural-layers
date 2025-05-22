@@ -145,14 +145,14 @@ def roofline_single_plot(results: Results, path: Optional[str] = None) -> None:
 
         # Adding title and legend
         plt.title(f"Roofline Plot for {func_name}", fontsize=14)
-        plt.legend()
+        plt.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=4,fancybox=True,shadow=True)
 
         # Show grid on the log scale
         plt.grid(True, which="both", ls="--")
 
         # Save or display the plot
         if path:
-            plt.savefig(f"{path}_{func_name}.pdf")
+            plt.savefig(f"{path}_{func_name}.pdf", bbox_inches="tight")
         else:
             plt.show()
         plt.close()
