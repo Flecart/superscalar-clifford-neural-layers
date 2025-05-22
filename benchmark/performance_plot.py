@@ -102,12 +102,12 @@ def roofline_single_plot(results: Results, path: Optional[str] = None) -> None:
 
         for version_name, cycle_data in versions.items():
             # Extract the corresponding flops and bytes data
-            flops_data = results.flops[func_name][version_name]
+            bytes_data = results.bytes[func_name][version_name]
             params = results.config.n[func_name]
             if not f_reader.check_flops(func_name, version_name):
                 print("skipping ", func_name, version_name, " for no data")
                 continue
-            bytes_data = [f_reader.get_flops(func_name, version_name, i) for i in params]
+            flops_data = [f_reader.get_flops(func_name, version_name, i) for i in params]
 
             # Ensure all lists have the same length
             assert (
@@ -145,7 +145,7 @@ def roofline_single_plot(results: Results, path: Optional[str] = None) -> None:
 
         # Adding title and legend
         plt.title(f"Roofline Plot for {func_name}", fontsize=14)
-        plt.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=4,fancybox=True,shadow=True)
+        plt.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=4, fancybox=True, shadow=True)
 
         # Show grid on the log scale
         plt.grid(True, which="both", ls="--")
@@ -262,14 +262,14 @@ def roofline_plot(results: Results, path: Optional[str] = None):
 
         for version_name, cycle_data in versions.items():
             # Extract the corresponding flops and bytes data
-            flops_data = results.flops[func_name][version_name]
-            # bytes_data = results.bytes[func_name][version_name]
+            # flops_data = results.flops[func_name][version_name]
+            bytes_data = results.bytes[func_name][version_name]
 
             params = results.config.n[func_name]
             if not f_reader.check_flops(func_name, version_name):
                 print("skipping ", func_name, version_name, " for no data")
                 continue
-            bytes_data = [f_reader.get_flops(func_name, version_name, i) for i in params]
+            flops_data = [f_reader.get_flops(func_name, version_name, i) for i in params]
 
             # Ensure all lists have the same length
             assert (
