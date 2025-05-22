@@ -1,10 +1,9 @@
 import time
-from typing import List
-
 import torch  # noqa: F401
 
 from config import FUNCTIONS_VERSION
 from datatypes import Config, ResultsFull
+import subprocess
 
 from cliffordlayers._backend._perf._benchmark import (
     benchmark_function,
@@ -13,12 +12,41 @@ from cliffordlayers._backend._perf._benchmark import (
 
 def benchmark_version(config: Config, name: str, version: str):
     res = []
-    for n in config.n[name]:
-        start = time.time()
-        res.append(benchmark_function(name, version, n, config.runs))
-        if config.debug:
+
+    if not config.perf:
+        for n in config.n[name]:
+            start = time.time()
+            res.append(benchmark_function(name, version, n, config.runs))
+            if config.debug:
+                end = time.time()
+                print(name, "(" + version + ")", "was executed in", end - start, "s", "with n =", n)
+    else:
+        # Use perf to benchmark the function
+        # Does not give much useful info, but it works to get the gist of some data for your function.
+        for n in config.n[name]:
+            start = time.time()
+            if subprocess.run(["uname"], capture_output=True).stdout.decode().strip() != "Linux":
+                print("perf is only available on Linux")
+                continue
+            program_string = (
+                "import torch; from cliffordlayers._backend._perf._benchmark import benchmark_function; benchmark_function('"
+                + name
+                + "', '"
+                + version
+                + "', "
+                + str(n)
+                + ", "
+                + str(config.runs)
+                + ")"
+            )
+
+            out = subprocess.run(
+                ["perf", "stat", "--", "taskset", "-c", "0", "python3", "-c", program_string], capture_output=True
+            )
             end = time.time()
             print(name, "(" + version + ")", "was executed in", end - start, "s", "with n =", n)
+            print(out.stderr.decode())
+
     return res
 
 

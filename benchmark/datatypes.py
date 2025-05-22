@@ -1,5 +1,4 @@
 from typing import List
-from enum import Enum
 from pydantic import BaseModel
 from statistics import median, mean
 
@@ -9,6 +8,7 @@ class Config(BaseModel):
     burn_in_steps: int
     runs: int
     debug: bool = False
+    perf: bool = False
 
 
 class Results(BaseModel):

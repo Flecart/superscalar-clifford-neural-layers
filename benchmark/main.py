@@ -2,12 +2,11 @@ import yaml
 import os
 import argparse
 import torch  # noqa: F401
-from performance_plot import generate_full_report, generate_single_report, roofline_plot,roofline_single_plot
+from performance_plot import generate_full_report, generate_single_report, roofline_plot, roofline_single_plot
 from config import FUNCTIONS_VERSION
 from datatypes import Config, Results
 from benchmark import benchmark_config
 from pathlib import Path
-from datetime import datetime
 from flops_counting import flops_analyze_save
 
 if __name__ == "__main__":
@@ -41,6 +40,13 @@ if __name__ == "__main__":
         type=str,
         help="Save the performance plot to the specified path.",
     )
+
+    parser.add_argument(
+        "--mperf",
+        action="store_true",
+        help="Use the linux perf library to get the performance of the CPU and other info (substitutes original version)",
+    )
+
     args = parser.parse_args()
 
     with open(args.config) as file:
@@ -49,6 +55,8 @@ if __name__ == "__main__":
 
     if args.debug:
         config.debug = args.debug
+    if args.mperf:
+        config.perf = args.mperf
 
     if isinstance(args.functions, list):
         to_del = []
