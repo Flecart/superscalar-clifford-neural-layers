@@ -306,6 +306,5 @@ std::map<std::string, f_activation> map_clifford_g3_sum_vsilu = {
     {"unrolling", _clifford_g3_sum_vsilu_unrolling},
     // {"vectorized", _clifford_g3_sum_vsilu_vectorized},
     // {"vectorized_unrolled", _clifford_g3_sum_vsilu_vectorized_unrolled},
-    // {"vectorized_8", _clifford_g3_sum_vsilu_vectorized_8},
     // {"vectorized_unrolled_8", _clifford_g3_sum_vsilu_vectorized_8_unrolled},
 };

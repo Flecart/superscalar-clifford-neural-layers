@@ -316,7 +316,5 @@ std::map<std::string, f_activation> map_clifford_g3_mean_vsilu = {
     {"unrolling", _clifford_g3_mean_vsilu_unrolling},
     // {"vectorized", _clifford_g3_mean_vsilu_vectorized},
     // {"vectorized_unrolled", _clifford_g3_mean_vsilu_vectorized_unrolled},
-    // {"vectorized_8", _clifford_g3_mean_vsilu_vectorized_8},
-    // {"vectorized_8_unrolled", _clifford_g3_mean_vsilu_vectorized_8_unrolled},
 
 };

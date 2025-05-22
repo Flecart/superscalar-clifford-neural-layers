@@ -2,7 +2,7 @@ import yaml
 import os
 import argparse
 import torch  # noqa: F401
-from performance_plot import generate_full_report, generate_single_report, roofline_plot, roofline_single_plot
+from performance_plot import generate_full_report, generate_single_report, roofline_single_plot
 from config import FUNCTIONS_VERSION
 from datatypes import Config, Results
 from benchmark import benchmark_config
@@ -103,4 +103,4 @@ if __name__ == "__main__":
         if args.save:
             roofline_single_plot(results, args.save)
         else:
-            roofline_plot(results)
+            roofline_single_plot(results)

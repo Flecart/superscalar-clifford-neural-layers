@@ -88,7 +88,7 @@ def roofline_single_plot(results: Results, path: Optional[str] = None) -> None:
         plt.plot(x, np.ones_like(x) * 16, label="SIMD Bound", color="red", linestyle="--", alpha=0.3)
 
         # Plot the application data line
-        plt.plot(linea, linea * 3.2, label="Application Data", color="blue")
+        plt.plot(linea, linea * 8, label="Application Data", color="blue")
 
         # Set the scales of both axes to logarithmic
         plt.xscale("log")
@@ -98,7 +98,7 @@ def roofline_single_plot(results: Results, path: Optional[str] = None) -> None:
 
         # Labeling the axes
         plt.xlabel("Operational Intensity (FLOP/Byte)", fontsize=12)
-        plt.ylabel("Performance (GFLOP/s)", fontsize=12)
+        plt.ylabel("Performance (FLOP/cycle)", fontsize=12)
 
         for version_name, cycle_data in versions.items():
             # Extract the corresponding flops and bytes data
@@ -128,9 +128,7 @@ def roofline_single_plot(results: Results, path: Optional[str] = None) -> None:
 
                 # Plot the point on the roofline plot
                 color = f"C{i}"  # Use a different color for each parameter
-                plt.scatter(
-                    operational_intensity, performance, color=color, label=f"{func_name}({version_name}, param={param})"
-                )
+                plt.scatter(operational_intensity, performance, color=color, label=f"{version_name}, n={param}")
                 plt.text(
                     operational_intensity,
                     performance,
@@ -152,7 +150,7 @@ def roofline_single_plot(results: Results, path: Optional[str] = None) -> None:
 
         # Save or display the plot
         if path:
-            plt.savefig(f"{path}_{func_name}.pdf", bbox_inches="tight")
+            plt.savefig(f"{path}_{func_name}.png", bbox_inches="tight")
         else:
             plt.show()
         plt.close()
@@ -219,111 +217,3 @@ def generate_full_report(results: Results, output_filepath: Optional[str] = None
         plt.show()
 
     plt.close(fig)
-
-
-def roofline_plot(results: Results, path: Optional[str] = None):
-    f_reader = FlopReader()
-    # Define the x and y axis values for the roofline plot
-    # Operational Intensity (FLOP/Byte)
-    x = np.array([2**i for i in range(-3, 7)])
-    y = np.array([2**i for i in range(-3, 5)])  # Performance (GFLOP/s)
-    linea = np.array([2**i for i in range(-6, 4)])  # Line for application data
-
-    # Determine the number of functions to plot
-    num_functions = len(results.cycles)
-    plots_per_row = 2
-    num_rows = (num_functions + plots_per_row - 1) // plots_per_row  # Ceiling division
-
-    fig, axes = plt.subplots(num_rows, plots_per_row, figsize=(10 * plots_per_row, 6 * num_rows), dpi=100)
-    axes = axes.flatten()  # Flatten the axes array for easier indexing
-
-    # Iterate over each function and its versions in the results
-    for idx, (func_name, versions) in enumerate(results.cycles.items()):
-        ax = axes[idx]
-
-        # Plot the performance ceiling lines (horizontal rooflines)
-        ax.plot(x, np.ones_like(x) * 4, label="Base", color="red", linestyle="--", alpha=0.3)
-        ax.plot(x, np.ones_like(x) * 16, label="SIMD Bound", color="red", linestyle="--", alpha=0.3)
-
-        # Plot the application data line
-        ax.plot(linea, linea * 3.2, label="Application Data", color="blue")
-
-        # Set the scales of both axes to logarithmic
-        ax.set_xscale("log")
-        ax.set_yscale("log")
-        ax.set_xticks(x)
-        ax.set_xticklabels([f"{int(val)}" if val > 1 else f"1/{int(2**-math.log(val, 2))}" for val in x])
-        ax.set_yticks(y)
-        ax.set_yticklabels([f"{int(val)}" if val > 1 else f"1/{int(2**-math.log(val, 2))}" for val in y])
-
-        # Labeling the axes
-        ax.set_xlabel("Operational Intensity (FLOP/Byte)", fontsize=12)
-        ax.set_ylabel("Performance (GFLOP/s)", fontsize=12)
-
-        for version_name, cycle_data in versions.items():
-            # Extract the corresponding flops and bytes data
-            # flops_data = results.flops[func_name][version_name]
-            bytes_data = results.bytes[func_name][version_name]
-
-            params = results.config.n[func_name]
-            if not f_reader.check_flops(func_name, version_name):
-                print("skipping ", func_name, version_name, " for no data")
-                continue
-            flops_data = [f_reader.get_flops(func_name, version_name, i) for i in params]
-
-            # Ensure all lists have the same length
-            assert (
-                len(cycle_data) == len(flops_data) == len(bytes_data) == len(params)
-            ), f"Data length mismatch for {func_name} {version_name}"
-
-            # Iterate over the parameters and calculate performance metrics
-            for i, (cycles, flops, bytes_, param) in enumerate(zip(cycle_data, flops_data, bytes_data, params)):
-                # Calculate operational intensity (FLOP/Byte) and performance (GFLOP/s)
-                operational_intensity = flops / bytes_ if bytes_ > 0 else 0
-                performance = flops / cycles if cycles > 0 else 0
-
-                # Print the calculated metrics for debugging
-                print(
-                    f"{func_name}({version_name}, param={param}): "
-                    f"Operational Intensity={operational_intensity}, Performance={performance}"
-                )
-
-                # Plot the point on the roofline plot
-                color = f"C{i}"  # Use a different color for each parameter
-                angle = [0, 90, 180][i % 3] * np.pi / 180  # Adjust angle for text offset
-                radius = 0.2  # Adjust radius for distance from the point
-                offset_x = radius * np.cos(angle)
-                offset_y = radius * np.sin(angle)
-                ax.text(
-                    operational_intensity + offset_x * operational_intensity,
-                    performance + offset_y * performance,
-                    f"{param}",
-                    fontsize=8,
-                    color=color,
-                )
-                ax.scatter(
-                    operational_intensity, performance, color=color, label=f"{func_name}({version_name}, param={param})"
-                )
-
-        # Adjust the axis limits
-        ax.set_ylim(np.min(y) - 0.01, np.max(y) + 1)
-        ax.set_xlim(np.min(x) - 0.01, np.max(x) + 1)
-
-        # Adding title and legend
-        ax.set_title(f"Roofline Plot for {func_name}", fontsize=14)
-        ax.legend()
-
-        # Show grid on the log scale
-        ax.grid(True, which="both", ls="--")
-
-    # Hide any unused subplots
-    for idx in range(num_functions, len(axes)):
-        fig.delaxes(axes[idx])
-
-    # Adjust layout and show the plot
-    plt.tight_layout()
-    if path:
-        plt.savefig(path)
-    else:
-        plt.show()
-        plt.close()
