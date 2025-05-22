@@ -1246,6 +1246,6 @@ std::map<std::string, f_signature_clifford_conv_1d_forward> map_clifford_conv_1d
     // {"unrolling_2b_2ci", _clifford_conv_1d_forward_unrolling_2b_2ci},
     // {"unrolling_2co", _clifford_conv_1d_forward_unrolling_2co},
     // {"unrolling_4co", _clifford_conv_1d_forward_unrolling_4co},
-    {"unrolling_8co", _clifford_conv_1d_forward_unrolling_8co},
+    {"8co", _clifford_conv_1d_forward_unrolling_8co},
     // {"first_optimization_mem", _clifford_conv_1d_forward_first_optimization_mem}
 };

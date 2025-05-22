@@ -4,7 +4,7 @@
         "version": "baseline",
         "type": "quadratic_linear",
         "coefficients": [
-            8.0,
+            4.0,
             0.0
         ]
     },
@@ -13,35 +13,8 @@
         "version": "first optimization",
         "type": "quadratic_linear",
         "coefficients": [
-            8.0,
-            0.0
-        ]
-    },
-    {
-        "function": "clifford_g3_sum_vsilu",
-        "version": "unrolling",
-        "type": "quadratic_linear",
-        "coefficients": [
-            8.0,
-            0.0
-        ]
-    },
-    {
-        "function": "clifford_g3_sum_vsilu",
-        "version": "vectorized",
-        "type": "quadratic_linear",
-        "coefficients": [
-            8.0,
-            0.0
-        ]
-    },
-    {
-        "function": "clifford_g3_sum_vsilu",
-        "version": "vectorized_unrolled",
-        "type": "quadratic_linear",
-        "coefficients": [
-            8.0,
-            0.0
+            2.0104166666666665,
+            85.33333333333394
         ]
     },
     {
@@ -49,8 +22,8 @@
         "version": "baseline",
         "type": "quadratic_linear",
         "coefficients": [
-            8.0,
-            0.0
+            4.005208333333333,
+            43.66666666666788
         ]
     },
     {
@@ -58,35 +31,8 @@
         "version": "first optimization",
         "type": "quadratic_linear",
         "coefficients": [
-            8.0,
-            0.0
-        ]
-    },
-    {
-        "function": "clifford_g3_mean_vsilu",
-        "version": "unrolling",
-        "type": "quadratic_linear",
-        "coefficients": [
-            8.0,
-            0.0
-        ]
-    },
-    {
-        "function": "clifford_g3_mean_vsilu",
-        "version": "vectorized",
-        "type": "quadratic_linear",
-        "coefficients": [
-            8.0,
-            0.0
-        ]
-    },
-    {
-        "function": "clifford_g3_mean_vsilu",
-        "version": "vectorized_unrolled",
-        "type": "quadratic_linear",
-        "coefficients": [
-            8.0,
-            0.0
+            2.015625,
+            129.0
         ]
     },
     {
@@ -94,17 +40,8 @@
         "version": "baseline",
         "type": "quadratic_linear",
         "coefficients": [
-            9601.333333333334,
-            42.666666666656965
-        ]
-    },
-    {
-        "function": "clifford_g3_linear_vsilu",
-        "version": "better_ilp",
-        "type": "quadratic_linear",
-        "coefficients": [
-            9601.333333333334,
-            42.666666666656965
+            6000.0,
+            0.0
         ]
     },
     {
@@ -112,8 +49,8 @@
         "version": "first optimization",
         "type": "quadratic_linear",
         "coefficients": [
-            9601.333333333334,
-            42.666666666656965
+            4400.0,
+            0.0
         ]
     },
     {
@@ -121,17 +58,8 @@
         "version": "unrolling",
         "type": "quadratic_linear",
         "coefficients": [
-            9601.333333333334,
-            42.666666666656965
-        ]
-    },
-    {
-        "function": "clifford_g3_linear_vsilu",
-        "version": "vectorized",
-        "type": "quadratic_linear",
-        "coefficients": [
-            9601.333333333334,
-            42.666666666656965
+            4400.0,
+            0.0
         ]
     },
     {
@@ -139,8 +67,8 @@
         "version": "baseline",
         "type": "linear",
         "coefficients": [
-            1600.0,
-            240804.0
+            80200.0,
+            10000.0
         ]
     },
     {
@@ -148,8 +76,8 @@
         "version": "first_optimization",
         "type": "linear",
         "coefficients": [
-            1600.0,
-            240804.0
+            80500.0,
+            0.0
         ]
     },
     {
@@ -157,8 +85,8 @@
         "version": "unrolling_2b",
         "type": "linear",
         "coefficients": [
-            1600.0,
-            240804.0
+            80500.0,
+            0.0
         ]
     },
     {
@@ -166,8 +94,8 @@
         "version": "baseline",
         "type": "linear",
         "coefficients": [
-            3200.0,
-            801604.0
+            320400.0,
+            70001.0
         ]
     },
     {
@@ -175,8 +103,8 @@
         "version": "first_optimization",
         "type": "linear",
         "coefficients": [
-            3200.0,
-            801604.0
+            322100.0,
+            1.0
         ]
     },
     {
@@ -184,8 +112,8 @@
         "version": "baseline",
         "type": "linear",
         "coefficients": [
-            6400.0,
-            2883204.0
+            1280800.0,
+            370004.0
         ]
     },
     {
@@ -193,8 +121,17 @@
         "version": "first_optimization",
         "type": "linear",
         "coefficients": [
-            6400.0,
-            2883204.0
+            1288300.0,
+            3.0
+        ]
+    },
+    {
+        "function": "clifford_conv_1d_forward",
+        "version": "8co",
+        "type": "linear",
+        "coefficients": [
+            606060.0,
+            0.0
         ]
     },
     {
@@ -202,8 +139,8 @@
         "version": "baseline",
         "type": "linear",
         "coefficients": [
-            13680.0,
-            19284.0
+            584220.0,
+            800.0
         ]
     },
     {
@@ -211,26 +148,8 @@
         "version": "first_optimization",
         "type": "linear",
         "coefficients": [
-            13680.0,
-            19284.0
-        ]
-    },
-    {
-        "function": "clifford_conv_1d_forward",
-        "version": "unrolling_8co",
-        "type": "linear",
-        "coefficients": [
-            13680.0,
-            19284.0
-        ]
-    },
-    {
-        "function": "clifford_conv_2d_forward",
-        "version": "2co",
-        "type": "linear",
-        "coefficients": [
-            12960.0,
-            640168.0
+            657020.0,
+            0.0
         ]
     },
     {
@@ -238,8 +157,8 @@
         "version": "baseline",
         "type": "linear",
         "coefficients": [
-            12960.0,
-            640168.0
+            256040.0,
+            56001.0
         ]
     },
     {
@@ -247,17 +166,8 @@
         "version": "first_optimization",
         "type": "linear",
         "coefficients": [
-            12960.0,
-            640168.0
-        ]
-    },
-    {
-        "function": "clifford_conv_2d_forward",
-        "version": "second_optimization",
-        "type": "linear",
-        "coefficients": [
-            12960.0,
-            640168.0
+            296040.0,
+            1.0
         ]
     },
     {
@@ -265,8 +175,8 @@
         "version": "unroll compute",
         "type": "linear",
         "coefficients": [
-            12960.0,
-            640168.0
+            296040.0,
+            1.0
         ]
     },
     {
@@ -274,8 +184,8 @@
         "version": "baseline",
         "type": "linear",
         "coefficients": [
-            256320.0,
-            23040332.0
+            10240080.0,
+            2960004.0
         ]
     },
     {
@@ -283,8 +193,8 @@
         "version": "first_optimization",
         "type": "linear",
         "coefficients": [
-            256320.0,
-            23040332.0
+            11760080.0,
+            4.0
         ]
     },
     {
@@ -292,8 +202,8 @@
         "version": "unrolled kernel",
         "type": "linear",
         "coefficients": [
-            256320.0,
-            23040332.0
+            11760080.0,
+            4.0
         ]
     },
     {
@@ -301,8 +211,8 @@
         "version": "2b",
         "type": "linear",
         "coefficients": [
-            9720.0,
-            384120.0
+            296030.0,
+            0.0
         ]
     },
     {
@@ -310,8 +220,8 @@
         "version": "baseline",
         "type": "linear",
         "coefficients": [
-            9720.0,
-            384120.0
+            144030.0,
+            376000.0
         ]
     },
     {
@@ -319,8 +229,8 @@
         "version": "first_optimization",
         "type": "linear",
         "coefficients": [
-            9720.0,
-            384120.0
+            400030.0,
+            0.0
         ]
     },
     {
@@ -328,8 +238,8 @@
         "version": "baseline",
         "type": "linear",
         "coefficients": [
-            52920.0,
-            384120.0
+            14410830.0,
+            376000.0
         ]
     },
     {
@@ -337,8 +247,8 @@
         "version": "first_optimization",
         "type": "linear",
         "coefficients": [
-            52920.0,
-            384120.0
+            14410830.0,
+            304000.0
         ]
     }
 ]

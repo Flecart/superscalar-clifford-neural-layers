@@ -169,11 +169,11 @@ void _clifford_conv_2d_forward_first_optimization(
 }
 
 void _clifford_conv_2d_forward_unroll_compute(
-        const int B, const int CI, const int LI1, const int LI2, const int N, const int CO,
-        const int LO1, const int LO2, const int K1, const int K2, const int stride1, const int stride2,
-        const int padding1, const int padding2, const int dilation1, const int dilation2,
-        const int groups, const float *x_ptr, const float *w_ptr, const float *g_ptr,
-        const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
+    const int B, const int CI, const int LI1, const int LI2, const int N, const int CO,
+    const int LO1, const int LO2, const int K1, const int K2, const int stride1, const int stride2,
+    const int padding1, const int padding2, const int dilation1, const int dilation2,
+    const int groups, const float *x_ptr, const float *w_ptr, const float *g_ptr,
+    const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
     const int x_stride_li2 = N;
     const int x_stride_li1 = N * LI2;
     const int x_stride_ci = N * LI2 * LI1;
@@ -193,16 +193,15 @@ void _clifford_conv_2d_forward_unroll_compute(
 
     float g1 = g_ptr[0];
     float g2 = g_ptr[1];
-    float g12  = g1*g2;
+    float g12 = g1 * g2;
 
     float a0_0, a0_1, a0_2, a0_12;
     float b0_0, b0_1, b0_2, b0_12;
     float a1_0, a1_1, a1_2, a1_12;
     float b1_0, b1_1, b1_2, b1_12;
 
-
     for (int b_idx = 0; b_idx < B; b_idx++) {
-        for ( int co_idx = 0; co_idx < CO; co_idx+=1) {
+        for (int co_idx = 0; co_idx < CO; co_idx += 1) {
             int index_bias = co_idx;
             float bias0_0 = bias_ptr == nullptr ? 0 : bias_ptr[index_bias];
             index_bias += CO;
@@ -210,7 +209,7 @@ void _clifford_conv_2d_forward_unroll_compute(
             index_bias += CO;
             float bias0_2 = bias_ptr == nullptr ? 0 : bias_ptr[index_bias];
             index_bias += CO;
-            float bias0_12 = bias_ptr == nullptr ? 0 : bias_ptr[index_bias ];
+            float bias0_12 = bias_ptr == nullptr ? 0 : bias_ptr[index_bias];
             for (int lo1_idx = 0; lo1_idx < LO1; lo1_idx++) {
                 for (int lo2_idx = 0; lo2_idx < LO2; lo2_idx++) {
                     float sum0_0 = 0;
@@ -232,19 +231,18 @@ void _clifford_conv_2d_forward_unroll_compute(
                             for (int k2_idx = k2_start; k2_idx < k2_end; k2_idx++) {
                                 int li2_idx = lo2_idx * stride2 + k2_idx * dilation2 - padding2;
                                 int a_base_idx = b_idx * x_stride_b + ci_idx * x_stride_ci +
-                                                    li1_idx * x_stride_li1 + li2_idx * x_stride_li2;
+                                                 li1_idx * x_stride_li1 + li2_idx * x_stride_li2;
                                 a0_0 = x_ptr[a_base_idx + 0];
                                 a0_1 = x_ptr[a_base_idx + 1];
                                 a0_2 = x_ptr[a_base_idx + 2];
                                 a0_12 = x_ptr[a_base_idx + 3];
                                 int b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci +
-                                                    k1_idx * w_stride_k1 + k2_idx;
+                                                 k1_idx * w_stride_k1 + k2_idx;
 
                                 b0_0 = w_ptr[0 * w_stride_n + b_base_idx];
                                 b0_1 = w_ptr[1 * w_stride_n + b_base_idx];
                                 b0_2 = w_ptr[2 * w_stride_n + b_base_idx];
                                 b0_12 = w_ptr[3 * w_stride_n + b_base_idx];
-
 
                                 sum0_0 += a0_0 * b0_0;
                                 sum0_2 += a0_0 * b0_2;
@@ -262,12 +260,11 @@ void _clifford_conv_2d_forward_unroll_compute(
                                 sum0_1 += g2 * a0_12 * b0_2;
                                 sum0_2 -= g1 * a0_12 * b0_1;
                                 sum0_12 += a0_12 * b0_0;
-
                             }
                         }
                     }
                     int out_base_idx = b_idx * out_stride_b + co_idx * out_stride_co +
-                                        lo1_idx * out_stride_lo1 + lo2_idx * out_stride_lo2;
+                                       lo1_idx * out_stride_lo1 + lo2_idx * out_stride_lo2;
                     out_ptr[out_base_idx + 0] = sum0_0 + bias0_0;
                     out_ptr[out_base_idx + 1] = sum0_1 + bias0_1;
                     out_ptr[out_base_idx + 2] = sum0_2 + bias0_2;
@@ -277,7 +274,6 @@ void _clifford_conv_2d_forward_unroll_compute(
         }
     }
 }
-
 
 void _clifford_conv_2d_forward_2co_first_optimization(
     const int B, const int CI, const int LI1, const int LI2, const int N, const int CO,
@@ -304,17 +300,16 @@ void _clifford_conv_2d_forward_2co_first_optimization(
 
     float g1 = g_ptr[0];
     float g2 = g_ptr[1];
-    float g12  = g1*g2;
+    float g12 = g1 * g2;
 
     float a0_0, a0_1, a0_2, a0_12;
     float b0_0, b0_1, b0_2, b0_12;
     float a1_0, a1_1, a1_2, a1_12;
     float b1_0, b1_1, b1_2, b1_12;
 
-
     for (int b_idx = 0; b_idx < B; b_idx++) {
         int co_idx = 0;
-        for (; co_idx+1 < CO; co_idx+=2) {
+        for (; co_idx + 1 < CO; co_idx += 2) {
             int index_bias = co_idx;
             float bias0_0 = bias_ptr == nullptr ? 0 : bias_ptr[index_bias];
             float bias1_0 = bias_ptr == nullptr ? 0 : bias_ptr[index_bias + 1];
@@ -367,8 +362,7 @@ void _clifford_conv_2d_forward_2co_first_optimization(
                                 b1_0 = w_ptr[0 * w_stride_n + b_base_idx + w_stride_co];
                                 b1_1 = w_ptr[1 * w_stride_n + b_base_idx + w_stride_co];
                                 b1_2 = w_ptr[2 * w_stride_n + b_base_idx + w_stride_co];
-                                b1_12 = w_ptr[3 * w_stride_n + b_base_idx+ w_stride_co];
-
+                                b1_12 = w_ptr[3 * w_stride_n + b_base_idx + w_stride_co];
 
                                 sum0_0 += a0_0 * b0_0;
                                 sum0_2 += a0_0 * b0_2;
@@ -403,7 +397,6 @@ void _clifford_conv_2d_forward_2co_first_optimization(
                                 sum1_1 += g2 * a0_12 * b1_2;
                                 sum1_2 -= g1 * a0_12 * b1_1;
                                 sum1_12 += a0_12 * b1_0;
-
                             }
                         }
                     }
@@ -413,10 +406,10 @@ void _clifford_conv_2d_forward_2co_first_optimization(
                     out_ptr[out_base_idx + 1] = sum0_1 + bias0_1;
                     out_ptr[out_base_idx + 2] = sum0_2 + bias0_2;
                     out_ptr[out_base_idx + 3] = sum0_12 + bias0_12;
-                    out_ptr[out_base_idx + 0+out_stride_co] = sum1_0 +  bias1_0;
-                    out_ptr[out_base_idx + 1+out_stride_co] = sum1_1 +  bias1_1;
-                    out_ptr[out_base_idx + 2+out_stride_co] = sum1_2 +  bias1_2;
-                    out_ptr[out_base_idx + 3+out_stride_co] = sum1_12 + bias1_12;
+                    out_ptr[out_base_idx + 0 + out_stride_co] = sum1_0 + bias1_0;
+                    out_ptr[out_base_idx + 1 + out_stride_co] = sum1_1 + bias1_1;
+                    out_ptr[out_base_idx + 2 + out_stride_co] = sum1_2 + bias1_2;
+                    out_ptr[out_base_idx + 3 + out_stride_co] = sum1_12 + bias1_12;
                 }
             }
         }
@@ -545,7 +538,8 @@ void _clifford_conv_2d_forward_second_mem(const int B, const int CI, const int L
                     for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
                         for (int k1_idx = k1_start[lo1_idx]; k1_idx < k1_end[lo1_idx]; k1_idx++) {
                             int li1_idx = lo1_idx * stride1 + k1_idx * dilation1 - padding1;
-                            for (int k2_idx = k2_start[lo2_idx]; k2_idx < k2_end[lo2_idx]; k2_idx++) {
+                            for (int k2_idx = k2_start[lo2_idx]; k2_idx < k2_end[lo2_idx];
+                                 k2_idx++) {
                                 int li2_idx = lo2_idx * stride2 + k2_idx * dilation2 - padding2;
                                 float a0, a1, a2, a12;
                                 float b0, b1, b2, b12;
@@ -588,15 +582,15 @@ void _clifford_conv_2d_forward(const int B, const int CI, const int LI1, const i
                                const int dilation2, const int groups, const float *x_ptr,
                                const float *w_ptr, const float *g_ptr, const float *bias_ptr,
                                float *kernel_ptr, float *out_ptr) {
-    _clifford_conv_2d_forward_unroll_compute( B, CI, LI1, LI2, N, CO, LO1, LO2, K1, K2, stride1, stride2,
-                                         padding1, padding2, dilation1, dilation2, groups, x_ptr,
-                                         w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
+    _clifford_conv_2d_forward_unroll_compute(
+        B, CI, LI1, LI2, N, CO, LO1, LO2, K1, K2, stride1, stride2, padding1, padding2, dilation1,
+        dilation2, groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
 }
 
 std::map<std::string, f_signature_clifford_conv_2d_forward> map_clifford_conv_2d_forward = {
     {"baseline", _clifford_conv_2d_forward_baseline},
     {"first_optimization", _clifford_conv_2d_forward_first_optimization},
-    {"2co", _clifford_conv_2d_forward_2co_first_optimization},
+    // {"2co", _clifford_conv_2d_forward_2co_first_optimization},
     {"unroll compute", _clifford_conv_2d_forward_unroll_compute},
-    {"second_optimization", _clifford_conv_2d_forward_second_mem},
+    // {"second_optimization", _clifford_conv_2d_forward_second_mem},
 };
