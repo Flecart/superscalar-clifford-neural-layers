@@ -3,7 +3,7 @@ _1: &low [4, 8, 16, 32, 64]
 _2: &mid [16, 32, 64, 128, 256]
 _3: &high [64, 128, 256, 512, 1024, 2048]
 burn_in_steps: 10
-runs: 100
+runs: 10
 debug: False
 n:
   clifford_g3_sum_vsilu: *high

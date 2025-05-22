@@ -46,7 +46,7 @@ void _clifford_g3_sum_vsilu_vectorized(const float *input, float *output, int to
         long long input_base_idx = i * last_dim_size;
         int j = 0;
         __m128 acc0 = zeros;
-        for (; j + 3 < last_dim_size - 3; j += 4) {
+        for (; j + 3 < last_dim_size; j += 4) {
             __m128 input_vec = _mm_load_ps(input + input_base_idx + j);
             acc0 = _mm_add_ps(acc0, input_vec);
         }
@@ -63,6 +63,42 @@ void _clifford_g3_sum_vsilu_vectorized(const float *input, float *output, int to
             __m128 input_vec = _mm_load_ps(input + input_base_idx + j);
             __m128 output_vec = _mm_mul_ps(input_vec, sigmoid_vec);
             _mm_store_ps(output + input_base_idx + j, output_vec);
+        }
+        for (; j < last_dim_size; ++j) {
+            output[input_base_idx + j] = sigmoid * input[input_base_idx + j];
+        }
+    }
+#else
+    _clifford_g3_sum_vsilu_unrolling(input, output, total_elements, last_dim_size);
+#endif
+}
+
+void _clifford_g3_sum_vsilu_vectorized_8(const float *input, float *output, int total_elements,
+                                         int last_dim_size) {
+#ifdef __x86_64__
+    long long outer_elements = total_elements / last_dim_size;
+    __m256 zeros = _mm256_setzero_ps();
+    for (long long i = 0; i < outer_elements; ++i) {
+        long long input_base_idx = i * last_dim_size;
+        int j = 0;
+        __m256 acc0 = zeros;
+        for (; j < last_dim_size - 7; j += 8) {
+            __m256 input_vec = _mm256_load_ps(input + input_base_idx + j);
+            acc0 = _mm256_add_ps(acc0, input_vec);
+        }
+        float res = 0;
+        for (; j < last_dim_size; j++) {
+            res += input[input_base_idx + j];
+        }
+        acc0 = _mm256_hadd_ps(acc0, acc0);
+        res += acc0[0] + acc0[1];
+        float sigmoid = 1.0f / (1.0f + expf(-res));
+        j = 0;
+        __m256 sigmoid_vec = _mm256_set1_ps(sigmoid);
+        for (; j < last_dim_size - 7; j += 8) {
+            __m256 input_vec = _mm256_load_ps(input + input_base_idx + j);
+            __m256 output_vec = _mm256_mul_ps(input_vec, sigmoid_vec);
+            _mm256_store_ps(output + input_base_idx + j, output_vec);
         }
         for (; j < last_dim_size; ++j) {
             output[input_base_idx + j] = sigmoid * input[input_base_idx + j];
@@ -199,4 +235,6 @@ std::map<std::string, f_activation> map_clifford_g3_sum_vsilu = {
     {"unrolling", _clifford_g3_sum_vsilu_unrolling},
     {"vectorized", _clifford_g3_sum_vsilu_vectorized},
     {"vectorized_unrolled", _clifford_g3_sum_vsilu_vectorized_unrolled},
+    // {"vectorized_8", _clifford_g3_sum_vsilu_vectorized_8},
+    // {"vectorized_unrolled_8", _clifford_g3_sum_vsilu_vectorized_unrolled},
 };
