@@ -75,9 +75,9 @@ def analyze(points: list[float], n_list: list[int]):
 
 def flops_analyze_save(res: Results):
     results = []
-    for fun, dict_obj in res.bytes.items():
-        for version, bytes in dict_obj.items():
-            type_name, coefficients = analyze(bytes, res.config.n[fun])
+    for fun, dict_obj in res.flops.items():
+        for version, flops in dict_obj.items():
+            type_name, coefficients = analyze(flops, res.config.n[fun])
             if None not in coefficients:
                 results.append(
                     AnalysisResult(function=fun, version=version, type=type_name, coefficients=coefficients).dict()
