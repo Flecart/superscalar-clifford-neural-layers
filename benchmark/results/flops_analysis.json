@@ -27,6 +27,24 @@
         ]
     },
     {
+        "function": "clifford_g3_sum_vsilu",
+        "version": "vectorized",
+        "type": "quadratic_linear",
+        "coefficients": [
+            8.0,
+            0.0
+        ]
+    },
+    {
+        "function": "clifford_g3_sum_vsilu",
+        "version": "vectorized_unrolled",
+        "type": "quadratic_linear",
+        "coefficients": [
+            8.0,
+            0.0
+        ]
+    },
+    {
         "function": "clifford_g3_mean_vsilu",
         "version": "baseline",
         "type": "quadratic_linear",
@@ -47,6 +65,24 @@
     {
         "function": "clifford_g3_mean_vsilu",
         "version": "unrolling",
+        "type": "quadratic_linear",
+        "coefficients": [
+            8.0,
+            0.0
+        ]
+    },
+    {
+        "function": "clifford_g3_mean_vsilu",
+        "version": "vectorized",
+        "type": "quadratic_linear",
+        "coefficients": [
+            8.0,
+            0.0
+        ]
+    },
+    {
+        "function": "clifford_g3_mean_vsilu",
+        "version": "vectorized_unrolled",
         "type": "quadratic_linear",
         "coefficients": [
             8.0,
@@ -83,6 +119,15 @@
     {
         "function": "clifford_g3_linear_vsilu",
         "version": "unrolling",
+        "type": "quadratic_linear",
+        "coefficients": [
+            9601.333333333334,
+            42.666666666656965
+        ]
+    },
+    {
+        "function": "clifford_g3_linear_vsilu",
+        "version": "vectorized",
         "type": "quadratic_linear",
         "coefficients": [
             9601.333333333334,
