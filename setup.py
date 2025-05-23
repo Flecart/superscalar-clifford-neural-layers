@@ -5,7 +5,6 @@ from pathlib import Path
 
 # debug_compile_args = ["-g", "-O0", "-fno-omit-frame-pointer"]
 # debug_link_args = ["-fsanitize=address"]
-compile_args = ["-O3", "-march=native", "-ffast-math", "-fno-tree-vectorize", "-mfma"]
 benchmark_compile_args = []
 if platform.system() == "Darwin" and platform.machine() == "arm64":
     benchmark_compile_args = ["-DPMU"]  # Enable PMU (only on mac M architecture)
@@ -14,19 +13,13 @@ if platform.system() == "Linux":
     compiler = setuptools.distutils.ccompiler.new_compiler()
     if compiler.compiler_type == "unix":
         compiler = compiler.compiler[0]
+        compile_args = ["-O3", "-march=native", "-ffast-math", "-fno-tree-vectorize", "-mfma"]
         if "clang" in compiler:
-            compile_args += ["-fno-slp-vectorize"]
+            compile_args = ["-fno-slp-vectorize"]
+        # add avx512 flags
+        # compile_args += ["-mavx512f", "-mavx512vl", "-mavx512dq", "-mavx512bw", "-mavx512cd"]
 else:
-    compile_args = ["-O3", "-march=native", "-ffast-math", "-fno-tree-vectorize", ""]
-
-if platform.system() == "Linux":
-    compiler = setuptools.distutils.ccompiler.new_compiler()
-    if compiler.compiler_type == "unix":
-        compiler = compiler.compiler[0]
-        if "clang" in compiler:
-            compile_args += ["-fno-slp-vectorize"]
-    # add avx512 flags
-    # compile_args += ["-mavx512f", "-mavx512vl", "-mavx512dq", "-mavx512bw", "-mavx512cd"]
+    compile_args = ["-O3", "-march=native", "-ffast-math", "-fno-tree-vectorize", "-fno-slp-vectorize"]
 
 # if platform.uname().node == "nixos-gio":.
 if platform.system() == "Linux":
