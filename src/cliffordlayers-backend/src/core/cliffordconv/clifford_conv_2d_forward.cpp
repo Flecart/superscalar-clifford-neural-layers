@@ -1492,7 +1492,7 @@ void _clifford_conv_2d_forward(const int B, const int CI, const int LI1, const i
                                const int dilation2, const int groups, const float *x_ptr,
                                const float *w_ptr, const float *g_ptr, const float *bias_ptr,
                                float *kernel_ptr, float *out_ptr) {
-    _clifford_conv_2d_forward_unrolling_2b_associativity(
+    _clifford_conv_2d_forward_unroll_compute_optimized(
         B, CI, LI1, LI2, N, CO, LO1, LO2, K1, K2, stride1, stride2, padding1, padding2, dilation1,
         dilation2, groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
 }
@@ -1502,6 +1502,7 @@ std::map<std::string, f_signature_clifford_conv_2d_forward> map_clifford_conv_2d
     {"first_optimization", _clifford_conv_2d_forward_first_optimization},
     // {"2co", _clifford_conv_2d_forward_2co_first_optimization},
     {"unroll_compute", _clifford_conv_2d_forward_unroll_compute},
+    {"unroll_compute_optimized", _clifford_conv_2d_forward_unroll_compute_optimized},
     {"unrolling_2b_associativity", _clifford_conv_2d_forward_unrolling_2b_associativity},
     {"unrolling_4b_associativity", _clifford_conv_2d_forward_unrolling_2b_associativity},
     // {"second_optimization", _clifford_conv_2d_forward_second_mem},

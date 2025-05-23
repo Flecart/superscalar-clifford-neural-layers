@@ -901,7 +901,7 @@ void _clifford_conv_3d_forward_unrolling_2b_associativity(
     float b0, b1, b2, b3, b12, b13, b23, b123;
 
     int b_idx = 0;
-    for (; b_idx < B; b_idx += 2) {
+    for (; b_idx < B - 1; b_idx += 2) {
         for (int co_idx = 0; co_idx < CO; co_idx++) {
             bias0 = 0;
             bias1 = 0;
@@ -1734,7 +1734,7 @@ void _clifford_conv_3d_forward(const int B, const int CI, const int LI1, const i
                                const int dilation3, const int groups, const float *x_ptr,
                                const float *w_ptr, const float *g_ptr, const float *bias_ptr,
                                float *kernel_ptr, float *out_ptr) {
-    _clifford_conv_3d_forward_unrolling_2b_associativity(
+    _clifford_conv_3d_forward_unroll_kernel_optimized(
         B, CI, LI1, LI2, LI3, N, CO, LO1, LO2, LO3, K1, K2, K3, stride1, stride2, stride3, padding1,
         padding2, padding3, dilation1, dilation2, dilation3, groups, x_ptr, w_ptr, g_ptr, bias_ptr,
         kernel_ptr, out_ptr);
