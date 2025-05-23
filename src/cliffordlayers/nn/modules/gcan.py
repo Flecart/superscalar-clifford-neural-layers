@@ -304,7 +304,7 @@ class CliffordG3Conv2d(_CliffordG3ConvNd):
             bias=bias,
         )
 
-    def forward(self, input):
+    def forward_torch(self, input):
         x = torch.cat([input[..., 0], input[..., 1], input[..., 2]], dim=1)
 
         x = clifford_g3convnd(
@@ -323,10 +323,10 @@ class CliffordG3Conv2d(_CliffordG3ConvNd):
 
         return torch.stack([e_0, e_1, e_2], dim=-1)
 
-    def forward_backend(self, x):
+    def forward(self, input):
         bias = torch.tensor(data=()) if self.bias is None else self.bias
         return _clifford_g3_conv_2d_forward(
-            x, _w_assert(self.weights), _w_assert(bias), self.stride, self.padding, self.dilation, self.groups
+            input, _w_assert(self.weights), _w_assert(bias), self.stride, self.padding, self.dilation, self.groups
         )
 
 
@@ -372,7 +372,7 @@ class CliffordG3ConvTranspose2d(_CliffordG3ConvNd):
             bias=bias,
         )
 
-    def forward(self, input):
+    def forward_torch(self, input):
         x = torch.cat([input[..., 0], input[..., 1], input[..., 2]], dim=1)
 
         x = clifford_g3convnd(
@@ -391,10 +391,10 @@ class CliffordG3ConvTranspose2d(_CliffordG3ConvNd):
 
         return torch.stack([e_0, e_1, e_2], dim=-1)
 
-    def forward_backend(self, x):
+    def forward(self, input):
         bias = torch.tensor(data=()) if self.bias is None else self.bias
         return _clifford_g3_conv_2d_trans_forward(
-            x, _w_assert(self.weights), _w_assert(bias), self.stride, self.padding, self.dilation, self.groups
+            input, _w_assert(self.weights), _w_assert(bias), self.stride, self.padding, self.dilation, self.groups
         )
 
 
@@ -410,12 +410,12 @@ class CliffordG3LinearVSiLU(nn.Module):
         super().__init__()
         self.conv = nn.Conv3d(channels, channels, (1, 1, 3), groups=channels)
 
-    def forward_backend(self, input):
+    def forward(self, input):
         weights = self.conv.weight
         bias = self.conv.bias
         return _clifford_g3_linear_vsilu(input, weights, bias)
 
-    def forward(self, input):
+    def forward_torch(self, input):
         return input * torch.sigmoid(self.conv(input))
 
 
@@ -427,10 +427,10 @@ class CliffordG3SumVSiLU(nn.Module):
     def __init__(self):
         super().__init__()
 
-    def forward_backend(self, input):
+    def forward(self, input):
         return _clifford_g3_sum_vsilu(input)
 
-    def forward(self, input):
+    def forward_torch(self, input):
         return torch.sigmoid(input.sum(-1, keepdim=True)) * input
 
 
@@ -442,10 +442,10 @@ class CliffordG3MeanVSiLU(nn.Module):
     def __init__(self):
         super().__init__()
 
-    def forward_backend(self, input):
+    def forward(self, input):
         return _clifford_g3_mean_vsilu(input)
 
-    def forward(self, input):
+    def forward_torch(self, input):
         return torch.sigmoid(input.mean(-1, keepdim=True)) * input
 
 

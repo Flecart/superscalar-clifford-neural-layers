@@ -21,7 +21,7 @@ torch::Tensor clifford_linear_1d_forward(torch::Tensor x, torch::Tensor w, torch
     const float *x_ptr = x.const_data_ptr<float>();
     const float *w_ptr = w.data_ptr<float>();
     const float *g_ptr = g.data_ptr<float>();
-    float *kernel_ptr = (float *)malloc(kernel_size * sizeof(float));
+    float *kernel_ptr = nullptr;  //(float *)malloc(kernel_size * sizeof(float));
     const float *bias_ptr = bias.const_data_ptr<float>();
     if (!bias.defined()) bias_ptr = nullptr;
     float *out_ptr = output.mutable_data_ptr<float>();
@@ -46,7 +46,7 @@ torch::Tensor clifford_linear_2d_forward(torch::Tensor x, torch::Tensor w, torch
     const float *x_ptr = x.const_data_ptr<float>();
     const float *w_ptr = w.data_ptr<float>();
     const float *g_ptr = g.data_ptr<float>();
-    float *kernel_ptr = (float *)malloc(kernel_size * sizeof(float));
+    float *kernel_ptr = nullptr;  //(float *)malloc(kernel_size * sizeof(float));
     const float *bias_ptr = bias.const_data_ptr<float>();
     if (!bias.defined()) bias_ptr = nullptr;
     float *out_ptr = output.mutable_data_ptr<float>();
@@ -72,7 +72,7 @@ torch::Tensor clifford_linear_3d_forward(torch::Tensor x, torch::Tensor w, torch
     const float *w_ptr = w.data_ptr<float>();
     const float *g_ptr = g.data_ptr<float>();
     const float *bias_ptr = bias.defined() ? bias.data_ptr<float>() : nullptr;
-    float *kernel_ptr = (float *)malloc(kernel_size * sizeof(float));
+    float *kernel_ptr = nullptr;  //(float *)malloc(kernel_size * sizeof(float));
     float *out_ptr = output.mutable_data_ptr<float>();
 
     _clifford_linear_3d_forward(B, I, N, O, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);

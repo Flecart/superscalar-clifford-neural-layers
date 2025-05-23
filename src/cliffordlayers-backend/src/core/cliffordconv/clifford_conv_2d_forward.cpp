@@ -575,6 +575,916 @@ void _clifford_conv_2d_forward_second_mem(const int B, const int CI, const int L
     }
 }
 
+void _clifford_conv_2d_forward_unroll_compute_optimized(
+    const int B, const int CI, const int LI1, const int LI2, const int N, const int CO,
+    const int LO1, const int LO2, const int K1, const int K2, const int stride1, const int stride2,
+    const int padding1, const int padding2, const int dilation1, const int dilation2,
+    const int groups, const float *x_ptr, const float *w_ptr, const float *g_ptr,
+    const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
+    const int x_stride_li2 = N;
+    const int x_stride_li1 = N * LI2;
+    const int x_stride_ci = N * LI2 * LI1;
+    const int x_stride_b = N * LI2 * LI1 * CI;
+
+    const int w_stride_k1 = K2;
+    const int w_stride_ci = K2 * K1;
+    const int w_stride_co = K2 * K1 * CI;
+    const int w_stride_n = K2 * K1 * CI * CO;
+
+    const int bias_stride_n = CO;
+
+    const int out_stride_lo2 = N;
+    const int out_stride_lo1 = N * LO2;
+    const int out_stride_co = N * LO2 * LO1;
+    const int out_stride_b = N * LO2 * LO1 * CO;
+
+    float g1 = g_ptr[0];
+    float g2 = g_ptr[1];
+    float g12 = g1 * g2;
+
+    float a0, a1, a2, a12;
+    float b0, b1, b2, b12;
+
+    int k1_start, k1_end, k2_start, k2_end;
+    int a_base_idx, b_base_idx, out_base_idx;
+    int li1_idx, li2_idx;
+
+    float sum0_0;
+    float sum0_1;
+    float sum0_2;
+    float sum0_12;
+    float sum1_0;
+    float sum1_1;
+    float sum1_2;
+    float sum1_12;
+    float sum2_0;
+    float sum2_1;
+    float sum2_2;
+    float sum2_12;
+    float sum12_0;
+    float sum12_1;
+    float sum12_2;
+    float sum12_12;
+    float sum0;
+    float sum1;
+    float sum2;
+    float sum12;
+
+    for (int b_idx = 0; b_idx < B; b_idx++) {
+        for (int co_idx = 0; co_idx < CO; co_idx += 1) {
+            float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+            float bias2 = bias_ptr == nullptr ? 0 : bias_ptr[2 * bias_stride_n + co_idx];
+            float bias12 = bias_ptr == nullptr ? 0 : bias_ptr[3 * bias_stride_n + co_idx];
+            for (int lo1_idx = 0; lo1_idx < LO1; lo1_idx++) {
+                for (int lo2_idx = 0; lo2_idx < LO2; lo2_idx++) {
+                    sum0_0 = 0;
+                    sum0_1 = 0;
+                    sum0_2 = 0;
+                    sum0_12 = 0;
+                    sum1_0 = 0;
+                    sum1_1 = 0;
+                    sum1_2 = 0;
+                    sum1_12 = 0;
+                    sum2_0 = 0;
+                    sum2_2 = 0;
+                    sum2_1 = 0;
+                    sum2_12 = 0;
+                    sum12_0 = 0;
+                    sum12_1 = 0;
+                    sum12_2 = 0;
+                    sum12_12 = 0;
+                    k1_start =
+                        std::max(0, (padding1 - lo1_idx * stride1 + dilation1 - 1) / dilation1);
+                    k1_end = std::min(
+                        K1, (LI1 + padding1 - lo1_idx * stride1 + dilation1 - 1) / dilation1);
+                    k2_start =
+                        std::max(0, (padding2 - lo2_idx * stride2 + dilation2 - 1) / dilation2);
+                    k2_end = std::min(
+                        K2, (LI2 + padding2 - lo2_idx * stride2 + dilation2 - 1) / dilation2);
+
+                    for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                        for (int k1_idx = k1_start; k1_idx < k1_end; k1_idx++) {
+                            li1_idx = lo1_idx * stride1 + k1_idx * dilation1 - padding1;
+                            for (int k2_idx = k2_start; k2_idx < k2_end; k2_idx++) {
+                                li2_idx = lo2_idx * stride2 + k2_idx * dilation2 - padding2;
+
+                                a_base_idx = b_idx * x_stride_b + ci_idx * x_stride_ci +
+                                             li1_idx * x_stride_li1 + li2_idx * x_stride_li2;
+                                a0 = x_ptr[a_base_idx + 0];
+                                a1 = x_ptr[a_base_idx + 1];
+                                a2 = x_ptr[a_base_idx + 2];
+                                a12 = x_ptr[a_base_idx + 3];
+
+                                b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci +
+                                             k1_idx * w_stride_k1 + k2_idx;
+                                b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                                b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                                b2 = w_ptr[2 * w_stride_n + b_base_idx];
+                                b12 = w_ptr[3 * w_stride_n + b_base_idx];
+
+                                sum0_0 += a0 * b0;
+                                sum0_1 += a0 * b1;
+                                sum0_2 += a0 * b2;
+                                sum0_12 += a0 * b12;
+                                sum1_0 += a1 * b0;
+                                sum1_1 += a1 * b1;
+                                sum1_2 += a1 * b2;
+                                sum1_12 += a1 * b12;
+                                sum2_0 += a2 * b0;
+                                sum2_2 += a2 * b2;
+                                sum2_1 += a2 * b1;
+                                sum2_12 += a2 * b12;
+                                sum12_0 += a12 * b0;
+                                sum12_1 += a12 * b1;
+                                sum12_2 += a12 * b2;
+                                sum12_12 += a12 * b12;
+                            }
+                        }
+                    }
+                    sum0 = sum0_0 + g1 * sum1_1 + g2 * sum2_2 - g1 * g2 * sum12_12;
+                    sum1 = sum0_1 + sum1_0 - g2 * sum2_12 + g2 * sum12_2;
+                    sum2 = sum0_2 + g1 * sum1_12 + sum2_0 - g1 * sum12_1;
+                    sum12 = sum0_12 + sum1_2 - sum2_1 + sum12_0;
+
+                    out_base_idx = b_idx * out_stride_b + co_idx * out_stride_co +
+                                   lo1_idx * out_stride_lo1 + lo2_idx * out_stride_lo2;
+                    out_ptr[out_base_idx + 0] = sum0 + bias0;
+                    out_ptr[out_base_idx + 1] = sum1 + bias1;
+                    out_ptr[out_base_idx + 2] = sum2 + bias2;
+                    out_ptr[out_base_idx + 3] = sum12 + bias12;
+                }
+            }
+        }
+    }
+}
+
+void _clifford_conv_2d_forward_unrolling_2b_associativity(
+    const int B, const int CI, const int LI1, const int LI2, const int N, const int CO,
+    const int LO1, const int LO2, const int K1, const int K2, const int stride1, const int stride2,
+    const int padding1, const int padding2, const int dilation1, const int dilation2,
+    const int groups, const float *x_ptr, const float *w_ptr, const float *g_ptr,
+    const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
+    const int x_stride_li2 = N;
+    const int x_stride_li1 = N * LI2;
+    const int x_stride_ci = N * LI2 * LI1;
+    const int x_stride_b = N * LI2 * LI1 * CI;
+
+    const int w_stride_k1 = K2;
+    const int w_stride_ci = K2 * K1;
+    const int w_stride_co = K2 * K1 * CI;
+    const int w_stride_n = K2 * K1 * CI * CO;
+
+    const int bias_stride_n = CO;
+
+    const int out_stride_lo2 = N;
+    const int out_stride_lo1 = N * LO2;
+    const int out_stride_co = N * LO2 * LO1;
+    const int out_stride_b = N * LO2 * LO1 * CO;
+
+    float g1 = g_ptr[0];
+    float g2 = g_ptr[1];
+    float g12 = g1 * g2;
+
+    float a0_b0, a1_b0, a2_b0, a12_b0;
+    float a0_b1, a1_b1, a2_b1, a12_b1;
+    float b0, b1, b2, b12;
+
+    int k1_start, k1_end, k2_start, k2_end;
+    int a_b0_base_idx, a_b1_base_idx;
+    int b_base_idx;
+    int out_b0_base_idx, out_b1_base_idx;
+    int li1_idx, li2_idx;
+
+    float sum0_0_b0;
+    float sum0_1_b0;
+    float sum0_2_b0;
+    float sum0_12_b0;
+    float sum1_0_b0;
+    float sum1_1_b0;
+    float sum1_2_b0;
+    float sum1_12_b0;
+    float sum2_0_b0;
+    float sum2_1_b0;
+    float sum2_2_b0;
+    float sum2_12_b0;
+    float sum12_0_b0;
+    float sum12_1_b0;
+    float sum12_2_b0;
+    float sum12_12_b0;
+    float sum0_b0;
+    float sum1_b0;
+    float sum2_b0;
+    float sum12_b0;
+
+    float sum0_0_b1;
+    float sum0_1_b1;
+    float sum0_2_b1;
+    float sum0_12_b1;
+    float sum1_0_b1;
+    float sum1_1_b1;
+    float sum1_2_b1;
+    float sum1_12_b1;
+    float sum2_0_b1;
+    float sum2_1_b1;
+    float sum2_2_b1;
+    float sum2_12_b1;
+    float sum12_0_b1;
+    float sum12_1_b1;
+    float sum12_2_b1;
+    float sum12_12_b1;
+    float sum0_b1;
+    float sum1_b1;
+    float sum2_b1;
+    float sum12_b1;
+
+    int b_idx = 0;
+    for (; b_idx < B - 1; b_idx += 2) {
+        for (int co_idx = 0; co_idx < CO; co_idx += 1) {
+            float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+            float bias2 = bias_ptr == nullptr ? 0 : bias_ptr[2 * bias_stride_n + co_idx];
+            float bias12 = bias_ptr == nullptr ? 0 : bias_ptr[3 * bias_stride_n + co_idx];
+            for (int lo1_idx = 0; lo1_idx < LO1; lo1_idx++) {
+                for (int lo2_idx = 0; lo2_idx < LO2; lo2_idx++) {
+                    sum0_0_b0 = 0;
+                    sum0_1_b0 = 0;
+                    sum0_2_b0 = 0;
+                    sum0_12_b0 = 0;
+                    sum1_0_b0 = 0;
+                    sum1_1_b0 = 0;
+                    sum1_2_b0 = 0;
+                    sum1_12_b0 = 0;
+                    sum2_0_b0 = 0;
+                    sum2_2_b0 = 0;
+                    sum2_1_b0 = 0;
+                    sum2_12_b0 = 0;
+                    sum12_0_b0 = 0;
+                    sum12_1_b0 = 0;
+                    sum12_2_b0 = 0;
+                    sum12_12_b0 = 0;
+
+                    sum0_0_b1 = 0;
+                    sum0_1_b1 = 0;
+                    sum0_2_b1 = 0;
+                    sum0_12_b1 = 0;
+                    sum1_0_b1 = 0;
+                    sum1_1_b1 = 0;
+                    sum1_2_b1 = 0;
+                    sum1_12_b1 = 0;
+                    sum2_0_b1 = 0;
+                    sum2_2_b1 = 0;
+                    sum2_1_b1 = 0;
+                    sum2_12_b1 = 0;
+                    sum12_0_b1 = 0;
+                    sum12_1_b1 = 0;
+                    sum12_2_b1 = 0;
+                    sum12_12_b1 = 0;
+
+                    k1_start =
+                        std::max(0, (padding1 - lo1_idx * stride1 + dilation1 - 1) / dilation1);
+                    k1_end = std::min(
+                        K1, (LI1 + padding1 - lo1_idx * stride1 + dilation1 - 1) / dilation1);
+                    k2_start =
+                        std::max(0, (padding2 - lo2_idx * stride2 + dilation2 - 1) / dilation2);
+                    k2_end = std::min(
+                        K2, (LI2 + padding2 - lo2_idx * stride2 + dilation2 - 1) / dilation2);
+
+                    for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                        for (int k1_idx = k1_start; k1_idx < k1_end; k1_idx++) {
+                            li1_idx = lo1_idx * stride1 + k1_idx * dilation1 - padding1;
+                            for (int k2_idx = k2_start; k2_idx < k2_end; k2_idx++) {
+                                li2_idx = lo2_idx * stride2 + k2_idx * dilation2 - padding2;
+
+                                a_b0_base_idx = b_idx * x_stride_b + ci_idx * x_stride_ci +
+                                                li1_idx * x_stride_li1 + li2_idx * x_stride_li2;
+                                a0_b0 = x_ptr[a_b0_base_idx + 0];
+                                a1_b0 = x_ptr[a_b0_base_idx + 1];
+                                a2_b0 = x_ptr[a_b0_base_idx + 2];
+                                a12_b0 = x_ptr[a_b0_base_idx + 3];
+
+                                a_b1_base_idx = a_b0_base_idx + x_stride_b;
+                                a0_b1 = x_ptr[a_b1_base_idx + 0];
+                                a1_b1 = x_ptr[a_b1_base_idx + 1];
+                                a2_b1 = x_ptr[a_b1_base_idx + 2];
+                                a12_b1 = x_ptr[a_b1_base_idx + 3];
+
+                                b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci +
+                                             k1_idx * w_stride_k1 + k2_idx;
+                                b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                                b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                                b2 = w_ptr[2 * w_stride_n + b_base_idx];
+                                b12 = w_ptr[3 * w_stride_n + b_base_idx];
+
+                                sum0_0_b0 += a0_b0 * b0;
+                                sum0_1_b0 += a0_b0 * b1;
+                                sum0_2_b0 += a0_b0 * b2;
+                                sum0_12_b0 += a0_b0 * b12;
+                                sum1_0_b0 += a1_b0 * b0;
+                                sum1_1_b0 += a1_b0 * b1;
+                                sum1_2_b0 += a1_b0 * b2;
+                                sum1_12_b0 += a1_b0 * b12;
+                                sum2_0_b0 += a2_b0 * b0;
+                                sum2_2_b0 += a2_b0 * b2;
+                                sum2_1_b0 += a2_b0 * b1;
+                                sum2_12_b0 += a2_b0 * b12;
+                                sum12_0_b0 += a12_b0 * b0;
+                                sum12_1_b0 += a12_b0 * b1;
+                                sum12_2_b0 += a12_b0 * b2;
+                                sum12_12_b0 += a12_b0 * b12;
+
+                                sum0_0_b1 += a0_b1 * b0;
+                                sum0_1_b1 += a0_b1 * b1;
+                                sum0_2_b1 += a0_b1 * b2;
+                                sum0_12_b1 += a0_b1 * b12;
+                                sum1_0_b1 += a1_b1 * b0;
+                                sum1_1_b1 += a1_b1 * b1;
+                                sum1_2_b1 += a1_b1 * b2;
+                                sum1_12_b1 += a1_b1 * b12;
+                                sum2_0_b1 += a2_b1 * b0;
+                                sum2_2_b1 += a2_b1 * b2;
+                                sum2_1_b1 += a2_b1 * b1;
+                                sum2_12_b1 += a2_b1 * b12;
+                                sum12_0_b1 += a12_b1 * b0;
+                                sum12_1_b1 += a12_b1 * b1;
+                                sum12_2_b1 += a12_b1 * b2;
+                                sum12_12_b1 += a12_b1 * b12;
+                            }
+                        }
+                    }
+                    sum0_b0 = sum0_0_b0 + g1 * sum1_1_b0 + g2 * sum2_2_b0 - g1 * g2 * sum12_12_b0;
+                    sum1_b0 = sum0_1_b0 + sum1_0_b0 - g2 * sum2_12_b0 + g2 * sum12_2_b0;
+                    sum2_b0 = sum0_2_b0 + g1 * sum1_12_b0 + sum2_0_b0 - g1 * sum12_1_b0;
+                    sum12_b0 = sum0_12_b0 + sum1_2_b0 - sum2_1_b0 + sum12_0_b0;
+
+                    sum0_b1 = sum0_0_b1 + g1 * sum1_1_b1 + g2 * sum2_2_b1 - g1 * g2 * sum12_12_b1;
+                    sum1_b1 = sum0_1_b1 + sum1_0_b1 - g2 * sum2_12_b1 + g2 * sum12_2_b1;
+                    sum2_b1 = sum0_2_b1 + g1 * sum1_12_b1 + sum2_0_b1 - g1 * sum12_1_b1;
+                    sum12_b1 = sum0_12_b1 + sum1_2_b1 - sum2_1_b1 + sum12_0_b1;
+
+                    out_b0_base_idx = b_idx * out_stride_b + co_idx * out_stride_co +
+                                      lo1_idx * out_stride_lo1 + lo2_idx * out_stride_lo2;
+                    out_ptr[out_b0_base_idx + 0] = sum0_b0 + bias0;
+                    out_ptr[out_b0_base_idx + 1] = sum1_b0 + bias1;
+                    out_ptr[out_b0_base_idx + 2] = sum2_b0 + bias2;
+                    out_ptr[out_b0_base_idx + 3] = sum12_b0 + bias12;
+
+                    out_b1_base_idx = out_b0_base_idx + out_stride_b;
+                    out_ptr[out_b1_base_idx + 0] = sum0_b1 + bias0;
+                    out_ptr[out_b1_base_idx + 1] = sum1_b1 + bias1;
+                    out_ptr[out_b1_base_idx + 2] = sum2_b1 + bias2;
+                    out_ptr[out_b1_base_idx + 3] = sum12_b1 + bias12;
+                }
+            }
+        }
+    }
+    // Handle remaining batches
+    for (; b_idx < B; b_idx++) {
+        for (int co_idx = 0; co_idx < CO; co_idx += 1) {
+            float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+            float bias2 = bias_ptr == nullptr ? 0 : bias_ptr[2 * bias_stride_n + co_idx];
+            float bias12 = bias_ptr == nullptr ? 0 : bias_ptr[3 * bias_stride_n + co_idx];
+            for (int lo1_idx = 0; lo1_idx < LO1; lo1_idx++) {
+                for (int lo2_idx = 0; lo2_idx < LO2; lo2_idx++) {
+                    sum0_0_b0 = 0;
+                    sum0_1_b0 = 0;
+                    sum0_2_b0 = 0;
+                    sum0_12_b0 = 0;
+                    sum1_0_b0 = 0;
+                    sum1_1_b0 = 0;
+                    sum1_2_b0 = 0;
+                    sum1_12_b0 = 0;
+                    sum2_0_b0 = 0;
+                    sum2_2_b0 = 0;
+                    sum2_1_b0 = 0;
+                    sum2_12_b0 = 0;
+                    sum12_0_b0 = 0;
+                    sum12_1_b0 = 0;
+                    sum12_2_b0 = 0;
+                    sum12_12_b0 = 0;
+
+                    k1_start =
+                        std::max(0, (padding1 - lo1_idx * stride1 + dilation1 - 1) / dilation1);
+                    k1_end = std::min(
+                        K1, (LI1 + padding1 - lo1_idx * stride1 + dilation1 - 1) / dilation1);
+                    k2_start =
+                        std::max(0, (padding2 - lo2_idx * stride2 + dilation2 - 1) / dilation2);
+                    k2_end = std::min(
+                        K2, (LI2 + padding2 - lo2_idx * stride2 + dilation2 - 1) / dilation2);
+
+                    for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                        for (int k1_idx = k1_start; k1_idx < k1_end; k1_idx++) {
+                            li1_idx = lo1_idx * stride1 + k1_idx * dilation1 - padding1;
+                            for (int k2_idx = k2_start; k2_idx < k2_end; k2_idx++) {
+                                li2_idx = lo2_idx * stride2 + k2_idx * dilation2 - padding2;
+
+                                a_b0_base_idx = b_idx * x_stride_b + ci_idx * x_stride_ci +
+                                                li1_idx * x_stride_li1 + li2_idx * x_stride_li2;
+                                a0_b0 = x_ptr[a_b0_base_idx + 0];
+                                a1_b0 = x_ptr[a_b0_base_idx + 1];
+                                a2_b0 = x_ptr[a_b0_base_idx + 2];
+                                a12_b0 = x_ptr[a_b0_base_idx + 3];
+
+                                b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci +
+                                             k1_idx * w_stride_k1 + k2_idx;
+                                b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                                b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                                b2 = w_ptr[2 * w_stride_n + b_base_idx];
+                                b12 = w_ptr[3 * w_stride_n + b_base_idx];
+
+                                sum0_0_b0 += a0_b0 * b0;
+                                sum0_1_b0 += a0_b0 * b1;
+                                sum0_2_b0 += a0_b0 * b2;
+                                sum0_12_b0 += a0_b0 * b12;
+                                sum1_0_b0 += a1_b0 * b0;
+                                sum1_1_b0 += a1_b0 * b1;
+                                sum1_2_b0 += a1_b0 * b2;
+                                sum1_12_b0 += a1_b0 * b12;
+                                sum2_0_b0 += a2_b0 * b0;
+                                sum2_2_b0 += a2_b0 * b2;
+                                sum2_1_b0 += a2_b0 * b1;
+                                sum2_12_b0 += a2_b0 * b12;
+                                sum12_0_b0 += a12_b0 * b0;
+                                sum12_1_b0 += a12_b0 * b1;
+                                sum12_2_b0 += a12_b0 * b2;
+                                sum12_12_b0 += a12_b0 * b12;
+                            }
+                        }
+                    }
+                    sum0_b0 = sum0_0_b0 + g1 * sum1_1_b0 + g2 * sum2_2_b0 - g1 * g2 * sum12_12_b0;
+                    sum1_b0 = sum0_1_b0 + sum1_0_b0 - g2 * sum2_12_b0 + g2 * sum12_2_b0;
+                    sum2_b0 = sum0_2_b0 + g1 * sum1_12_b0 + sum2_0_b0 - g1 * sum12_1_b0;
+                    sum12_b0 = sum0_12_b0 + sum1_2_b0 - sum2_1_b0 + sum12_0_b0;
+
+                    out_b0_base_idx = b_idx * out_stride_b + co_idx * out_stride_co +
+                                      lo1_idx * out_stride_lo1 + lo2_idx * out_stride_lo2;
+                    out_ptr[out_b0_base_idx + 0] = sum0_b0 + bias0;
+                    out_ptr[out_b0_base_idx + 1] = sum1_b0 + bias1;
+                    out_ptr[out_b0_base_idx + 2] = sum2_b0 + bias2;
+                    out_ptr[out_b0_base_idx + 3] = sum12_b0 + bias12;
+                }
+            }
+        }
+    }
+}
+
+void _clifford_conv_2d_forward_unrolling_4b_associativity(
+    const int B, const int CI, const int LI1, const int LI2, const int N, const int CO,
+    const int LO1, const int LO2, const int K1, const int K2, const int stride1, const int stride2,
+    const int padding1, const int padding2, const int dilation1, const int dilation2,
+    const int groups, const float *x_ptr, const float *w_ptr, const float *g_ptr,
+    const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
+    const int x_stride_li2 = N;
+    const int x_stride_li1 = N * LI2;
+    const int x_stride_ci = N * LI2 * LI1;
+    const int x_stride_b = N * LI2 * LI1 * CI;
+
+    const int w_stride_k1 = K2;
+    const int w_stride_ci = K2 * K1;
+    const int w_stride_co = K2 * K1 * CI;
+    const int w_stride_n = K2 * K1 * CI * CO;
+
+    const int bias_stride_n = CO;
+
+    const int out_stride_lo2 = N;
+    const int out_stride_lo1 = N * LO2;
+    const int out_stride_co = N * LO2 * LO1;
+    const int out_stride_b = N * LO2 * LO1 * CO;
+
+    float g1 = g_ptr[0];
+    float g2 = g_ptr[1];
+    float g12 = g1 * g2;
+
+    float a0_b0, a1_b0, a2_b0, a12_b0;
+    float a0_b1, a1_b1, a2_b1, a12_b1;
+    float a0_b2, a1_b2, a2_b2, a12_b2;
+    float a0_b3, a1_b3, a2_b3, a12_b3;
+    float b0, b1, b2, b12;
+
+    int k1_start, k1_end, k2_start, k2_end;
+    int a_b0_base_idx, a_b1_base_idx, a_b2_base_idx, a_b3_base_idx;
+    int b_base_idx;
+    int out_b0_base_idx, out_b1_base_idx, out_b2_base_idx, out_b3_base_idx;
+    int li1_idx, li2_idx;
+
+    float sum0_0_b0;
+    float sum0_1_b0;
+    float sum0_2_b0;
+    float sum0_12_b0;
+    float sum1_0_b0;
+    float sum1_1_b0;
+    float sum1_2_b0;
+    float sum1_12_b0;
+    float sum2_0_b0;
+    float sum2_1_b0;
+    float sum2_2_b0;
+    float sum2_12_b0;
+    float sum12_0_b0;
+    float sum12_1_b0;
+    float sum12_2_b0;
+    float sum12_12_b0;
+    float sum0_b0;
+    float sum1_b0;
+    float sum2_b0;
+    float sum12_b0;
+
+    float sum0_0_b1;
+    float sum0_1_b1;
+    float sum0_2_b1;
+    float sum0_12_b1;
+    float sum1_0_b1;
+    float sum1_1_b1;
+    float sum1_2_b1;
+    float sum1_12_b1;
+    float sum2_0_b1;
+    float sum2_1_b1;
+    float sum2_2_b1;
+    float sum2_12_b1;
+    float sum12_0_b1;
+    float sum12_1_b1;
+    float sum12_2_b1;
+    float sum12_12_b1;
+    float sum0_b1;
+    float sum1_b1;
+    float sum2_b1;
+    float sum12_b1;
+
+    float sum0_0_b2;
+    float sum0_1_b2;
+    float sum0_2_b2;
+    float sum0_12_b2;
+    float sum1_0_b2;
+    float sum1_1_b2;
+    float sum1_2_b2;
+    float sum1_12_b2;
+    float sum2_0_b2;
+    float sum2_1_b2;
+    float sum2_2_b2;
+    float sum2_12_b2;
+    float sum12_0_b2;
+    float sum12_1_b2;
+    float sum12_2_b2;
+    float sum12_12_b2;
+    float sum0_b2;
+    float sum1_b2;
+    float sum2_b2;
+    float sum12_b2;
+
+    float sum0_0_b3;
+    float sum0_1_b3;
+    float sum0_2_b3;
+    float sum0_12_b3;
+    float sum1_0_b3;
+    float sum1_1_b3;
+    float sum1_2_b3;
+    float sum1_12_b3;
+    float sum2_0_b3;
+    float sum2_1_b3;
+    float sum2_2_b3;
+    float sum2_12_b3;
+    float sum12_0_b3;
+    float sum12_1_b3;
+    float sum12_2_b3;
+    float sum12_12_b3;
+    float sum0_b3;
+    float sum1_b3;
+    float sum2_b3;
+    float sum12_b3;
+
+    int b_idx = 0;
+    for (; b_idx < B - 1; b_idx += 2) {
+        for (int co_idx = 0; co_idx < CO; co_idx += 1) {
+            float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+            float bias2 = bias_ptr == nullptr ? 0 : bias_ptr[2 * bias_stride_n + co_idx];
+            float bias12 = bias_ptr == nullptr ? 0 : bias_ptr[3 * bias_stride_n + co_idx];
+            for (int lo1_idx = 0; lo1_idx < LO1; lo1_idx++) {
+                for (int lo2_idx = 0; lo2_idx < LO2; lo2_idx++) {
+                    sum0_0_b0 = 0;
+                    sum0_1_b0 = 0;
+                    sum0_2_b0 = 0;
+                    sum0_12_b0 = 0;
+                    sum1_0_b0 = 0;
+                    sum1_1_b0 = 0;
+                    sum1_2_b0 = 0;
+                    sum1_12_b0 = 0;
+                    sum2_0_b0 = 0;
+                    sum2_2_b0 = 0;
+                    sum2_1_b0 = 0;
+                    sum2_12_b0 = 0;
+                    sum12_0_b0 = 0;
+                    sum12_1_b0 = 0;
+                    sum12_2_b0 = 0;
+                    sum12_12_b0 = 0;
+
+                    sum0_0_b1 = 0;
+                    sum0_1_b1 = 0;
+                    sum0_2_b1 = 0;
+                    sum0_12_b1 = 0;
+                    sum1_0_b1 = 0;
+                    sum1_1_b1 = 0;
+                    sum1_2_b1 = 0;
+                    sum1_12_b1 = 0;
+                    sum2_0_b1 = 0;
+                    sum2_2_b1 = 0;
+                    sum2_1_b1 = 0;
+                    sum2_12_b1 = 0;
+                    sum12_0_b1 = 0;
+                    sum12_1_b1 = 0;
+                    sum12_2_b1 = 0;
+                    sum12_12_b1 = 0;
+
+                    sum0_0_b2 = 0;
+                    sum0_1_b2 = 0;
+                    sum0_2_b2 = 0;
+                    sum0_12_b2 = 0;
+                    sum1_0_b2 = 0;
+                    sum1_1_b2 = 0;
+                    sum1_2_b2 = 0;
+                    sum1_12_b2 = 0;
+                    sum2_0_b2 = 0;
+                    sum2_2_b2 = 0;
+                    sum2_1_b2 = 0;
+                    sum2_12_b2 = 0;
+                    sum12_0_b2 = 0;
+                    sum12_1_b2 = 0;
+                    sum12_2_b2 = 0;
+                    sum12_12_b2 = 0;
+
+                    sum0_0_b3 = 0;
+                    sum0_1_b3 = 0;
+                    sum0_2_b3 = 0;
+                    sum0_12_b3 = 0;
+                    sum1_0_b3 = 0;
+                    sum1_1_b3 = 0;
+                    sum1_2_b3 = 0;
+                    sum1_12_b3 = 0;
+                    sum2_0_b3 = 0;
+                    sum2_2_b3 = 0;
+                    sum2_1_b3 = 0;
+                    sum2_12_b3 = 0;
+                    sum12_0_b3 = 0;
+                    sum12_1_b3 = 0;
+                    sum12_2_b3 = 0;
+                    sum12_12_b3 = 0;
+
+                    k1_start =
+                        std::max(0, (padding1 - lo1_idx * stride1 + dilation1 - 1) / dilation1);
+                    k1_end = std::min(
+                        K1, (LI1 + padding1 - lo1_idx * stride1 + dilation1 - 1) / dilation1);
+                    k2_start =
+                        std::max(0, (padding2 - lo2_idx * stride2 + dilation2 - 1) / dilation2);
+                    k2_end = std::min(
+                        K2, (LI2 + padding2 - lo2_idx * stride2 + dilation2 - 1) / dilation2);
+
+                    for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                        for (int k1_idx = k1_start; k1_idx < k1_end; k1_idx++) {
+                            li1_idx = lo1_idx * stride1 + k1_idx * dilation1 - padding1;
+                            for (int k2_idx = k2_start; k2_idx < k2_end; k2_idx++) {
+                                li2_idx = lo2_idx * stride2 + k2_idx * dilation2 - padding2;
+
+                                a_b0_base_idx = b_idx * x_stride_b + ci_idx * x_stride_ci +
+                                                li1_idx * x_stride_li1 + li2_idx * x_stride_li2;
+                                a0_b0 = x_ptr[a_b0_base_idx + 0];
+                                a1_b0 = x_ptr[a_b0_base_idx + 1];
+                                a2_b0 = x_ptr[a_b0_base_idx + 2];
+                                a12_b0 = x_ptr[a_b0_base_idx + 3];
+
+                                a_b1_base_idx = a_b0_base_idx + 1 * x_stride_b;
+                                a0_b1 = x_ptr[a_b1_base_idx + 0];
+                                a1_b1 = x_ptr[a_b1_base_idx + 1];
+                                a2_b1 = x_ptr[a_b1_base_idx + 2];
+                                a12_b1 = x_ptr[a_b1_base_idx + 3];
+
+                                a_b2_base_idx = a_b0_base_idx + 2 * x_stride_b;
+                                a0_b2 = x_ptr[a_b2_base_idx + 0];
+                                a1_b2 = x_ptr[a_b2_base_idx + 1];
+                                a2_b2 = x_ptr[a_b2_base_idx + 2];
+                                a12_b2 = x_ptr[a_b2_base_idx + 3];
+
+                                a_b3_base_idx = a_b0_base_idx + 3 * x_stride_b;
+                                a0_b3 = x_ptr[a_b3_base_idx + 0];
+                                a1_b3 = x_ptr[a_b3_base_idx + 1];
+                                a2_b3 = x_ptr[a_b3_base_idx + 2];
+                                a12_b3 = x_ptr[a_b3_base_idx + 3];
+
+                                b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci +
+                                             k1_idx * w_stride_k1 + k2_idx;
+                                b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                                b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                                b2 = w_ptr[2 * w_stride_n + b_base_idx];
+                                b12 = w_ptr[3 * w_stride_n + b_base_idx];
+
+                                sum0_0_b0 += a0_b0 * b0;
+                                sum0_1_b0 += a0_b0 * b1;
+                                sum0_2_b0 += a0_b0 * b2;
+                                sum0_12_b0 += a0_b0 * b12;
+                                sum1_0_b0 += a1_b0 * b0;
+                                sum1_1_b0 += a1_b0 * b1;
+                                sum1_2_b0 += a1_b0 * b2;
+                                sum1_12_b0 += a1_b0 * b12;
+                                sum2_0_b0 += a2_b0 * b0;
+                                sum2_2_b0 += a2_b0 * b2;
+                                sum2_1_b0 += a2_b0 * b1;
+                                sum2_12_b0 += a2_b0 * b12;
+                                sum12_0_b0 += a12_b0 * b0;
+                                sum12_1_b0 += a12_b0 * b1;
+                                sum12_2_b0 += a12_b0 * b2;
+                                sum12_12_b0 += a12_b0 * b12;
+
+                                sum0_0_b1 += a0_b1 * b0;
+                                sum0_1_b1 += a0_b1 * b1;
+                                sum0_2_b1 += a0_b1 * b2;
+                                sum0_12_b1 += a0_b1 * b12;
+                                sum1_0_b1 += a1_b1 * b0;
+                                sum1_1_b1 += a1_b1 * b1;
+                                sum1_2_b1 += a1_b1 * b2;
+                                sum1_12_b1 += a1_b1 * b12;
+                                sum2_0_b1 += a2_b1 * b0;
+                                sum2_2_b1 += a2_b1 * b2;
+                                sum2_1_b1 += a2_b1 * b1;
+                                sum2_12_b1 += a2_b1 * b12;
+                                sum12_0_b1 += a12_b1 * b0;
+                                sum12_1_b1 += a12_b1 * b1;
+                                sum12_2_b1 += a12_b1 * b2;
+                                sum12_12_b1 += a12_b1 * b12;
+
+                                sum0_0_b2 += a0_b2 * b0;
+                                sum0_1_b2 += a0_b2 * b1;
+                                sum0_2_b2 += a0_b2 * b2;
+                                sum0_12_b2 += a0_b2 * b12;
+                                sum1_0_b2 += a1_b2 * b0;
+                                sum1_1_b2 += a1_b2 * b1;
+                                sum1_2_b2 += a1_b2 * b2;
+                                sum1_12_b2 += a1_b2 * b12;
+                                sum2_0_b2 += a2_b2 * b0;
+                                sum2_2_b2 += a2_b2 * b2;
+                                sum2_1_b2 += a2_b2 * b1;
+                                sum2_12_b2 += a2_b2 * b12;
+                                sum12_0_b2 += a12_b2 * b0;
+                                sum12_1_b2 += a12_b2 * b1;
+                                sum12_2_b2 += a12_b2 * b2;
+                                sum12_12_b2 += a12_b2 * b12;
+
+                                sum0_0_b3 += a0_b3 * b0;
+                                sum0_1_b3 += a0_b3 * b1;
+                                sum0_2_b3 += a0_b3 * b2;
+                                sum0_12_b3 += a0_b3 * b12;
+                                sum1_0_b3 += a1_b3 * b0;
+                                sum1_1_b3 += a1_b3 * b1;
+                                sum1_2_b3 += a1_b3 * b2;
+                                sum1_12_b3 += a1_b3 * b12;
+                                sum2_0_b3 += a2_b3 * b0;
+                                sum2_2_b3 += a2_b3 * b2;
+                                sum2_1_b3 += a2_b3 * b1;
+                                sum2_12_b3 += a2_b3 * b12;
+                                sum12_0_b3 += a12_b3 * b0;
+                                sum12_1_b3 += a12_b3 * b1;
+                                sum12_2_b3 += a12_b3 * b2;
+                                sum12_12_b3 += a12_b3 * b12;
+                            }
+                        }
+                    }
+                    sum0_b0 = sum0_0_b0 + g1 * sum1_1_b0 + g2 * sum2_2_b0 - g1 * g2 * sum12_12_b0;
+                    sum1_b0 = sum0_1_b0 + sum1_0_b0 - g2 * sum2_12_b0 + g2 * sum12_2_b0;
+                    sum2_b0 = sum0_2_b0 + g1 * sum1_12_b0 + sum2_0_b0 - g1 * sum12_1_b0;
+                    sum12_b0 = sum0_12_b0 + sum1_2_b0 - sum2_1_b0 + sum12_0_b0;
+
+                    sum0_b1 = sum0_0_b1 + g1 * sum1_1_b1 + g2 * sum2_2_b1 - g1 * g2 * sum12_12_b1;
+                    sum1_b1 = sum0_1_b1 + sum1_0_b1 - g2 * sum2_12_b1 + g2 * sum12_2_b1;
+                    sum2_b1 = sum0_2_b1 + g1 * sum1_12_b1 + sum2_0_b1 - g1 * sum12_1_b1;
+                    sum12_b1 = sum0_12_b1 + sum1_2_b1 - sum2_1_b1 + sum12_0_b1;
+
+                    sum0_b2 = sum0_0_b2 + g1 * sum1_1_b2 + g2 * sum2_2_b2 - g1 * g2 * sum12_12_b2;
+                    sum1_b2 = sum0_1_b2 + sum1_0_b2 - g2 * sum2_12_b2 + g2 * sum12_2_b2;
+                    sum2_b2 = sum0_2_b2 + g1 * sum1_12_b2 + sum2_0_b2 - g1 * sum12_1_b2;
+                    sum12_b2 = sum0_12_b2 + sum1_2_b2 - sum2_1_b2 + sum12_0_b2;
+
+                    sum0_b3 = sum0_0_b3 + g1 * sum1_1_b3 + g2 * sum2_2_b3 - g1 * g2 * sum12_12_b3;
+                    sum1_b3 = sum0_1_b3 + sum1_0_b3 - g2 * sum2_12_b3 + g2 * sum12_2_b3;
+                    sum2_b3 = sum0_2_b3 + g1 * sum1_12_b3 + sum2_0_b3 - g1 * sum12_1_b3;
+                    sum12_b3 = sum0_12_b3 + sum1_2_b3 - sum2_1_b3 + sum12_0_b3;
+
+                    out_b0_base_idx = b_idx * out_stride_b + co_idx * out_stride_co +
+                                      lo1_idx * out_stride_lo1 + lo2_idx * out_stride_lo2;
+                    out_ptr[out_b0_base_idx + 0] = sum0_b0 + bias0;
+                    out_ptr[out_b0_base_idx + 1] = sum1_b0 + bias1;
+                    out_ptr[out_b0_base_idx + 2] = sum2_b0 + bias2;
+                    out_ptr[out_b0_base_idx + 3] = sum12_b0 + bias12;
+
+                    out_b1_base_idx = out_b0_base_idx + 1 * out_stride_b;
+                    out_ptr[out_b1_base_idx + 0] = sum0_b1 + bias0;
+                    out_ptr[out_b1_base_idx + 1] = sum1_b1 + bias1;
+                    out_ptr[out_b1_base_idx + 2] = sum2_b1 + bias2;
+                    out_ptr[out_b1_base_idx + 3] = sum12_b1 + bias12;
+
+                    out_b2_base_idx = out_b0_base_idx + 2 * out_stride_b;
+                    out_ptr[out_b2_base_idx + 0] = sum0_b2 + bias0;
+                    out_ptr[out_b2_base_idx + 1] = sum1_b2 + bias1;
+                    out_ptr[out_b2_base_idx + 2] = sum2_b2 + bias2;
+                    out_ptr[out_b2_base_idx + 3] = sum12_b2 + bias12;
+
+                    out_b3_base_idx = out_b0_base_idx + 3 * out_stride_b;
+                    out_ptr[out_b3_base_idx + 0] = sum0_b3 + bias0;
+                    out_ptr[out_b3_base_idx + 1] = sum1_b3 + bias1;
+                    out_ptr[out_b3_base_idx + 2] = sum2_b3 + bias2;
+                    out_ptr[out_b3_base_idx + 3] = sum12_b3 + bias12;
+                }
+            }
+        }
+    }
+    // Handle remaining batches
+    for (; b_idx < B; b_idx++) {
+        for (int co_idx = 0; co_idx < CO; co_idx += 1) {
+            float bias0 = bias_ptr == nullptr ? 0 : bias_ptr[0 * bias_stride_n + co_idx];
+            float bias1 = bias_ptr == nullptr ? 0 : bias_ptr[1 * bias_stride_n + co_idx];
+            float bias2 = bias_ptr == nullptr ? 0 : bias_ptr[2 * bias_stride_n + co_idx];
+            float bias12 = bias_ptr == nullptr ? 0 : bias_ptr[3 * bias_stride_n + co_idx];
+            for (int lo1_idx = 0; lo1_idx < LO1; lo1_idx++) {
+                for (int lo2_idx = 0; lo2_idx < LO2; lo2_idx++) {
+                    sum0_0_b0 = 0;
+                    sum0_1_b0 = 0;
+                    sum0_2_b0 = 0;
+                    sum0_12_b0 = 0;
+                    sum1_0_b0 = 0;
+                    sum1_1_b0 = 0;
+                    sum1_2_b0 = 0;
+                    sum1_12_b0 = 0;
+                    sum2_0_b0 = 0;
+                    sum2_2_b0 = 0;
+                    sum2_1_b0 = 0;
+                    sum2_12_b0 = 0;
+                    sum12_0_b0 = 0;
+                    sum12_1_b0 = 0;
+                    sum12_2_b0 = 0;
+                    sum12_12_b0 = 0;
+
+                    k1_start =
+                        std::max(0, (padding1 - lo1_idx * stride1 + dilation1 - 1) / dilation1);
+                    k1_end = std::min(
+                        K1, (LI1 + padding1 - lo1_idx * stride1 + dilation1 - 1) / dilation1);
+                    k2_start =
+                        std::max(0, (padding2 - lo2_idx * stride2 + dilation2 - 1) / dilation2);
+                    k2_end = std::min(
+                        K2, (LI2 + padding2 - lo2_idx * stride2 + dilation2 - 1) / dilation2);
+
+                    for (int ci_idx = 0; ci_idx < CI; ci_idx++) {
+                        for (int k1_idx = k1_start; k1_idx < k1_end; k1_idx++) {
+                            li1_idx = lo1_idx * stride1 + k1_idx * dilation1 - padding1;
+                            for (int k2_idx = k2_start; k2_idx < k2_end; k2_idx++) {
+                                li2_idx = lo2_idx * stride2 + k2_idx * dilation2 - padding2;
+
+                                a_b0_base_idx = b_idx * x_stride_b + ci_idx * x_stride_ci +
+                                                li1_idx * x_stride_li1 + li2_idx * x_stride_li2;
+                                a0_b0 = x_ptr[a_b0_base_idx + 0];
+                                a1_b0 = x_ptr[a_b0_base_idx + 1];
+                                a2_b0 = x_ptr[a_b0_base_idx + 2];
+                                a12_b0 = x_ptr[a_b0_base_idx + 3];
+
+                                b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci +
+                                             k1_idx * w_stride_k1 + k2_idx;
+                                b0 = w_ptr[0 * w_stride_n + b_base_idx];
+                                b1 = w_ptr[1 * w_stride_n + b_base_idx];
+                                b2 = w_ptr[2 * w_stride_n + b_base_idx];
+                                b12 = w_ptr[3 * w_stride_n + b_base_idx];
+
+                                sum0_0_b0 += a0_b0 * b0;
+                                sum0_1_b0 += a0_b0 * b1;
+                                sum0_2_b0 += a0_b0 * b2;
+                                sum0_12_b0 += a0_b0 * b12;
+                                sum1_0_b0 += a1_b0 * b0;
+                                sum1_1_b0 += a1_b0 * b1;
+                                sum1_2_b0 += a1_b0 * b2;
+                                sum1_12_b0 += a1_b0 * b12;
+                                sum2_0_b0 += a2_b0 * b0;
+                                sum2_2_b0 += a2_b0 * b2;
+                                sum2_1_b0 += a2_b0 * b1;
+                                sum2_12_b0 += a2_b0 * b12;
+                                sum12_0_b0 += a12_b0 * b0;
+                                sum12_1_b0 += a12_b0 * b1;
+                                sum12_2_b0 += a12_b0 * b2;
+                                sum12_12_b0 += a12_b0 * b12;
+                            }
+                        }
+                    }
+                    sum0_b0 = sum0_0_b0 + g1 * sum1_1_b0 + g2 * sum2_2_b0 - g1 * g2 * sum12_12_b0;
+                    sum1_b0 = sum0_1_b0 + sum1_0_b0 - g2 * sum2_12_b0 + g2 * sum12_2_b0;
+                    sum2_b0 = sum0_2_b0 + g1 * sum1_12_b0 + sum2_0_b0 - g1 * sum12_1_b0;
+                    sum12_b0 = sum0_12_b0 + sum1_2_b0 - sum2_1_b0 + sum12_0_b0;
+
+                    out_b0_base_idx = b_idx * out_stride_b + co_idx * out_stride_co +
+                                      lo1_idx * out_stride_lo1 + lo2_idx * out_stride_lo2;
+                    out_ptr[out_b0_base_idx + 0] = sum0_b0 + bias0;
+                    out_ptr[out_b0_base_idx + 1] = sum1_b0 + bias1;
+                    out_ptr[out_b0_base_idx + 2] = sum2_b0 + bias2;
+                    out_ptr[out_b0_base_idx + 3] = sum12_b0 + bias12;
+                }
+            }
+        }
+    }
+}
+
 void _clifford_conv_2d_forward(const int B, const int CI, const int LI1, const int LI2, const int N,
                                const int CO, const int LO1, const int LO2, const int K1,
                                const int K2, const int stride1, const int stride2,
@@ -582,7 +1492,7 @@ void _clifford_conv_2d_forward(const int B, const int CI, const int LI1, const i
                                const int dilation2, const int groups, const float *x_ptr,
                                const float *w_ptr, const float *g_ptr, const float *bias_ptr,
                                float *kernel_ptr, float *out_ptr) {
-    _clifford_conv_2d_forward_unroll_compute(
+    _clifford_conv_2d_forward_unroll_compute_optimized(
         B, CI, LI1, LI2, N, CO, LO1, LO2, K1, K2, stride1, stride2, padding1, padding2, dilation1,
         dilation2, groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr, out_ptr);
 }
@@ -591,6 +1501,9 @@ std::map<std::string, f_signature_clifford_conv_2d_forward> map_clifford_conv_2d
     {"baseline", _clifford_conv_2d_forward_baseline},
     {"first_optimization", _clifford_conv_2d_forward_first_optimization},
     // {"2co", _clifford_conv_2d_forward_2co_first_optimization},
-    {"unroll compute", _clifford_conv_2d_forward_unroll_compute},
+    {"unroll_compute", _clifford_conv_2d_forward_unroll_compute},
+    {"unroll_compute_optimized", _clifford_conv_2d_forward_unroll_compute_optimized},
+    {"unrolling_2b_associativity", _clifford_conv_2d_forward_unrolling_2b_associativity},
+    {"unrolling_4b_associativity", _clifford_conv_2d_forward_unrolling_2b_associativity},
     // {"second_optimization", _clifford_conv_2d_forward_second_mem},
 };

@@ -219,10 +219,10 @@ class CliffordConv1d(_CliffordConvNd):
         if not self.dim == 1:
             raise NotImplementedError("Wrong Clifford signature for CliffordConv1d.")
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward_torch(self, x: torch.Tensor) -> torch.Tensor:
         return super().forward(x, F.conv1d)
 
-    def forward_backend(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         *_, I = x.shape
         if not (I == self.n_blades):
             raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
@@ -285,10 +285,10 @@ class CliffordConv2d(_CliffordConvNd):
         if not self.dim == 2:
             raise NotImplementedError("Wrong Clifford signature for CliffordConv2d.")
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward_torch(self, x: torch.Tensor) -> torch.Tensor:
         return super().forward(x, F.conv2d)
 
-    def forward_backend(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         *_, I = x.shape
         if not (I == self.n_blades):
             raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")
@@ -348,10 +348,10 @@ class CliffordConv3d(_CliffordConvNd):
         if not self.dim == 3:
             raise NotImplementedError("Wrong Clifford signature for CliffordConv3d.")
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def forward_torch(self, x: torch.Tensor) -> torch.Tensor:
         return super().forward(x, F.conv3d)
 
-    def forward_backend(self, x: torch.Tensor) -> torch.Tensor:
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         *_, I = x.shape
         if not (I == self.n_blades):
             raise ValueError(f"Input has {I} blades, but Clifford layer expects {self.n_blades}.")

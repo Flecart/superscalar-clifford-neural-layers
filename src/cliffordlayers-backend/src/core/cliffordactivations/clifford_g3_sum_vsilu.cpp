@@ -109,6 +109,46 @@ void _clifford_g3_sum_vsilu_vectorized_8(const float *input, float *output, int 
 #endif
 }
 
+void _clifford_g3_sum_vsilu_vectorized_16(const float *input, float *output, int total_elements,
+                                          int last_dim_size) {
+#ifdef AVX512
+    long long outer_elements = total_elements / last_dim_size;
+    __m512 zeros = _mm512_setzero_ps();
+    for (long long i = 0; i < outer_elements; ++i) {
+        long long input_base_idx = i * last_dim_size;
+        int j = 0;
+        __m512 acc0 = zeros;
+        for (; j + 3 < last_dim_size; j += 16) {
+            __m512 input_vec = _mm512_load_ps(input + input_base_idx + j);
+            acc0 = _mm512_add_ps(acc0, input_vec);
+        }
+        float res = 0;
+        for (; j < last_dim_size; j++) {
+            res += input[input_base_idx + j];
+        }
+        __m256 acc1 = _mm512_extractf32x8_ps(acc0, 1);
+        __m256 acc2 = _mm512_extractf32x8_ps(acc0, 0);
+        __m256 new_acc = _mm256_add_ps(acc1, acc2);
+        new_acc = _mm256_hadd_ps(new_acc, new_acc);
+        res += new_acc[0] + new_acc[1];
+        float sigmoid = 1.0f / (1.0f + expf(-res));
+        j = 0;
+
+        __m512 sigmoid_vec = _mm512_set1_ps(sigmoid);
+        for (; j + 3 < last_dim_size; j += 16) {
+            __m512 input_vec = _mm512_load_ps(input + input_base_idx + j);
+            __m512 output_vec = _mm512_mul_ps(input_vec, sigmoid_vec);
+            _mm512_store_ps(output + input_base_idx + j, output_vec);
+        }
+        for (; j < last_dim_size; ++j) {
+            output[input_base_idx + j] = sigmoid * input[input_base_idx + j];
+        }
+    }
+#else
+    _clifford_g3_sum_vsilu_unrolling(input, output, total_elements, last_dim_size);
+#endif
+}
+
 void _clifford_g3_sum_vsilu_vectorized_8_unrolled(const float *input, float *output,
                                                   int total_elements, int last_dim_size) {
 #ifdef __x86_64__
@@ -304,7 +344,9 @@ std::map<std::string, f_activation> map_clifford_g3_sum_vsilu = {
     {"baseline", _clifford_g3_sum_vsilu_baseline},
     {"first optimization", _clifford_g3_sum_vsilu_first_optimization},
     {"unrolling", _clifford_g3_sum_vsilu_unrolling},
-    // {"vectorized", _clifford_g3_sum_vsilu_vectorized},
-    // {"vectorized_unrolled", _clifford_g3_sum_vsilu_vectorized_unrolled},
-    // {"vectorized_unrolled_8", _clifford_g3_sum_vsilu_vectorized_8_unrolled},
+    {"vectorized", _clifford_g3_sum_vsilu_vectorized},
+    {"vectorized_unrolled", _clifford_g3_sum_vsilu_vectorized_unrolled},
+    {"vectorized_8", _clifford_g3_sum_vsilu_vectorized_8},
+    {"vectorized_unrolled_8", _clifford_g3_sum_vsilu_vectorized_8_unrolled},
+    // {"vectorized_16", _clifford_g3_sum_vsilu_vectorized_16},ss
 };
