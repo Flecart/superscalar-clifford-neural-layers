@@ -47,4 +47,10 @@ void burnin_loop(int runs, std::function<void()> fun, std::vector<long long>& cy
 
 BenchmarkResults benchmark(int runs, std::function<void()> fun);
 
+std::vector<std::string> list_functions() ;
+std::vector<std::string> list_function_version(std::string function) ;
+BenchmarkResults benchmark_function(const std::string& function_name,
+                                          const std::string& version, int matrix_size,
+                                          int num_runs) ;
+
 #endif /* BENCHMARK_UTILS_H */

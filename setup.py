@@ -13,7 +13,7 @@ if platform.system() == "Linux":
     compiler = setuptools.distutils.ccompiler.new_compiler()
     if compiler.compiler_type == "unix":
         compiler = compiler.compiler[0]
-        compile_args = ["-O3", "-march=native", "-ffast-math", "-fno-tree-vectorize", "-mfma"]
+        compile_args = ["-O3", "-march=native", "-ffast-math", "-fno-tree-vectorize", "-mfma","-mavx2"]
         if "clang" in compiler:
             compile_args = ["-fno-slp-vectorize"]
         # add avx512 flags
