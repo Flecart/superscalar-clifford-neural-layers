@@ -17,6 +17,7 @@ pkgs.mkShell rec {
     pkgs.clang-tools
     pkgs.libcxx
     pkgs.valgrind
+    pkgs.kcachegrind
     pkgs.libcxxStdenv
     pkgs.ruff
     pkgs.linuxKernel.packages.linux_zen.perf

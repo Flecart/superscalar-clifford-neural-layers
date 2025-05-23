@@ -27,6 +27,9 @@ $(BUILD_DIR)/%.o: %.cpp
 	@mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-# Clean rule
 clean:
-	rm -rf $(BUILD_DIR)
+	rm -rf $(BUILD_DIR) callgrind.out.*
+
+profile: $(TARGET)
+	valgrind --tool=callgrind --simulate-cache=yes --callgrind-out-file=callgrind.out $(TARGET) $(ARGS)
+	kcachegrind callgrind.out
