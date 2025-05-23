@@ -1,5 +1,7 @@
 #include "data_creation.h"
 
+#include <stdexcept>
+
 void fill_vector(float *x, int n) {
     for (int i = 0; i < n; i++) {
         x[i] = (float)(rand()) / ((float)RAND_MAX);
@@ -14,6 +16,21 @@ float *create_rand_vector(int total_elements) {
     float *output = (float *)malloc(total_elements * sizeof(float));
 #endif
     fill_vector(output, total_elements);
+    return output;
+}
+
+float *create_signature_vector(int total_elements) {
+    float *output = (float *)malloc(total_elements * sizeof(float));
+    for (int i = 0; i < total_elements; i++) {
+        int tmp = (float)(rand()) / ((float)RAND_MAX);
+        if (tmp < 0.33) {
+            output[i] = 1.0f;
+        } else if (tmp < 0.66) {
+            output[i] = -1.0f;
+        } else {
+            output[i] = 0.0f;
+        }
+    }
     return output;
 }
 
@@ -70,7 +87,18 @@ DataCreation data_linear(int n, int N, f_linear call_fun) {
     const int O = 100;
     float *x_ptr = create_rand_vector(B * I * N);
     float *w_ptr = create_rand_vector(O * I * N);
-    float *g_ptr = create_rand_vector(1);
+    int dimensions;
+    if (N == 2) {
+        dimensions = 1;
+    } else if (N == 4) {
+        dimensions = 2;
+    } else if (N == 8) {
+        dimensions = 3;
+    } else {
+        throw std::invalid_argument("Invalid N value. Must be 2, 4, or 8.");
+    }
+    float *g_ptr = create_signature_vector(dimensions);
+
     float *bias_ptr = create_rand_vector(N * O);
     float *kernel_ptr = create_rand_vector(N * O * N * I);
     float *out_ptr = create_rand_vector(B * O * N);
@@ -85,7 +113,8 @@ DataCreation data_linear(int n, int N, f_linear call_fun) {
         free(out_ptr);
     };
 
-    long long bytes_created = (B * I * N + O * I * N + 1 + N * O + N * O * N * I + B * O * N) * sizeof(float);
+    long long bytes_created =
+        (B * I * N + O * I * N + dimensions + N * O + N * O * N * I + B * O * N) * sizeof(float);
 
     return {cleanup, fun, bytes_created};
 }
@@ -98,8 +127,8 @@ DataCreation data_conv_1d_forward(int n, f_signature_clifford_conv_1d_forward ca
 
     float *x_ptr = create_rand_vector(B * CI * LI * N);
     float *w_ptr = create_rand_vector(N * CO * CI * K / groups);
-    float *g_ptr = create_rand_vector(1);
-    g_ptr[0] = -1;  // Example value
+    float *g_ptr = create_signature_vector(1);
+    // g_ptr[0] = -1;  // Example value
     float *bias_ptr = create_rand_vector(N * CO);
     float *kernel_ptr = create_rand_vector(N * CO * N * CI * K / groups);
     float *out_ptr = create_rand_vector(B * CO * LO * N);
@@ -131,9 +160,9 @@ DataCreation data_conv_2d_forward(int n, f_signature_clifford_conv_2d_forward ca
     int LO = (LI + 2 * padding - (dilation * (K - 1) + 1)) / stride + 1;
     float *x_ptr = create_rand_vector(B * CI * LI * LI * N);
     float *w_ptr = create_rand_vector(N * CO * CI * K * K / groups);
-    float *g_ptr = create_rand_vector(2);
-    g_ptr[0] = -1;  // Example value
-    g_ptr[1] = -1;  // Example value
+    float *g_ptr = create_signature_vector(2);
+    // g_ptr[0] = -1;  // Example value
+    // g_ptr[1] = -1;  // Example value
     float *bias_ptr = create_rand_vector(N * CO);
     float *kernel_ptr = create_rand_vector(N * CO * N * CI * K * K / groups);
     float *out_ptr = create_rand_vector(B * CO * LO * LO * N);
@@ -165,10 +194,10 @@ DataCreation data_conv_3d_forward(int n, f_signature_clifford_conv_3d_forward ca
     int LO = (LI + 2 * padding - (dilation * (K - 1) + 1)) / stride + 1;
     float *x_ptr = create_rand_vector(B * CI * LI * LI * LI * N);
     float *w_ptr = create_rand_vector(N * CO * CI * K * K * K / groups);
-    float *g_ptr = create_rand_vector(3);
-    g_ptr[0] = -1;
-    g_ptr[1] = -1;
-    g_ptr[2] = -1;
+    float *g_ptr = create_signature_vector(3);
+    // g_ptr[0] = -1;
+    // g_ptr[1] = -1;
+    // g_ptr[2] = -1;
     float *bias_ptr = create_rand_vector(N * CO);
     float *kernel_ptr = create_rand_vector(N * CO * N * CI * K * K * K / groups);
     float *out_ptr = create_rand_vector(B * CO * LO * LO * LO * N);
@@ -187,15 +216,16 @@ DataCreation data_conv_3d_forward(int n, f_signature_clifford_conv_3d_forward ca
         free(out_ptr);
     };
 
-    long long bytes_created = (B * CI * LI * LI * LI * N + N * CO * CI * K * K * K / groups + 3 +
-                               N * CO + N * CO * N * CI * K * K * K / groups +
-                               B * CO * LO * LO * LO * N) *
-                              sizeof(float);
+    long long bytes_created =
+        (B * CI * LI * LI * LI * N + N * CO * CI * K * K * K / groups + 3 + N * CO +
+         N * CO * N * CI * K * K * K / groups + B * CO * LO * LO * LO * N) *
+        sizeof(float);
 
     return {cleanup, fun, bytes_created};
 }
 
-DataCreation data_conv_clifford_g3_conv_forward(int n, f_signature_clifford_g3_conv_2d_forward call_fun) {
+DataCreation data_conv_clifford_g3_conv_forward(int n,
+                                                f_signature_clifford_g3_conv_2d_forward call_fun) {
     const int B = n;
     const int CI = 8, LI = 10, N = 3, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1,
               groups = 1;
@@ -225,7 +255,8 @@ DataCreation data_conv_clifford_g3_conv_forward(int n, f_signature_clifford_g3_c
     return {cleanup, fun, bytes_created};
 }
 
-DataCreation data_conv_clifford_g3_conv_trans_forward(int n, f_signature_clifford_g3_conv_2d_forward call_fun) {
+DataCreation data_conv_clifford_g3_conv_trans_forward(
+    int n, f_signature_clifford_g3_conv_2d_forward call_fun) {
     const int B = n;
     const int CI = 8, LI = 10, N = 3, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1,
               groups = 1;
