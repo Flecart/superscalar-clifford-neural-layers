@@ -1,38 +1,29 @@
 [
     {
-        "function": "clifford_linear_1d_forward",
+        "function": "clifford_linear_2d_forward",
         "version": "baseline",
         "type": "linear",
         "coefficients": [
-            80200.0,
-            10000.0
+            320400.0,
+            70001.0
         ]
     },
     {
-        "function": "clifford_linear_1d_forward",
+        "function": "clifford_linear_2d_forward",
         "version": "first_optimization",
         "type": "linear",
         "coefficients": [
-            80500.0,
-            0.0
+            322100.0,
+            1.0
         ]
     },
     {
-        "function": "clifford_linear_1d_forward",
-        "version": "first_vectorization",
+        "function": "clifford_linear_2d_forward",
+        "version": "vectorized",
         "type": "linear",
         "coefficients": [
-            6500.0,
-            0.0
-        ]
-    },
-    {
-        "function": "clifford_linear_1d_forward",
-        "version": "unrolling_2b",
-        "type": "linear",
-        "coefficients": [
-            80500.0,
-            0.0
+            26100.0,
+            1.0
         ]
     }
 ]

@@ -67,7 +67,6 @@ void _clifford_linear_1d_forward_vectorized(const int B, const int I, const int 
     // Vectorized version using AVX2 intrinsics
     const float g0 = g_ptr[0];
     const __m256 zero = _mm256_setzero_ps();
-    const __m256 g0_vec = _mm256_set1_ps(g0);
     for (int b = 0; b < B; b++) {
         for (int o = 0; o < O; o++) {
             __m256 accum0 = zero;
@@ -97,29 +96,6 @@ void _clifford_linear_1d_forward_vectorized(const int B, const int I, const int 
                     _mm256_permute4x64_pd(temp_im_pd, _MM_SHUFFLE(3, 1, 2, 0));  // 0xD8
                 __m256 x_real = _mm256_castpd_ps(real_pd);
                 __m256 x_imag = _mm256_castpd_ps(imag_pd);
-
-                // // print all content of x0, x1, x_real, x_imag
-                // std::cout << "x0: ";
-                // for (int j = 0; j < 8; j++) {
-                //     std::cout << x0[j] << " ";
-                // }
-                // std::cout << std::endl;
-                // std::cout << "x1: ";
-                // for (int j = 0; j < 8; j++) {
-                //     std::cout << x1[j] << " ";
-                // }
-                // std::cout << std::endl;
-                // std::cout << "x_real: ";
-                // for (int j = 0; j < 8; j++) {
-                //     std::cout << x_real[j] << " ";
-                // }
-
-                // std::cout << std::endl;
-                // std::cout << "x_imag: ";
-                // for (int j = 0; j < 8; j++) {
-                //     std::cout << x_imag[j] << " ";
-                // }
-                // std::cout << std::endl;
 
                 accum0 = _mm256_fmadd_ps(k0, x_real, accum0);
                 accum1 = _mm256_fmadd_ps(k1, x_imag, accum1);

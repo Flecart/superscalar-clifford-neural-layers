@@ -25,6 +25,8 @@ if platform.system() == "Linux":
         compiler = compiler.compiler[0]
         if "clang" in compiler:
             compile_args += ["-fno-slp-vectorize"]
+    # add avx512 flags
+    # compile_args += ["-mavx512f", "-mavx512vl", "-mavx512dq", "-mavx512bw", "-mavx512cd"]
 
 # if platform.uname().node == "nixos-gio":.
 if platform.system() == "Linux":
