@@ -436,132 +436,141 @@ void _clifford_linear_3d_forward_vectorized(const int B, const int I, const int 
                 accumu77 = _mm256_fmadd_ps(k00, x7, accumu77);
             }
 
-            accumu00 = _mm256_fmadd_ps(g0v, accumu01, accumu00);
-            accumu03 = _mm256_fmadd_ps(g0v, accumu05, accumu03);
-            accumu03 = _mm256_mul_ps(g2v, accumu03);
-            accumu02 = _mm256_fmadd_ps(g0v, accumu04, accumu02);
-            accumu02 = _mm256_mul_ps(g1v, accumu02);
-            accumu06 = _mm256_fmadd_ps(g0v, accumu07, accumu06);
-            accumu06 = _mm256_mul_ps(g12v, accumu06);
-            accumu00 = _mm256_add_ps(accumu00, accumu03);
-            accumu02 = _mm256_add_ps(accumu02, accumu06);
-            __m256 accumu0 = _mm256_add_ps(accumu00, accumu02);
-            float accumulator0 = accumu0[0] + accumu0[1] + accumu0[2] + accumu0[3] + accumu0[4] +
-                                 accumu0[5] + accumu0[6] + accumu0[7];
+            float accumu00_f = accumu00[0] + accumu00[1] + accumu00[2] + accumu00[3] + accumu00[4] +
+                               accumu00[5] + accumu00[6] + accumu00[7];
+            float accumu01_f = accumu01[0] + accumu01[1] + accumu01[2] + accumu01[3] + accumu01[4] +
+                               accumu01[5] + accumu01[6] + accumu01[7];
+            float accumu02_f = accumu02[0] + accumu02[1] + accumu02[2] + accumu02[3] + accumu02[4] +
+                               accumu02[5] + accumu02[6] + accumu02[7];
+            float accumu03_f = accumu03[0] + accumu03[1] + accumu03[2] + accumu03[3] + accumu03[4] +
+                               accumu03[5] + accumu03[6] + accumu03[7];
+            float accumu04_f = accumu04[0] + accumu04[1] + accumu04[2] + accumu04[3] + accumu04[4] +
+                               accumu04[5] + accumu04[6] + accumu04[7];
+            float accumu05_f = accumu05[0] + accumu05[1] + accumu05[2] + accumu05[3] + accumu05[4] +
+                               accumu05[5] + accumu05[6] + accumu05[7];
+            float accumu06_f = accumu06[0] + accumu06[1] + accumu06[2] + accumu06[3] + accumu06[4] +
+                               accumu06[5] + accumu06[6] + accumu06[7];
+            float accumu07_f = accumu07[0] + accumu07[1] + accumu07[2] + accumu07[3] + accumu07[4] +
+                               accumu07[5] + accumu07[6] + accumu07[7];
 
-            accumu10 = _mm256_fmadd_ps(g2v, accumu13, accumu10);
-            accumu11 = _mm256_fmadd_ps(g2v, accumu15, accumu11);
-            accumu12 = _mm256_add_ps(accumu12, accumu14);
-            accumu16 = _mm256_add_ps(accumu16, accumu17);
-            accumu10 = _mm256_fmadd_ps(accumu12, g1v, accumu10);
-            accumu11 = _mm256_fmadd_ps(g12v, accumu16, accumu11);
-            __m256 accumu1 = _mm256_add_ps(accumu10, accumu11);
-            float accumulator1 = accumu00[0] + accumu1[1] + accumu1[2] + accumu1[3] + accumu1[4] +
-                                 accumu1[5] + accumu1[6] + accumu1[7];
+            float accumu10_f = accumu10[0] + accumu10[1] + accumu10[2] + accumu10[3] + accumu10[4] +
+                               accumu10[5] + accumu10[6] + accumu10[7];
+            float accumu11_f = accumu11[0] + accumu11[1] + accumu11[2] + accumu11[3] + accumu11[4] +
+                               accumu11[5] + accumu11[6] + accumu11[7];
+            float accumu12_f = accumu12[0] + accumu12[1] + accumu12[2] + accumu12[3] + accumu12[4] +
+                               accumu12[5] + accumu12[6] + accumu12[7];
+            float accumu13_f = accumu13[0] + accumu13[1] + accumu13[2] + accumu13[3] + accumu13[4] +
+                               accumu13[5] + accumu13[6] + accumu13[7];
+            float accumu14_f = accumu14[0] + accumu14[1] + accumu14[2] + accumu14[3] + accumu14[4] +
+                               accumu14[5] + accumu14[6] + accumu14[7];
+            float accumu15_f = accumu15[0] + accumu15[1] + accumu15[2] + accumu15[3] + accumu15[4] +
+                               accumu15[5] + accumu15[6] + accumu15[7];
+            float accumu16_f = accumu16[0] + accumu16[1] + accumu16[2] + accumu16[3] + accumu16[4] +
+                               accumu16[5] + accumu16[6] + accumu16[7];
+            float accumu17_f = accumu17[0] + accumu17[1] + accumu17[2] + accumu17[3] + accumu17[4] +
+                               accumu17[5] + accumu17[6] + accumu17[7];
 
-            accumu20 = _mm256_fmadd_ps(g0v, accumu24, accumu20);
-            accumu22 = _mm256_fmadd_ps(g0v, accumu21, accumu22);
-            accumu25 = _mm256_add_ps(accumu27, accumu25);
-            accumu26 = _mm256_add_ps(accumu23, accumu26);
-            accumu20 = _mm256_fmadd_ps(accumu25, g02v, accumu20);
-            accumu22 = _mm256_fmadd_ps(g2v, accumu26, accumu22);
-            __m256 accumu2 = _mm256_add_ps(accumu20, accumu22);
-            float accumulator2 = accumu20[0] + accumu2[1] + accumu2[2] + accumu2[3] + accumu2[4] +
-                                 accumu2[5] + accumu2[6] + accumu2[7];
+            float accumu20_f = accumu20[0] + accumu20[1] + accumu20[2] + accumu20[3] + accumu20[4] +
+                               accumu20[5] + accumu20[6] + accumu20[7];
+            float accumu21_f = accumu21[0] + accumu21[1] + accumu21[2] + accumu21[3] + accumu21[4] +
+                               accumu21[5] + accumu21[6] + accumu21[7];
+            float accumu22_f = accumu22[0] + accumu22[1] + accumu22[2] + accumu22[3] + accumu22[4] +
+                               accumu22[5] + accumu22[6] + accumu22[7];
+            float accumu23_f = accumu23[0] + accumu23[1] + accumu23[2] + accumu23[3] + accumu23[4] +
+                               accumu23[5] + accumu23[6] + accumu23[7];
+            float accumu24_f = accumu24[0] + accumu24[1] + accumu24[2] + accumu24[3] + accumu24[4] +
+                               accumu24[5] + accumu24[6] + accumu24[7];
+            float accumu25_f = accumu25[0] + accumu25[1] + accumu25[2] + accumu25[3] + accumu25[4] +
+                               accumu25[5] + accumu25[6] + accumu25[7];
+            float accumu26_f = accumu26[0] + accumu26[1] + accumu26[2] + accumu26[3] + accumu26[4] +
+                               accumu26[5] + accumu26[6] + accumu26[7];
+            float accumu27_f = accumu27[0] + accumu27[1] + accumu27[2] + accumu27[3] + accumu27[4] +
+                               accumu27[5] + accumu27[6] + accumu27[7];
 
-            accumu30 = _mm256_fmadd_ps(g0v, accumu31, accumu30);
-            accumu32 = _mm256_add_ps(accumu36, accumu32);
-            accumu34 = _mm256_add_ps(accumu37, accumu34);
-            accumu33 = _mm256_fmadd_ps(g0v, accumu35, accumu33);
-            accumu30 = _mm256_fmadd_ps(accumu32, g1v, accumu30);
-            accumu33 = _mm256_fmadd_ps(g01v, accumu34, accumu33);
-            __m256 accumu3 = _mm256_add_ps(accumu30, accumu33);
-            float accumulator3 = accumu30[0] + accumu3[1] + accumu3[2] + accumu3[3] + accumu3[4] +
-                                 accumu3[5] + accumu3[6] + accumu3[7];
+            float accumu30_f = accumu30[0] + accumu30[1] + accumu30[2] + accumu30[3] + accumu30[4] +
+                               accumu30[5] + accumu30[6] + accumu30[7];
+            float accumu31_f = accumu31[0] + accumu31[1] + accumu31[2] + accumu31[3] + accumu31[4] +
+                               accumu31[5] + accumu31[6] + accumu31[7];
+            float accumu32_f = accumu32[0] + accumu32[1] + accumu32[2] + accumu32[3] + accumu32[4] +
+                               accumu32[5] + accumu32[6] + accumu32[7];
+            float accumu33_f = accumu33[0] + accumu33[1] + accumu33[2] + accumu33[3] + accumu33[4] +
+                               accumu33[5] + accumu33[6] + accumu33[7];
+            float accumu34_f = accumu34[0] + accumu34[1] + accumu34[2] + accumu34[3] + accumu34[4] +
+                               accumu34[5] + accumu34[6] + accumu34[7];
+            float accumu35_f = accumu35[0] + accumu35[1] + accumu35[2] + accumu35[3] + accumu35[4] +
+                               accumu35[5] + accumu35[6] + accumu35[7];
+            float accumu36_f = accumu36[0] + accumu36[1] + accumu36[2] + accumu36[3] + accumu36[4] +
+                               accumu36[5] + accumu36[6] + accumu36[7];
+            float accumu37_f = accumu37[0] + accumu37[1] + accumu37[2] + accumu37[3] + accumu37[4] +
+                               accumu37[5] + accumu37[6] + accumu37[7];
 
-            accumu40 = _mm256_add_ps(accumu41, accumu40);
-            accumu42 = _mm256_add_ps(accumu42, accumu44);
-            accumu43 = _mm256_fmadd_ps(g2v, accumu43, accumu45);
-            accumu46 = _mm256_fmadd_ps(g2v, accumu46, accumu47);
-            accumu40 = _mm256_add_ps(accumu40, accumu42);
-            accumu42 = _mm256_fmadd_ps(accumu43, g2v, accumu42);
-            __m256 accumu4 = _mm256_add_ps(accumu40, accumu42);
-            float accumulator4 = accumu4[0] + accumu4[1] + accumu4[2] + accumu4[3] + accumu4[4] +
-                                 accumu4[5] + accumu4[6] + accumu4[7];
+            float accumu40_f = accumu40[0] + accumu40[1] + accumu40[2] + accumu40[3] + accumu40[4] +
+                               accumu40[5] + accumu40[6] + accumu40[7];
+            float accumu41_f = accumu41[0] + accumu41[1] + accumu41[2] + accumu41[3] + accumu41[4] +
+                               accumu41[5] + accumu41[6] + accumu41[7];
+            float accumu42_f = accumu42[0] + accumu42[1] + accumu42[2] + accumu42[3] + accumu42[4] +
+                               accumu42[5] + accumu42[6] + accumu42[7];
+            float accumu43_f = accumu43[0] + accumu43[1] + accumu43[2] + accumu43[3] + accumu43[4] +
+                               accumu43[5] + accumu43[6] + accumu43[7];
+            float accumu44_f = accumu44[0] + accumu44[1] + accumu44[2] + accumu44[3] + accumu44[4] +
+                               accumu44[5] + accumu44[6] + accumu44[7];
+            float accumu45_f = accumu45[0] + accumu45[1] + accumu45[2] + accumu45[3] + accumu45[4] +
+                               accumu45[5] + accumu45[6] + accumu45[7];
+            float accumu46_f = accumu46[0] + accumu46[1] + accumu46[2] + accumu46[3] + accumu46[4] +
+                               accumu46[5] + accumu46[6] + accumu46[7];
+            float accumu47_f = accumu47[0] + accumu47[1] + accumu47[2] + accumu47[3] + accumu47[4] +
+                               accumu47[5] + accumu47[6] + accumu47[7];
 
-            accumu50 = _mm256_add_ps(accumu51, accumu50);
-            accumu52 = _mm256_fmadd_ps(g1v, accumu52, accumu54);
-            accumu53 = _mm256_add_ps(accumu53, accumu55);
-            accumu56 = _mm256_fmadd_ps(g1v, accumu56, accumu57);
-            accumu50 = _mm256_add_ps(accumu50, accumu52);
-            accumu53 = _mm256_add_ps(accumu53, accumu53);
-            __m256 accumu5 = _mm256_add_ps(accumu50, accumu53);
-            float accumulator5 = accumu5[0] + accumu5[1] + accumu5[2] + accumu5[3] + accumu5[4] +
-                                 accumu5[5] + accumu5[6] + accumu5[7];
+            float accumu50_f = accumu50[0] + accumu50[1] + accumu50[2] + accumu50[3] + accumu50[4] +
+                               accumu50[5] + accumu50[6] + accumu50[7];
+            float accumu51_f = accumu51[0] + accumu51[1] + accumu51[2] + accumu51[3] + accumu51[4] +
+                               accumu51[5] + accumu51[6] + accumu51[7];
+            float accumu52_f = accumu52[0] + accumu52[1] + accumu52[2] + accumu52[3] + accumu52[4] +
+                               accumu52[5] + accumu52[6] + accumu52[7];
+            float accumu53_f = accumu53[0] + accumu53[1] + accumu53[2] + accumu53[3] + accumu53[4] +
+                               accumu53[5] + accumu53[6] + accumu53[7];
+            float accumu54_f = accumu54[0] + accumu54[1] + accumu54[2] + accumu54[3] + accumu54[4] +
+                               accumu54[5] + accumu54[6] + accumu54[7];
+            float accumu55_f = accumu55[0] + accumu55[1] + accumu55[2] + accumu55[3] + accumu55[4] +
+                               accumu55[5] + accumu55[6] + accumu55[7];
+            float accumu56_f = accumu56[0] + accumu56[1] + accumu56[2] + accumu56[3] + accumu56[4] +
+                               accumu56[5] + accumu56[6] + accumu56[7];
+            float accumu57_f = accumu57[0] + accumu57[1] + accumu57[2] + accumu57[3] + accumu57[4] +
+                               accumu57[5] + accumu57[6] + accumu57[7];
 
-            accumu60 = _mm256_add_ps(accumu66, accumu60);
-            accumu62 = _mm256_add_ps(accumu63, accumu62);
-            accumu64 = _mm256_add_ps(accumu65, accumu64);
-            accumu61 = _mm256_add_ps(accumu67, accumu61);
+            float accumu60_f = accumu60[0] + accumu60[1] + accumu60[2] + accumu60[3] + accumu60[4] +
+                               accumu60[5] + accumu60[6] + accumu60[7];
+            float accumu61_f = accumu61[0] + accumu61[1] + accumu61[2] + accumu61[3] + accumu61[4] +
+                               accumu61[5] + accumu61[6] + accumu61[7];
+            float accumu62_f = accumu62[0] + accumu62[1] + accumu62[2] + accumu62[3] + accumu62[4] +
+                               accumu62[5] + accumu62[6] + accumu62[7];
+            float accumu63_f = accumu63[0] + accumu63[1] + accumu63[2] + accumu63[3] + accumu63[4] +
+                               accumu63[5] + accumu63[6] + accumu63[7];
+            float accumu64_f = accumu64[0] + accumu64[1] + accumu64[2] + accumu64[3] + accumu64[4] +
+                               accumu64[5] + accumu64[6] + accumu64[7];
+            float accumu65_f = accumu65[0] + accumu65[1] + accumu65[2] + accumu65[3] + accumu65[4] +
+                               accumu65[5] + accumu65[6] + accumu65[7];
+            float accumu66_f = accumu66[0] + accumu66[1] + accumu66[2] + accumu66[3] + accumu66[4] +
+                               accumu66[5] + accumu66[6] + accumu66[7];
+            float accumu67_f = accumu67[0] + accumu67[1] + accumu67[2] + accumu67[3] + accumu67[4] +
+                               accumu67[5] + accumu67[6] + accumu67[7];
 
-            accumu60 = _mm256_fmadd_ps(g0v, accumu64, accumu60);
-            accumu62 = _mm256_fmadd_ps(g0v, accumu61, accumu62);
-
-            __m256 accumu6 = _mm256_add_ps(accumu60, accumu62);
-            float accumulator6 = accumu6[0] + accumu6[1] + accumu6[2] + accumu6[3] + accumu6[4] +
-                                 accumu6[5] + accumu6[6] + accumu6[7];
-
-            accumu70 = _mm256_add_ps(accumu71, accumu70);
-            accumu72 = _mm256_add_ps(accumu73, accumu72);
-            accumu74 = _mm256_add_ps(accumu75, accumu74);
-            accumu76 = _mm256_add_ps(accumu77, accumu76);
-
-            accumu70 = _mm256_add_ps(accumu74, accumu70);
-            accumu72 = _mm256_add_ps(accumu76, accumu72);
-
-            __m256 accumu7 = _mm256_add_ps(accumu70, accumu72);
-            float accumulator7 = accumu7[0] + accumu7[1] + accumu7[2] + accumu7[3] + accumu7[4] +
-                                 accumu7[5] + accumu7[6] + accumu7[7];
-
-            float accumu00_f = 0.0f, accumu01_f = 0.0f;
-            float accumu02_f = 0.0f, accumu03_f = 0.0f;
-            float accumu04_f = 0.0f, accumu05_f = 0.0f;
-            float accumu06_f = 0.0f, accumu07_f = 0.0f;
-
-            float accumu10_f = 0.0f, accumu11_f = 0.0f;
-            float accumu12_f = 0.0f, accumu13_f = 0.0f;
-            float accumu14_f = 0.0f, accumu15_f = 0.0f;
-            float accumu16_f = 0.0f, accumu17_f = 0.0f;
-
-            float accumu20_f = 0.0f, accumu21_f = 0.0f;
-            float accumu22_f = 0.0f, accumu23_f = 0.0f;
-            float accumu24_f = 0.0f, accumu25_f = 0.0f;
-            float accumu26_f = 0.0f, accumu27_f = 0.0f;
-
-            float accumu30_f = 0.0f, accumu31_f = 0.0f;
-            float accumu32_f = 0.0f, accumu33_f = 0.0f;
-            float accumu34_f = 0.0f, accumu35_f = 0.0f;
-            float accumu36_f = 0.0f, accumu37_f = 0.0f;
-
-            float accumu40_f = 0.0f, accumu41_f = 0.0f;
-            float accumu42_f = 0.0f, accumu43_f = 0.0f;
-            float accumu44_f = 0.0f, accumu45_f = 0.0f;
-            float accumu46_f = 0.0f, accumu47_f = 0.0f;
-
-            float accumu50_f = 0.0f, accumu51_f = 0.0f;
-            float accumu52_f = 0.0f, accumu53_f = 0.0f;
-            float accumu54_f = 0.0f, accumu55_f = 0.0f;
-            float accumu56_f = 0.0f, accumu57_f = 0.0f;
-
-            float accumu60_f = 0.0f, accumu61_f = 0.0f;
-            float accumu62_f = 0.0f, accumu63_f = 0.0f;
-            float accumu64_f = 0.0f, accumu65_f = 0.0f;
-            float accumu66_f = 0.0f, accumu67_f = 0.0f;
-
-            float accumu70_f = 0.0f, accumu71_f = 0.0f;
-            float accumu72_f = 0.0f, accumu73_f = 0.0f;
-            float accumu74_f = 0.0f, accumu75_f = 0.0f;
-            float accumu76_f = 0.0f, accumu77_f = 0.0f;
+            float accumu70_f = accumu70[0] + accumu70[1] + accumu70[2] + accumu70[3] + accumu70[4] +
+                               accumu70[5] + accumu70[6] + accumu70[7];
+            float accumu71_f = accumu71[0] + accumu71[1] + accumu71[2] + accumu71[3] + accumu71[4] +
+                               accumu71[5] + accumu71[6] + accumu71[7];
+            float accumu72_f = accumu72[0] + accumu72[1] + accumu72[2] + accumu72[3] + accumu72[4] +
+                               accumu72[5] + accumu72[6] + accumu72[7];
+            float accumu73_f = accumu73[0] + accumu73[1] + accumu73[2] + accumu73[3] + accumu73[4] +
+                               accumu73[5] + accumu73[6] + accumu73[7];
+            float accumu74_f = accumu74[0] + accumu74[1] + accumu74[2] + accumu74[3] + accumu74[4] +
+                               accumu74[5] + accumu74[6] + accumu74[7];
+            float accumu75_f = accumu75[0] + accumu75[1] + accumu75[2] + accumu75[3] + accumu75[4] +
+                               accumu75[5] + accumu75[6] + accumu75[7];
+            float accumu76_f = accumu76[0] + accumu76[1] + accumu76[2] + accumu76[3] + accumu76[4] +
+                               accumu76[5] + accumu76[6] + accumu76[7];
+            float accumu77_f = accumu77[0] + accumu77[1] + accumu77[2] + accumu77[3] + accumu77[4] +
+                               accumu77[5] + accumu77[6] + accumu77[7];
 
             for (; i < I; i++) {
                 float k00 = w0[o * I + i];
@@ -658,49 +667,49 @@ void _clifford_linear_3d_forward_vectorized(const int B, const int I, const int 
             accumu03_f += g0 * accumu05_f;
             accumu02_f += g0 * accumu04_f;
             accumu06_f += g0 * accumu07_f;
-            accumulator0 = accumu00_f + g2 * accumu03_f + g1 * accumu02_f + g12 * accumu06_f;
+            float accumulator0 = accumu00_f + g2 * accumu03_f + g1 * accumu02_f + g12 * accumu06_f;
 
             accumu10_f += g2 * accumu13_f;
             accumu11_f += g2 * accumu15_f;
             accumu12_f += accumu14_f;
             accumu16_f += accumu17_f;
-            accumulator1 = accumu10_f + g1 * accumu12_f + accumu11_f + g12 * accumu16_f;
+            float accumulator1 = accumu10_f + g1 * accumu12_f + accumu11_f + g12 * accumu16_f;
 
             accumu20_f += g0 * accumu24_f;
             accumu22_f += g0 * accumu21_f;
             accumu25_f += accumu27_f;
             accumu26_f += accumu23_f;
-            accumulator2 = accumu20_f + accumu22_f + g02 * accumu25_f + g2 * accumu26_f;
+            float accumulator2 = accumu20_f + accumu22_f + g02 * accumu25_f + g2 * accumu26_f;
 
             accumu30_f += g0 * accumu31_f;
             accumu32_f += accumu36_f;
             accumu34_f += accumu37_f;
             accumu33_f += g0 * accumu35_f;
-            accumulator3 = accumu30_f + g1 * accumu32_f + g01 * accumu34_f + accumu33_f;
+            float accumulator3 = accumu30_f + g1 * accumu32_f + g01 * accumu34_f + accumu33_f;
 
             accumu40_f += accumu41_f;
             accumu42_f += accumu44_f;
             accumu43_f += accumu45_f;
             accumu46_f += accumu47_f;
-            accumulator4 = accumu40_f + accumu42_f + g2 * accumu43_f + g2 * accumu46_f;
+            float accumulator4 = accumu40_f + accumu42_f + g2 * accumu43_f + g2 * accumu46_f;
 
             accumu50_f += accumu51_f;
             accumu52_f += accumu54_f;
             accumu53_f += accumu55_f;
             accumu56_f += accumu57_f;
-            accumulator5 = accumu50_f + g1 * accumu52_f + accumu53_f + g1 * accumu56_f;
+            float accumulator5 = accumu50_f + g1 * accumu52_f + accumu53_f + g1 * accumu56_f;
 
             accumu60_f += accumu66_f;
             accumu62_f += accumu63_f;
             accumu64_f += accumu65_f;
             accumu61_f += accumu67_f;
-            accumulator6 = accumu60_f + accumu62_f + g0 * accumu64_f + g0 * accumu61_f;
+            float accumulator6 = accumu60_f + accumu62_f + g0 * accumu64_f + g0 * accumu61_f;
 
             accumu70_f += accumu71_f;
             accumu72_f += accumu73_f;
             accumu74_f += accumu75_f;
             accumu76_f += accumu77_f;
-            accumulator7 = accumu70_f + accumu72_f + accumu74_f + accumu76_f;
+            float accumulator7 = accumu70_f + accumu72_f + accumu74_f + accumu76_f;
 
             if (bias_ptr != nullptr) {
                 accumulator0 += b0[o];
@@ -734,12 +743,12 @@ void _clifford_linear_3d_forward_vectorized(const int B, const int I, const int 
 void _clifford_linear_3d_forward(const int B, const int I, const int N, const int O,
                                  const float *x_ptr, const float *w_ptr, const float *g_ptr,
                                  const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
-    _clifford_linear_3d_forward_vectorized(B, I, N, O, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr,
-                                           out_ptr);
+    _clifford_linear_3d_forward_first_optimization(B, I, N, O, x_ptr, w_ptr, g_ptr, bias_ptr,
+                                                   kernel_ptr, out_ptr);
 }
 
 std::map<std::string, f_linear> map_clifford_linear_3d_forward = {
     {"baseline", _clifford_linear_3d_forward_baseline},
     {"first_optimization", _clifford_linear_3d_forward_first_optimization},
-    {"vectorized", _clifford_linear_3d_forward_vectorized},
+    {"vectorized", _clifford_linear_3d_forward_vectorized},  // still bugged.
 };
