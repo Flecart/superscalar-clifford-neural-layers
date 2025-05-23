@@ -1095,31 +1095,23 @@ void _clifford_conv_1d_forward_unrolling_4b_associativity(
             for (lo_idx = 0; lo_idx < LO; lo_idx++) {
                 k_start = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
                 k_end = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
-                sum0_b0 = 0;
-                sum1_b0 = 0;
-                sum0_b1 = 0;
-                sum1_b1 = 0;
-                sum0_b2 = 0;
-                sum1_b2 = 0;
-                sum0_b3 = 0;
-                sum1_b3 = 0;
+                sum00_b0_ci0 = 0;
+                sum01_b0_ci0 = 0;
+                sum10_b0_ci0 = 0;
+                sum11_b0_ci0 = 0;
+                sum00_b1_ci0 = 0;
+                sum01_b1_ci0 = 0;
+                sum10_b1_ci0 = 0;
+                sum11_b1_ci0 = 0;
+                sum00_b2_ci0 = 0;
+                sum01_b2_ci0 = 0;
+                sum10_b2_ci0 = 0;
+                sum11_b2_ci0 = 0;
+                sum00_b3_ci0 = 0;
+                sum01_b3_ci0 = 0;
+                sum10_b3_ci0 = 0;
+                sum11_b3_ci0 = 0;
                 for (ci_idx = 0; ci_idx < CI; ci_idx++) {
-                    sum00_b0_ci0 = 0;
-                    sum01_b0_ci0 = 0;
-                    sum10_b0_ci0 = 0;
-                    sum11_b0_ci0 = 0;
-                    sum00_b1_ci0 = 0;
-                    sum01_b1_ci0 = 0;
-                    sum10_b1_ci0 = 0;
-                    sum11_b1_ci0 = 0;
-                    sum00_b2_ci0 = 0;
-                    sum01_b2_ci0 = 0;
-                    sum10_b2_ci0 = 0;
-                    sum11_b2_ci0 = 0;
-                    sum00_b3_ci0 = 0;
-                    sum01_b3_ci0 = 0;
-                    sum10_b3_ci0 = 0;
-                    sum11_b3_ci0 = 0;
                     for (k_idx = k_start; k_idx < k_end; k_idx++) {
                         li_idx = lo_idx * stride + k_idx * dilation - padding;
 
@@ -1164,15 +1156,16 @@ void _clifford_conv_1d_forward_unrolling_4b_associativity(
                         sum10_b3_ci0 += a1_b3_ci0 * b0_ci0;
                         sum11_b3_ci0 += a1_b3_ci0 * b1_ci0;
                     }
-                    sum0_b0 += sum00_b0_ci0 + g1 * sum11_b0_ci0;
-                    sum1_b0 += sum01_b0_ci0 + sum10_b0_ci0;
-                    sum0_b1 += sum00_b1_ci0 + g1 * sum11_b1_ci0;
-                    sum1_b1 += sum01_b1_ci0 + sum10_b1_ci0;
-                    sum0_b2 += sum00_b2_ci0 + g1 * sum11_b2_ci0;
-                    sum1_b2 += sum01_b2_ci0 + sum10_b2_ci0;
-                    sum0_b3 += sum00_b3_ci0 + g1 * sum11_b3_ci0;
-                    sum1_b3 += sum01_b3_ci0 + sum10_b3_ci0;
                 }
+
+                sum0_b0 = sum00_b0_ci0 + g1 * sum11_b0_ci0;
+                sum1_b0 = sum01_b0_ci0 + sum10_b0_ci0;
+                sum0_b1 = sum00_b1_ci0 + g1 * sum11_b1_ci0;
+                sum1_b1 = sum01_b1_ci0 + sum10_b1_ci0;
+                sum0_b2 = sum00_b2_ci0 + g1 * sum11_b2_ci0;
+                sum1_b2 = sum01_b2_ci0 + sum10_b2_ci0;
+                sum0_b3 = sum00_b3_ci0 + g1 * sum11_b3_ci0;
+                sum1_b3 = sum01_b3_ci0 + sum10_b3_ci0;
 
                 out_b0_base_idx =
                     b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
@@ -1201,14 +1194,11 @@ void _clifford_conv_1d_forward_unrolling_4b_associativity(
             for (lo_idx = 0; lo_idx < LO; lo_idx++) {
                 k_start = std::max(0, (padding - lo_idx * stride + dilation - 1) / dilation);
                 k_end = std::min(K, (LI + padding - lo_idx * stride + dilation - 1) / dilation);
-                sum0_b0 = 0;
-                sum1_b0 = 0;
-                ci_idx = 0;
+                sum00_b0_ci0 = 0;
+                sum01_b0_ci0 = 0;
+                sum10_b0_ci0 = 0;
+                sum11_b0_ci0 = 0;
                 for (ci_idx = 0; ci_idx < CI; ci_idx++) {
-                    sum00_b0_ci0 = 0;
-                    sum01_b0_ci0 = 0;
-                    sum10_b0_ci0 = 0;
-                    sum11_b0_ci0 = 0;
                     for (int k_idx = k_start; k_idx < k_end; k_idx++) {
                         li_idx = lo_idx * stride + k_idx * dilation - padding;
 
@@ -1226,9 +1216,10 @@ void _clifford_conv_1d_forward_unrolling_4b_associativity(
                         sum10_b0_ci0 += a1_b0_ci0 * b0_ci0;
                         sum11_b0_ci0 += a1_b0_ci0 * b1_ci0;
                     }
-                    sum0_b0 += sum00_b0_ci0 + g1 * sum11_b0_ci0;
-                    sum1_b0 += sum01_b0_ci0 + sum10_b0_ci0;
                 }
+
+                sum0_b0 = sum00_b0_ci0 + g1 * sum11_b0_ci0;
+                sum1_b0 = sum01_b0_ci0 + sum10_b0_ci0;
 
                 out_b0_base_idx =
                     b_idx * out_stride_b + co_idx * out_stride_co + lo_idx * out_stride_lo;
