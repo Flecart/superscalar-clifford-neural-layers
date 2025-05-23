@@ -27,7 +27,7 @@ DataCreation data_activation_linear(int n, f_activation_linear call_fun);
 
 DataCreation data_activation(int n, f_activation call_fun);
 
-DataCreation data_linear(int n, int N, int dimensions, f_linear call_fun);
+DataCreation data_linear(int n, int N, f_linear call_fun);
 
 DataCreation data_conv_1d_forward(int n, f_signature_clifford_conv_1d_forward call_fun);
 

@@ -9,7 +9,7 @@ n:
   clifford_g3_sum_vsilu: *high
   clifford_g3_mean_vsilu: *high
   clifford_g3_linear_vsilu: *low
-  clifford_linear_1d_forward: *mid
+  clifford_linear_1d_forward: *high
   clifford_linear_2d_forward: *mid
   clifford_linear_3d_forward: *low
   clifford_conv_1d_forward: *mid
