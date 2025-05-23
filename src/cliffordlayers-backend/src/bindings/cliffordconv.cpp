@@ -27,7 +27,7 @@ torch::Tensor clifford_conv_1d_forward(torch::Tensor x, torch::Tensor w, torch::
     const float *w_ptr = w.data_ptr<float>();
     const float *g_ptr = g.data_ptr<float>();
     const float *bias_ptr = bias.defined() ? bias.data_ptr<float>() : nullptr;
-    float *kernel_ptr = (float *)malloc(kernel_size * sizeof(float));
+    float *kernel_ptr = nullptr;  // (float *)malloc(kernel_size * sizeof(float));
     float *out_ptr = output.data_ptr<float>();
 
     _clifford_conv_1d_forward(B, CI, LI, N, CO, LO, K, stride, padding, dilation, groups, x_ptr,
@@ -63,7 +63,7 @@ torch::Tensor clifford_conv_2d_forward(torch::Tensor x, torch::Tensor w, torch::
     const float *w_ptr = w.data_ptr<float>();
     const float *g_ptr = g.data_ptr<float>();
     const float *bias_ptr = bias.defined() ? bias.data_ptr<float>() : nullptr;
-    float *kernel_ptr = (float *)malloc(kernel_size * sizeof(float));
+    float *kernel_ptr = nullptr;  // (float *)malloc(kernel_size * sizeof(float));
     float *out_ptr = output.data_ptr<float>();
 
     _clifford_conv_2d_forward(B, CI, LI1, LI2, N, CO, LO1, LO2, K1, K2, std::get<0>(stride),
@@ -108,7 +108,7 @@ torch::Tensor clifford_conv_3d_forward(torch::Tensor x, torch::Tensor w, torch::
     const float *w_ptr = w.data_ptr<float>();
     const float *g_ptr = g.data_ptr<float>();
     const float *bias_ptr = bias.defined() ? bias.data_ptr<float>() : nullptr;
-    float *kernel_ptr = (float *)malloc(kernel_size * sizeof(float));
+    float *kernel_ptr = nullptr;  //(float *)malloc(kernel_size * sizeof(float));
     float *out_ptr = output.data_ptr<float>();
 
     _clifford_conv_3d_forward(B, CI, LI1, LI2, LI3, N, CO, LO1, LO2, LO3, K1, K2, K3,

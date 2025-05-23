@@ -1591,9 +1591,9 @@ void _clifford_conv_1d_forward(const int B, const int CI, const int LI, const in
                                const int dilation, const int groups, const float *x_ptr,
                                const float *w_ptr, const float *g_ptr, const float *bias_ptr,
                                float *kernel_ptr, float *out_ptr) {
-    _clifford_conv_1d_forward_unrolling_4b_associativity(B, CI, LI, N, CO, LO, K, stride, padding,
-                                                         dilation, groups, x_ptr, w_ptr, g_ptr,
-                                                         bias_ptr, kernel_ptr, out_ptr);
+    _clifford_conv_1d_forward_unrolling_8co(B, CI, LI, N, CO, LO, K, stride, padding, dilation,
+                                            groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr,
+                                            out_ptr);
 }
 
 std::map<std::string, f_signature_clifford_conv_1d_forward> map_clifford_conv_1d_forward = {

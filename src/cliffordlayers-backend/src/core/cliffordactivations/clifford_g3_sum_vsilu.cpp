@@ -337,16 +337,16 @@ void _clifford_g3_sum_vsilu_baseline(const float *input, float *output, int tota
 
 void _clifford_g3_sum_vsilu(const float *input, float *output, int total_elements,
                             int last_dim_size) {
-    _clifford_g3_sum_vsilu_first_optimization(input, output, total_elements, last_dim_size);
+    _clifford_g3_sum_vsilu_vectorized_8_unrolled(input, output, total_elements, last_dim_size);
 }
 
 std::map<std::string, f_activation> map_clifford_g3_sum_vsilu = {
     {"baseline", _clifford_g3_sum_vsilu_baseline},
     {"first optimization", _clifford_g3_sum_vsilu_first_optimization},
     {"unrolling", _clifford_g3_sum_vsilu_unrolling},
-    // {"vectorized", _clifford_g3_sum_vsilu_vectorized},
-    // {"vectorized_unrolled", _clifford_g3_sum_vsilu_vectorized_unrolled},
-    // {"vectorized_8", _clifford_g3_sum_vsilu_vectorized_8},
-    // {"vectorized_unrolled_8", _clifford_g3_sum_vsilu_vectorized_8_unrolled},
-    // {"vectorized_16", _clifford_g3_sum_vsilu_vectorized_16},
+    {"vectorized", _clifford_g3_sum_vsilu_vectorized},
+    {"vectorized_unrolled", _clifford_g3_sum_vsilu_vectorized_unrolled},
+    {"vectorized_8", _clifford_g3_sum_vsilu_vectorized_8},
+    {"vectorized_unrolled_8", _clifford_g3_sum_vsilu_vectorized_8_unrolled},
+    // {"vectorized_16", _clifford_g3_sum_vsilu_vectorized_16},ss
 };

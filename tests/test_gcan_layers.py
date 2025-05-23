@@ -16,7 +16,7 @@ def test_g3convtranspose2d():
     g3convtranspose2d = CliffordG3ConvTranspose2d(8, 8, bias=True, stride=2, padding=2)
     x = torch.randn(4, 8, 32, 32, 3)
     output_clifford_g3_conv_trans_true = g3convtranspose2d(x)
-    output_clifford_g3_conv_trans = g3convtranspose2d.forward_backend(x)
+    output_clifford_g3_conv_trans = g3convtranspose2d.forward_torch(x)
 
     assert output_clifford_g3_conv_trans_true.shape == (4, 8, 59, 59, 3)
     assert output_clifford_g3_conv_trans.shape == output_clifford_g3_conv_trans_true.shape
@@ -57,17 +57,17 @@ def test_g3vector_act():
     x = torch.randn(4, 8, 32, 32, 3)
 
     y_lin_true = g3vectorlinear(x)
-    y_lin = g3vectorlinear.forward_backend(x)
+    y_lin = g3vectorlinear.forward_torch(x)
     assert y_lin_true.shape == (4, 8, 32, 32, 3)
     torch.testing.assert_close(y_lin_true, y_lin)
 
     y_sum_true = g3vectorsum(x)
-    y_sum = g3vectorsum.forward_backend(x)
+    y_sum = g3vectorsum.forward_torch(x)
     assert y_sum_true.shape == (4, 8, 32, 32, 3)
     torch.testing.assert_close(y_sum_true, y_sum)
 
     y_mean_true = g3vectormean(x)
-    y_mean = g3vectormean.forward_backend(x)
+    y_mean = g3vectormean.forward_torch(x)
     assert y_mean_true.shape == (4, 8, 32, 32, 3)
     torch.testing.assert_close(y_mean_true, y_mean)
 
@@ -85,7 +85,7 @@ def test_g3conv2d():
 
     x = torch.randn(4, 8, 32, 32, 3)
     output_clifford_g3_conv_true = conv(x)
-    output_clifford_g3_conv = conv.forward_backend(x)
+    output_clifford_g3_conv = conv.forward_torch(x)
 
     assert output_clifford_g3_conv_true.shape == output_clifford_g3_conv.shape == (4, 16, 32, 32, 3)
     torch.testing.assert_close(output_clifford_g3_conv, output_clifford_g3_conv_true)
