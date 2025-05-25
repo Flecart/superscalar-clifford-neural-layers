@@ -201,8 +201,6 @@ std::vector<std::string> list_function_version(std::string function) {
 }
 
 
-#include "benchmark_utils.h"
-
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def("benchmark_function", &benchmark_function,
           "Benchmarks a specific activation function version.");
