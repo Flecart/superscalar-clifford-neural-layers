@@ -282,6 +282,7 @@ void _clifford_linear_3d_forward_vectorized(const int B, const int I, const int 
     __m256 g01v = _mm256_set1_ps(g01);
     __m256 g02v = _mm256_set1_ps(g02);
     __m256 g12v = _mm256_mul_ps(g1v, g2v);
+    __m256 sign_mask = _mm256_set1_ps(-0.0f);
     for (int b = 0; b < B; b++) {
         float *out = out_ptr + b * N * O;
         for (int o = 0; o < O; o++) {
@@ -337,55 +338,63 @@ void _clifford_linear_3d_forward_vectorized(const int B, const int I, const int 
                 __m256 k50 = _mm256_loadu_ps(w5 + o * I + i);
                 __m256 k60 = _mm256_loadu_ps(w6 + o * I + i);
                 __m256 k70 = _mm256_loadu_ps(w7 + o * I + i);
+                __m256 k00_neg = _mm256_xor_ps(k00, sign_mask);
+                __m256 k10_neg = _mm256_xor_ps(k10, sign_mask);
+                __m256 k20_neg = _mm256_xor_ps(k20, sign_mask);
+                __m256 k30_neg = _mm256_xor_ps(k30, sign_mask);
+                __m256 k40_neg = _mm256_xor_ps(k40, sign_mask);
+                __m256 k50_neg = _mm256_xor_ps(k50, sign_mask);
+                __m256 k60_neg = _mm256_xor_ps(k60, sign_mask);
+                __m256 k70_neg = _mm256_xor_ps(k70, sign_mask);
 
                 __m256 x0 =
-                    _mm256_set_ps(x[i * N + 0], x[i * N + 8], x[i * N + 16], x[i * N + 24],
-                                  x[i * N + 32], x[i * N + 40], x[i * N + 48], x[i * N + 56]);
+                    _mm256_set_ps(x[i * N + 56], x[i * N + 48], x[i * N + 40], x[i * N + 32],
+                                  x[i * N + 24], x[i * N + 16], x[i * N + 8], x[i * N + 0]);
                 __m256 x1 =
-                    _mm256_set_ps(x[i * N + 1], x[i * N + 9], x[i * N + 17], x[i * N + 25],
-                                  x[i * N + 33], x[i * N + 41], x[i * N + 49], x[i * N + 57]);
+                    _mm256_set_ps(x[i * N + 57], x[i * N + 49], x[i * N + 41], x[i * N + 33],
+                                  x[i * N + 25], x[i * N + 17], x[i * N + 9], x[i * N + 1]);
                 __m256 x2 =
-                    _mm256_set_ps(x[i * N + 2], x[i * N + 10], x[i * N + 18], x[i * N + 26],
-                                  x[i * N + 34], x[i * N + 42], x[i * N + 50], x[i * N + 58]);
+                    _mm256_set_ps(x[i * N + 58], x[i * N + 50], x[i * N + 42], x[i * N + 34],
+                                  x[i * N + 26], x[i * N + 18], x[i * N + 10], x[i * N + 2]);
                 __m256 x3 =
-                    _mm256_set_ps(x[i * N + 3], x[i * N + 11], x[i * N + 19], x[i * N + 27],
-                                  x[i * N + 35], x[i * N + 43], x[i * N + 51], x[i * N + 59]);
+                    _mm256_set_ps(x[i * N + 59], x[i * N + 51], x[i * N + 43], x[i * N + 35],
+                                  x[i * N + 27], x[i * N + 19], x[i * N + 11], x[i * N + 3]);
                 __m256 x4 =
-                    _mm256_set_ps(x[i * N + 4], x[i * N + 12], x[i * N + 20], x[i * N + 28],
-                                  x[i * N + 36], x[i * N + 44], x[i * N + 52], x[i * N + 60]);
+                    _mm256_set_ps(x[i * N + 60], x[i * N + 52], x[i * N + 44], x[i * N + 36],
+                                  x[i * N + 28], x[i * N + 20], x[i * N + 12], x[i * N + 4]);
                 __m256 x5 =
-                    _mm256_set_ps(x[i * N + 5], x[i * N + 13], x[i * N + 21], x[i * N + 29],
-                                  x[i * N + 37], x[i * N + 45], x[i * N + 53], x[i * N + 61]);
+                    _mm256_set_ps(x[i * N + 61], x[i * N + 53], x[i * N + 45], x[i * N + 37],
+                                  x[i * N + 29], x[i * N + 21], x[i * N + 13], x[i * N + 5]);
                 __m256 x6 =
-                    _mm256_set_ps(x[i * N + 6], x[i * N + 14], x[i * N + 22], x[i * N + 30],
-                                  x[i * N + 38], x[i * N + 46], x[i * N + 54], x[i * N + 62]);
+                    _mm256_set_ps(x[i * N + 62], x[i * N + 54], x[i * N + 46], x[i * N + 38],
+                                  x[i * N + 30], x[i * N + 22], x[i * N + 14], x[i * N + 6]);
                 __m256 x7 =
-                    _mm256_set_ps(x[i * N + 7], x[i * N + 15], x[i * N + 23], x[i * N + 31],
-                                  x[i * N + 39], x[i * N + 47], x[i * N + 55], x[i * N + 63]);
+                    _mm256_set_ps(x[i * N + 63], x[i * N + 55], x[i * N + 47], x[i * N + 39],
+                                  x[i * N + 31], x[i * N + 23], x[i * N + 15], x[i * N + 7]);
 
                 accumu00 = _mm256_fmadd_ps(k00, x0, accumu00);
                 accumu01 = _mm256_fmadd_ps(k10, x1, accumu01);
                 accumu02 = _mm256_fmadd_ps(k20, x2, accumu02);
                 accumu03 = _mm256_fmadd_ps(k30, x3, accumu03);
-                accumu04 = _mm256_fmsub_ps(k40, x4, accumu04);
-                accumu05 = _mm256_fmsub_ps(k50, x5, accumu05);
-                accumu06 = _mm256_fmsub_ps(k60, x6, accumu06);
-                accumu07 = _mm256_fmsub_ps(k70, x7, accumu07);
+                accumu04 = _mm256_fmadd_ps(k40_neg, x4, accumu04);  // neg
+                accumu05 = _mm256_fmadd_ps(k50_neg, x5, accumu05);  // neg
+                accumu06 = _mm256_fmadd_ps(k60_neg, x6, accumu06);  // neg
+                accumu07 = _mm256_fmadd_ps(k70_neg, x7, accumu07);  // neg
 
                 accumu10 = _mm256_fmadd_ps(k10, x0, accumu10);
                 accumu11 = _mm256_fmadd_ps(k00, x1, accumu11);
-                accumu12 = _mm256_fmsub_ps(k40, x2, accumu12);
-                accumu13 = _mm256_fmsub_ps(k50, x3, accumu13);
+                accumu12 = _mm256_fmadd_ps(k40_neg, x2, accumu12);  // neg
+                accumu13 = _mm256_fmadd_ps(k50_neg, x3, accumu13);  // neg
                 accumu14 = _mm256_fmadd_ps(k20, x4, accumu14);
                 accumu15 = _mm256_fmadd_ps(k30, x5, accumu15);
-                accumu16 = _mm256_fmsub_ps(k70, x6, accumu16);
-                accumu17 = _mm256_fmsub_ps(k60, x7, accumu17);
+                accumu16 = _mm256_fmadd_ps(k70_neg, x6, accumu16);  // neg
+                accumu17 = _mm256_fmadd_ps(k60_neg, x7, accumu17);  // neg
 
                 accumu20 = _mm256_fmadd_ps(k20, x0, accumu20);
                 accumu21 = _mm256_fmadd_ps(k40, x1, accumu21);
                 accumu22 = _mm256_fmadd_ps(k00, x2, accumu22);
-                accumu23 = _mm256_fmsub_ps(k60, x3, accumu23);
-                accumu24 = _mm256_fmsub_ps(k10, x4, accumu24);
+                accumu23 = _mm256_fmadd_ps(k60_neg, x3, accumu23);  // neg
+                accumu24 = _mm256_fmadd_ps(k10_neg, x4, accumu24);  // neg
                 accumu25 = _mm256_fmadd_ps(k70, x5, accumu25);
                 accumu26 = _mm256_fmadd_ps(k30, x6, accumu26);
                 accumu27 = _mm256_fmadd_ps(k50, x7, accumu27);
@@ -394,44 +403,44 @@ void _clifford_linear_3d_forward_vectorized(const int B, const int I, const int 
                 accumu31 = _mm256_fmadd_ps(k50, x1, accumu31);
                 accumu32 = _mm256_fmadd_ps(k60, x2, accumu32);
                 accumu33 = _mm256_fmadd_ps(k00, x3, accumu33);
-                accumu34 = _mm256_fmsub_ps(k70, x4, accumu34);
-                accumu35 = _mm256_fmsub_ps(k10, x5, accumu35);
-                accumu36 = _mm256_fmsub_ps(k20, x6, accumu36);
-                accumu37 = _mm256_fmsub_ps(k40, x7, accumu37);
+                accumu34 = _mm256_fmadd_ps(k70_neg, x4, accumu34);  // neg
+                accumu35 = _mm256_fmadd_ps(k10_neg, x5, accumu35);  // neg
+                accumu36 = _mm256_fmadd_ps(k20_neg, x6, accumu36);  // neg
+                accumu37 = _mm256_fmadd_ps(k40_neg, x7, accumu37);  // neg
 
                 accumu40 = _mm256_fmadd_ps(k40, x0, accumu40);
                 accumu41 = _mm256_fmadd_ps(k20, x1, accumu41);
-                accumu42 = _mm256_fmsub_ps(k10, x2, accumu42);
+                accumu42 = _mm256_fmadd_ps(k10_neg, x2, accumu42);  // neg
                 accumu43 = _mm256_fmadd_ps(k70, x3, accumu43);
                 accumu44 = _mm256_fmadd_ps(k00, x4, accumu44);
-                accumu45 = _mm256_fmsub_ps(k60, x5, accumu45);
+                accumu45 = _mm256_fmadd_ps(k60_neg, x5, accumu45);  // neg
                 accumu46 = _mm256_fmadd_ps(k50, x6, accumu46);
                 accumu47 = _mm256_fmadd_ps(k30, x7, accumu47);
 
                 accumu50 = _mm256_fmadd_ps(k50, x0, accumu50);
                 accumu51 = _mm256_fmadd_ps(k30, x1, accumu51);
-                accumu52 = _mm256_fmsub_ps(k70, x2, accumu52);
-                accumu53 = _mm256_fmsub_ps(k10, x3, accumu53);
+                accumu52 = _mm256_fmadd_ps(k70_neg, x2, accumu52);  // neg
+                accumu53 = _mm256_fmadd_ps(k10_neg, x3, accumu53);  // neg
                 accumu54 = _mm256_fmadd_ps(k60, x4, accumu54);
                 accumu55 = _mm256_fmadd_ps(k00, x5, accumu55);
-                accumu56 = _mm256_fmsub_ps(k40, x6, accumu56);
-                accumu57 = _mm256_fmsub_ps(k20, x7, accumu57);
+                accumu56 = _mm256_fmadd_ps(k40_neg, x6, accumu56);  // neg
+                accumu57 = _mm256_fmadd_ps(k20_neg, x7, accumu57);  // neg
 
                 accumu60 = _mm256_fmadd_ps(k60, x0, accumu60);
                 accumu61 = _mm256_fmadd_ps(k70, x1, accumu61);
                 accumu62 = _mm256_fmadd_ps(k30, x2, accumu62);
-                accumu63 = _mm256_fmsub_ps(k20, x3, accumu63);
-                accumu64 = _mm256_fmsub_ps(k50, x4, accumu64);
+                accumu63 = _mm256_fmadd_ps(k20_neg, x3, accumu63);  // neg
+                accumu64 = _mm256_fmadd_ps(k50_neg, x4, accumu64);  // neg
                 accumu65 = _mm256_fmadd_ps(k40, x5, accumu65);
                 accumu66 = _mm256_fmadd_ps(k00, x6, accumu66);
                 accumu67 = _mm256_fmadd_ps(k10, x7, accumu67);
 
                 accumu70 = _mm256_fmadd_ps(k70, x0, accumu70);
                 accumu71 = _mm256_fmadd_ps(k60, x1, accumu71);
-                accumu72 = _mm256_fmsub_ps(k50, x2, accumu72);
+                accumu72 = _mm256_fmadd_ps(k50_neg, x2, accumu72);  // neg
                 accumu73 = _mm256_fmadd_ps(k40, x3, accumu73);
                 accumu74 = _mm256_fmadd_ps(k30, x4, accumu74);
-                accumu75 = _mm256_fmsub_ps(k20, x5, accumu75);
+                accumu75 = _mm256_fmadd_ps(k20_neg, x5, accumu75);  // neg
                 accumu76 = _mm256_fmadd_ps(k10, x6, accumu76);
                 accumu77 = _mm256_fmadd_ps(k00, x7, accumu77);
             }
@@ -721,9 +730,12 @@ void _clifford_linear_3d_forward_vectorized(const int B, const int I, const int 
                 accumulator6 += b6[o];
                 accumulator7 += b7[o];
             }
-            __m256 result0 = _mm256_set_ps(accumulator0, accumulator1, accumulator2, accumulator3,
-                                           accumulator4, accumulator5, accumulator6, accumulator7);
-            _mm256_storeu_ps(out + N * o, result0);
+            __m256 result0 = _mm256_set_ps(accumulator7, accumulator6, accumulator5, accumulator4,
+
+                                           accumulator3, accumulator2, accumulator1, accumulator0);
+            _mm256_storeu_ps(out + N * o,
+                             result0);  // ANG: personal test means this way is like 0.02x times
+                                        // faster compared to other writing.
             // out[N * o + 0] = accumulator0;
             // out[N * o + 1] = accumulator1;
             // out[N * o + 2] = accumulator2;
@@ -743,12 +755,12 @@ void _clifford_linear_3d_forward_vectorized(const int B, const int I, const int 
 void _clifford_linear_3d_forward(const int B, const int I, const int N, const int O,
                                  const float *x_ptr, const float *w_ptr, const float *g_ptr,
                                  const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
-    _clifford_linear_3d_forward_first_optimization(B, I, N, O, x_ptr, w_ptr, g_ptr, bias_ptr,
-                                                   kernel_ptr, out_ptr);
+    _clifford_linear_3d_forward_vectorized(B, I, N, O, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr,
+                                           out_ptr);
 }
 
 std::map<std::string, f_linear> map_clifford_linear_3d_forward = {
     {"baseline", _clifford_linear_3d_forward_baseline},
     {"first_optimization", _clifford_linear_3d_forward_first_optimization},
-    {"vectorized", _clifford_linear_3d_forward_vectorized},  // still bugged.
+    {"vectorized", _clifford_linear_3d_forward_vectorized},
 };
