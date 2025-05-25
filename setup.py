@@ -53,6 +53,7 @@ all_core = list(
 )
 all_core += list(str(core_sub) for core_sub in (base_dir / "core").iterdir() if core_sub.is_file())
 perf_file = list(str(file) for file in (base_dir / "perf").iterdir())
+perf_file = [file for file in perf_file if not file.endswith("main.cpp")]
 ext_module.append(
     CppExtension(
         name="cliffordlayers._backend._perf._benchmark",
