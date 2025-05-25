@@ -1120,15 +1120,15 @@ void _clifford_conv_1d_forward_unrolling_4b_associativity(
                         a0_b0_ci0 = x_ptr[a_b0_ci0_base_idx + 0];
                         a1_b0_ci0 = x_ptr[a_b0_ci0_base_idx + 1];
 
-                        a_b1_ci0_base_idx = a_b0_ci0_base_idx + x_stride_b;
+                        a_b1_ci0_base_idx = a_b0_ci0_base_idx + 1 * x_stride_b;
                         a0_b1_ci0 = x_ptr[a_b1_ci0_base_idx + 0];
                         a1_b1_ci0 = x_ptr[a_b1_ci0_base_idx + 1];
 
-                        a_b2_ci0_base_idx = a_b0_ci0_base_idx + x_stride_b;
+                        a_b2_ci0_base_idx = a_b0_ci0_base_idx + 2 * x_stride_b;
                         a0_b2_ci0 = x_ptr[a_b2_ci0_base_idx + 0];
                         a1_b2_ci0 = x_ptr[a_b2_ci0_base_idx + 1];
 
-                        a_b3_ci0_base_idx = a_b0_ci0_base_idx + x_stride_b;
+                        a_b3_ci0_base_idx = a_b0_ci0_base_idx + 3 * x_stride_b;
                         a0_b3_ci0 = x_ptr[a_b3_ci0_base_idx + 0];
                         a1_b3_ci0 = x_ptr[a_b3_ci0_base_idx + 1];
 
@@ -1182,7 +1182,7 @@ void _clifford_conv_1d_forward_unrolling_4b_associativity(
 
                 out_b3_base_idx = out_b0_base_idx + 3 * out_stride_b;
                 out_ptr[out_b3_base_idx + 0] = sum0_b3 + bias0;
-                out_ptr[out_b3_base_idx + 1] = sum1_b1 + bias1;
+                out_ptr[out_b3_base_idx + 1] = sum1_b3 + bias1;
             }
         }
     }
@@ -1591,9 +1591,9 @@ void _clifford_conv_1d_forward(const int B, const int CI, const int LI, const in
                                const int dilation, const int groups, const float *x_ptr,
                                const float *w_ptr, const float *g_ptr, const float *bias_ptr,
                                float *kernel_ptr, float *out_ptr) {
-    _clifford_conv_1d_forward_unrolling_8co(B, CI, LI, N, CO, LO, K, stride, padding, dilation,
-                                            groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr,
-                                            out_ptr);
+    _clifford_conv_1d_forward_unrolling_4b_associativity(B, CI, LI, N, CO, LO, K, stride, padding,
+                                                         dilation, groups, x_ptr, w_ptr, g_ptr,
+                                                         bias_ptr, kernel_ptr, out_ptr);
 }
 
 std::map<std::string, f_signature_clifford_conv_1d_forward> map_clifford_conv_1d_forward = {
