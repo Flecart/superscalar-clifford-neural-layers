@@ -3,8 +3,10 @@
 #include <cstring>
 #include <stdexcept>
 
+#ifndef NO_BINDS
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
+#endif
 
 void burnin_loop(int runs, std::function<void()> fun) {
     for (int run = 0; run < runs; run++) {
@@ -200,7 +202,7 @@ std::vector<std::string> list_function_version(std::string function) {
     }
 }
 
-
+#ifndef NO_BINDS
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
     m.def("benchmark_function", &benchmark_function,
           "Benchmarks a specific activation function version.");
@@ -212,3 +214,4 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
         .def_readwrite("flop", &BenchmarkResults::flop)
         .def_readwrite("bytes", &BenchmarkResults::bytes);
 }
+#endif
