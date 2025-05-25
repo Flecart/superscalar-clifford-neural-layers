@@ -104,6 +104,310 @@ void _clifford_linear_1d_forward_vectorized(const int B, const int I, const int 
                 accum3 = _mm256_fmadd_ps(k0, x_imag, accum3);
             }
 
+            accum0 = _mm256_hadd_ps(accum0, accum0);
+            accum1 = _mm256_hadd_ps(accum1, accum1);
+            accum2 = _mm256_hadd_ps(accum2, accum2);
+            accum3 = _mm256_hadd_ps(accum3, accum3);
+            float accum0_f = accum0[0] + accum0[1] + accum0[4] + accum0[5];
+            float accum1_f = accum1[0] + accum1[1] + accum1[4] + accum1[5];
+            float accum2_f = accum2[0] + accum2[1] + accum2[4] + accum2[5];
+            float accum3_f = accum3[0] + accum3[1] + accum3[4] + accum3[5];
+
+            /*
+            // THIS VERSION IS LIKE 0.7x SLOWER THAN THE ABOVE ONE on ANG.
+            // (the value is compared to baseline speedup.)
+
+            accum0 = _mm256_hadd_ps(accum0, accum0);
+            accum0 = _mm256_hadd_ps(accum0, accum0);
+            accum1 = _mm256_hadd_ps(accum1, accum1);
+            accum1 = _mm256_hadd_ps(accum1, accum1);
+            accum2 = _mm256_hadd_ps(accum2, accum2);
+            accum2 = _mm256_hadd_ps(accum2, accum2);
+            accum3 = _mm256_hadd_ps(accum3, accum3);
+            accum3 = _mm256_hadd_ps(accum3, accum3);
+            float accum0_f = accum0[0] + accum0[5];
+            float accum1_f = accum1[0] + accum1[5];
+            float accum2_f = accum2[0] + accum2[5];
+            float accum3_f = accum3[0] + accum3[5];
+            */
+
+            for (; i < I; i++) {
+                float k0 = w_ptr[0 * O * I + o * I + i];
+                float k1 = w_ptr[1 * O * I + o * I + i];
+
+                float x0 = x_ptr[N * I * b + i * N + 0];
+                float x1 = x_ptr[N * I * b + i * N + 1];
+
+                accum0_f += k0 * x0;
+                accum1_f += k1 * x1;
+
+                accum2_f += k1 * x0;
+                accum3_f += k0 * x1;
+            }
+
+            float accumulator0 = accum0_f + accum1_f * g0;  // real part
+            float accumulator1 = accum2_f + accum3_f;       // imaginary part
+
+            if (bias_ptr != nullptr) {
+                accumulator0 += bias_ptr[0 * O + o];
+                accumulator1 += bias_ptr[1 * O + o];
+            }
+
+            out_ptr[b * N * O + N * o + 0] = accumulator0;
+            out_ptr[b * N * O + N * o + 1] = accumulator1;
+        }
+    }
+#else
+    // Fallback to the baseline version if AVX2 is not available
+    _clifford_linear_1d_forward_first_optimization(B, I, N, O, x_ptr, w_ptr, g_ptr, bias_ptr,
+                                                   kernel_ptr, out_ptr);
+#endif
+}
+
+void _clifford_linear_1d_forward_vectorized_unroll_2b(const int B, const int I, const int N,
+                                                      const int O, const float *x_ptr,
+                                                      const float *w_ptr, const float *g_ptr,
+                                                      const float *bias_ptr, float *kernel_ptr,
+                                                      float *out_ptr) {
+#ifdef __x86_64__
+
+    // TODO: perhaps we should try to vectorize also writing to the output O
+    // but not sure what can be done in parallel...
+
+    // Vectorized version using AVX2 intrinsics
+    const float g0 = g_ptr[0];
+    const __m256 zero = _mm256_setzero_ps();
+    int b = 0;
+    for (; b < B; b += 2) {
+        for (int o = 0; o < O; o++) {
+            __m256 accum0 = zero;
+            __m256 accum1 = zero;
+            __m256 accum2 = zero;
+            __m256 accum3 = zero;
+
+            __m256 accum0_1 = zero;
+            __m256 accum1_1 = zero;
+            __m256 accum2_1 = zero;
+            __m256 accum3_1 = zero;
+
+            int i = 0;
+            for (; i < I - 7; i += 8) {
+                __m256 k0 = _mm256_loadu_ps(w_ptr + 0 * O * I + o * I + i);
+                __m256 k1 = _mm256_loadu_ps(w_ptr + 1 * O * I + o * I + i);
+
+                __m256 x0 = _mm256_loadu_ps(x_ptr + N * I * b + i * N);
+                __m256 x1 = _mm256_loadu_ps(x_ptr + N * I * b + i * N + 8);
+                __m256 x0_1 = _mm256_loadu_ps(x_ptr + N * I * (b + 1) + i * N);
+                __m256 x1_1 = _mm256_loadu_ps(x_ptr + N * I * (b + 1) + i * N + 8);
+
+                __m256 x_real_mixed = _mm256_shuffle_ps(
+                    x0, x1, _MM_SHUFFLE(2, 0, 2, 0));  // [x0[0], x0[2], x1[0], x1[2], x0[4], x0[6],
+                                                       // x1[4], x1[6]]  // interleaved
+                __m256 x_imag_mixed = _mm256_shuffle_ps(x0, x1, _MM_SHUFFLE(3, 1, 3, 1));
+                __m256d temp_re_pd = _mm256_castps_pd(x_real_mixed);
+                __m256d temp_im_pd = _mm256_castps_pd(x_imag_mixed);
+                __m256d real_pd =
+                    _mm256_permute4x64_pd(temp_re_pd, _MM_SHUFFLE(3, 1, 2, 0));  // 0xD8
+                __m256d imag_pd =
+                    _mm256_permute4x64_pd(temp_im_pd, _MM_SHUFFLE(3, 1, 2, 0));  // 0xD8
+                __m256 x_real = _mm256_castpd_ps(real_pd);
+                __m256 x_imag = _mm256_castpd_ps(imag_pd);
+
+                __m256 x_real_mixed_1 = _mm256_shuffle_ps(x0_1, x1_1, _MM_SHUFFLE(2, 0, 2, 0));
+                __m256 x_imag_mixed_1 = _mm256_shuffle_ps(x0_1, x1_1, _MM_SHUFFLE(3, 1, 3, 1));
+                __m256d temp_re_pd_1 = _mm256_castps_pd(x_real_mixed_1);
+                __m256d temp_im_pd_1 = _mm256_castps_pd(x_imag_mixed_1);
+                __m256d real_pd_1 =
+                    _mm256_permute4x64_pd(temp_re_pd_1, _MM_SHUFFLE(3, 1, 2, 0));  // 0xD8
+                __m256d imag_pd_1 =
+                    _mm256_permute4x64_pd(temp_im_pd_1, _MM_SHUFFLE(3, 1, 2, 0));  // 0xD8
+                __m256 x_real_1 = _mm256_castpd_ps(real_pd_1);
+                __m256 x_imag_1 = _mm256_castpd_ps(imag_pd_1);
+
+                accum0 = _mm256_fmadd_ps(k0, x_real, accum0);
+                accum1 = _mm256_fmadd_ps(k1, x_imag, accum1);
+                accum2 = _mm256_fmadd_ps(k1, x_real, accum2);
+                accum3 = _mm256_fmadd_ps(k0, x_imag, accum3);
+
+                accum0_1 = _mm256_fmadd_ps(k0, x_real_1, accum0_1);
+                accum1_1 = _mm256_fmadd_ps(k1, x_imag_1, accum1_1);
+                accum2_1 = _mm256_fmadd_ps(k1, x_real_1, accum2_1);
+                accum3_1 = _mm256_fmadd_ps(k0, x_imag_1, accum3_1);
+            }
+
+            accum0 = _mm256_hadd_ps(accum0, accum0);
+            accum1 = _mm256_hadd_ps(accum1, accum1);
+            accum2 = _mm256_hadd_ps(accum2, accum2);
+            accum3 = _mm256_hadd_ps(accum3, accum3);
+            float accum0_f = accum0[0] + accum0[1] + accum0[4] + accum0[5];
+            float accum1_f = accum1[0] + accum1[1] + accum1[4] + accum1[5];
+            float accum2_f = accum2[0] + accum2[1] + accum2[4] + accum2[5];
+            float accum3_f = accum3[0] + accum3[1] + accum3[4] + accum3[5];
+
+            accum0_1 = _mm256_hadd_ps(accum0_1, accum0_1);
+            accum1_1 = _mm256_hadd_ps(accum1_1, accum1_1);
+            accum2_1 = _mm256_hadd_ps(accum2_1, accum2_1);
+            accum3_1 = _mm256_hadd_ps(accum3_1, accum3_1);
+
+            float accum0_f_1 = accum0_1[0] + accum0_1[1] + accum0_1[4] + accum0_1[5];
+            float accum1_f_1 = accum1_1[0] + accum1_1[1] + accum1_1[4] + accum1_1[5];
+            float accum2_f_1 = accum2_1[0] + accum2_1[1] + accum2_1[4] + accum2_1[5];
+            float accum3_f_1 = accum3_1[0] + accum3_1[1] + accum3_1[4] + accum3_1[5];
+            for (; i < I; i++) {
+                float k0 = w_ptr[0 * O * I + o * I + i];
+                float k1 = w_ptr[1 * O * I + o * I + i];
+
+                float x0 = x_ptr[N * I * b + i * N + 0];
+                float x1 = x_ptr[N * I * b + i * N + 1];
+                float x0_1 = x_ptr[N * I * (b + 1) + i * N + 0];
+                float x1_1 = x_ptr[N * I * (b + 1) + i * N + 1];
+
+                accum0_f += k0 * x0;
+                accum1_f += k1 * x1;
+
+                accum2_f += k1 * x0;
+                accum3_f += k0 * x1;
+
+                accum0_f_1 += k0 * x0_1;
+                accum1_f_1 += k1 * x1_1;
+
+                accum2_f_1 += k1 * x0_1;
+                accum3_f_1 += k0 * x1_1;
+            }
+
+            float accumulator0 = accum0_f + accum1_f * g0;        // real part
+            float accumulator1 = accum2_f + accum3_f;             // imaginary part
+            float accumulator0_1 = accum0_f_1 + accum1_f_1 * g0;  // real part
+            float accumulator1_1 = accum2_f_1 + accum3_f_1;       // imaginary part
+
+            if (bias_ptr != nullptr) {
+                accumulator0 += bias_ptr[0 * O + o];
+                accumulator1 += bias_ptr[1 * O + o];
+                accumulator0_1 += bias_ptr[0 * O + o];
+                accumulator1_1 += bias_ptr[1 * O + o];
+            }
+
+            out_ptr[b * N * O + N * o + 0] = accumulator0;
+            out_ptr[b * N * O + N * o + 1] = accumulator1;
+            out_ptr[(b + 1) * N * O + N * o + 0] = accumulator0_1;
+            out_ptr[(b + 1) * N * O + N * o + 1] = accumulator1_1;
+        }
+    }
+    for (; b < B; b++) {
+        for (int o = 0; o < O; o++) {
+            __m256 accum0 = zero;
+            __m256 accum1 = zero;
+            __m256 accum2 = zero;
+            __m256 accum3 = zero;
+
+            int i = 0;
+            for (; i < I - 7; i += 8) {
+                __m256 k0 = _mm256_loadu_ps(w_ptr + 0 * O * I + o * I + i);
+                __m256 k1 = _mm256_loadu_ps(w_ptr + 1 * O * I + o * I + i);
+
+                __m256 x0 = _mm256_loadu_ps(x_ptr + N * I * b + i * N);
+                __m256 x1 = _mm256_loadu_ps(x_ptr + N * I * b + i * N + 8);
+
+                __m256 x_real_mixed = _mm256_shuffle_ps(
+                    x0, x1, _MM_SHUFFLE(2, 0, 2, 0));  // [x0[0], x0[2], x1[0], x1[2], x0[4], x0[6],
+                                                       // x1[4], x1[6]]  // interleaved
+                __m256 x_imag_mixed = _mm256_shuffle_ps(x0, x1, _MM_SHUFFLE(3, 1, 3, 1));
+                __m256d temp_re_pd = _mm256_castps_pd(x_real_mixed);
+                __m256d temp_im_pd = _mm256_castps_pd(x_imag_mixed);
+                __m256d real_pd =
+                    _mm256_permute4x64_pd(temp_re_pd, _MM_SHUFFLE(3, 1, 2, 0));  // 0xD8
+                __m256d imag_pd =
+                    _mm256_permute4x64_pd(temp_im_pd, _MM_SHUFFLE(3, 1, 2, 0));  // 0xD8
+                __m256 x_real = _mm256_castpd_ps(real_pd);
+                __m256 x_imag = _mm256_castpd_ps(imag_pd);
+
+                accum0 = _mm256_fmadd_ps(k0, x_real, accum0);
+                accum1 = _mm256_fmadd_ps(k1, x_imag, accum1);
+
+                accum2 = _mm256_fmadd_ps(k1, x_real, accum2);
+                accum3 = _mm256_fmadd_ps(k0, x_imag, accum3);
+            }
+
+            float accum0_f = accum0[0] + accum0[1] + accum0[2] + accum0[3] + accum0[4] + accum0[5] +
+                             accum0[6] + accum0[7];
+            float accum1_f = accum1[0] + accum1[1] + accum1[2] + accum1[3] + accum1[4] + accum1[5] +
+                             accum1[6] + accum1[7];
+            float accum2_f = accum2[0] + accum2[1] + accum2[2] + accum2[3] + accum2[4] + accum2[5] +
+                             accum2[6] + accum2[7];
+            float accum3_f = accum3[0] + accum3[1] + accum3[2] + accum3[3] + accum3[4] + accum3[5] +
+                             accum3[6] + accum3[7];
+
+            for (; i < I; i++) {
+                float k0 = w_ptr[0 * O * I + o * I + i];
+                float k1 = w_ptr[1 * O * I + o * I + i];
+
+                float x0 = x_ptr[N * I * b + i * N + 0];
+                float x1 = x_ptr[N * I * b + i * N + 1];
+
+                accum0_f += k0 * x0;
+                accum1_f += k1 * x1;
+
+                accum2_f += k1 * x0;
+                accum3_f += k0 * x1;
+            }
+
+            float accumulator0 = accum0_f + accum1_f * g0;  // real part
+            float accumulator1 = accum2_f + accum3_f;       // imaginary part
+
+            if (bias_ptr != nullptr) {
+                accumulator0 += bias_ptr[0 * O + o];
+                accumulator1 += bias_ptr[1 * O + o];
+            }
+
+            out_ptr[b * N * O + N * o + 0] = accumulator0;
+            out_ptr[b * N * O + N * o + 1] = accumulator1;
+        }
+    }
+#else
+    // Fallback to the baseline version if AVX2 is not available
+    _clifford_linear_1d_forward_first_optimization(B, I, N, O, x_ptr, w_ptr, g_ptr, bias_ptr,
+                                                   kernel_ptr, out_ptr);
+#endif
+}
+
+void _clifford_linear_1d_forward_vectorized_load(const int B, const int I, const int N, const int O,
+                                                 const float *x_ptr, const float *w_ptr,
+                                                 const float *g_ptr, const float *bias_ptr,
+                                                 float *kernel_ptr, float *out_ptr) {
+#ifdef __x86_64__
+
+    // TODO: perhaps we should try to vectorize also writing to the output O
+    // but not sure what can be done in parallel...
+
+    // Vectorized version using AVX2 intrinsics
+    const float g0 = g_ptr[0];
+    const __m256 zero = _mm256_setzero_ps();
+    for (int b = 0; b < B; b++) {
+        for (int o = 0; o < O; o++) {
+            __m256 accum0 = zero;
+            __m256 accum1 = zero;
+            __m256 accum2 = zero;
+            __m256 accum3 = zero;
+
+            int i = 0;
+            const float *x = x_ptr + N * I * b;
+            for (; i < I - 7; i += 8) {
+                __m256 k0 = _mm256_loadu_ps(w_ptr + 0 * O * I + o * I + i);
+                __m256 k1 = _mm256_loadu_ps(w_ptr + 1 * O * I + o * I + i);
+
+                __m256 x0 = _mm256_loadu_ps(x_ptr + N * I * b + i * N);
+                __m256 x1 = _mm256_loadu_ps(x_ptr + N * I * b + i * N + 8);
+
+                __m256 x_real = _mm256_set_ps(x[14], x[12], x[10], x[8], x[6], x[4], x[2], x[0]);
+                __m256 x_imag = _mm256_set_ps(x[15], x[13], x[11], x[9], x[7], x[5], x[3], x[1]);
+
+                accum0 = _mm256_fmadd_ps(k0, x_real, accum0);
+                accum1 = _mm256_fmadd_ps(k1, x_imag, accum1);
+
+                accum2 = _mm256_fmadd_ps(k1, x_real, accum2);
+                accum3 = _mm256_fmadd_ps(k0, x_imag, accum3);
+            }
+
             float accum0_f = accum0[0] + accum0[1] + accum0[2] + accum0[3] + accum0[4] + accum0[5] +
                              accum0[6] + accum0[7];
             float accum1_f = accum1[0] + accum1[1] + accum1[2] + accum1[3] + accum1[4] + accum1[5] +
@@ -788,8 +1092,8 @@ void _clifford_linear_1d_forward_unroll_o8(const int B, const int I, const int N
 void _clifford_linear_1d_forward(const int B, const int I, const int N /* = 2*/, const int O,
                                  const float *x_ptr, const float *w_ptr, const float *g_ptr,
                                  const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
-    _clifford_linear_1d_forward_vectorized(B, I, N, O, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr,
-                                           out_ptr);
+    _clifford_linear_1d_forward_vectorized_unroll_2b(B, I, N, O, x_ptr, w_ptr, g_ptr, bias_ptr,
+                                                     kernel_ptr, out_ptr);
 }
 
 std::map<std::string, f_linear> map_clifford_linear_1d_forward = {
@@ -800,4 +1104,10 @@ std::map<std::string, f_linear> map_clifford_linear_1d_forward = {
     // {"unroll_o2_i2", _clifford_linear_1d_forward_unroll_o2_i2},
     // {"unroll_o8", _clifford_linear_1d_forward_unroll_o8},
     // {"unroll_o4_i2", _clifford_linear_1d_forward_unroll_o4_i2},
-    {"first_vectorization", _clifford_linear_1d_forward_vectorized}};
+    {"first_vectorization", _clifford_linear_1d_forward_vectorized},
+    {"vectorized_unroll_2b", _clifford_linear_1d_forward_vectorized_unroll_2b},
+    {"vectorized_load",
+     _clifford_linear_1d_forward_vectorized_load},  // this load is like 3x (to baseline e.g. 21x
+                                                    // instead of 24x) slower to first vec on ANG
+                                                    // pc.
+};

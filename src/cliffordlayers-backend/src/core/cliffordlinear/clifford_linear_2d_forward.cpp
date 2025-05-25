@@ -102,6 +102,223 @@ void _clifford_linear_2d_forward_first_optimization(const int B, const int I, co
     }
 }
 
+void _clifford_linear_2d_forward_2b(const int B, const int I, const int N, const int O,
+                                    const float *x_ptr, const float *w_ptr, const float *g_ptr,
+                                    const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
+    // const int N = 4; n_blades
+    int b = 0;
+    float g0 = g_ptr[0];
+    float g1 = g_ptr[1];
+    float g01 = g0 * g1;
+    const float *w0 = w_ptr + 0 * O * I;
+    const float *w1 = w_ptr + 1 * O * I;
+    const float *w2 = w_ptr + 2 * O * I;
+    const float *w3 = w_ptr + 3 * O * I;
+    for (; b < B - 1; b += 2) {
+        for (int o = 0; o < O; o++) {
+            float accumu0 = 0.0f;
+            float accumu1 = 0.0f;
+            float accumu2 = 0.0f;
+            float accumu3 = 0.0f;
+
+            float accumu4 = 0.0f;
+            float accumu5 = 0.0f;
+            float accumu6 = 0.0f;
+            float accumu7 = 0.0f;
+
+            float accumu8 = 0.0f;
+            float accumu9 = 0.0f;
+            float accumu10 = 0.0f;
+            float accumu11 = 0.0f;
+
+            float accumu12 = 0.0f;
+            float accumu13 = 0.0f;
+            float accumu14 = 0.0f;
+            float accumu15 = 0.0f;
+
+            float accumu0_1 = 0.0f;
+            float accumu1_1 = 0.0f;
+            float accumu2_1 = 0.0f;
+            float accumu3_1 = 0.0f;
+
+            float accumu4_1 = 0.0f;
+            float accumu5_1 = 0.0f;
+            float accumu6_1 = 0.0f;
+            float accumu7_1 = 0.0f;
+
+            float accumu8_1 = 0.0f;
+            float accumu9_1 = 0.0f;
+            float accumu10_1 = 0.0f;
+            float accumu11_1 = 0.0f;
+
+            float accumu12_1 = 0.0f;
+            float accumu13_1 = 0.0f;
+            float accumu14_1 = 0.0f;
+            float accumu15_1 = 0.0f;
+
+            const float *x = x_ptr + b * N * I;
+            const float *xx = x_ptr + (b + 1) * N * I;
+            for (int i = 0; i < I; i++) {
+                float k0 = w0[o * I + i];
+                float k4 = w1[o * I + i];
+                float k8 = w2[o * I + i];
+                float k12 = w3[o * I + i];
+
+                float x0 = x[i * N + 0];
+                float x1 = x[i * N + 1];
+                float x2 = x[i * N + 2];
+                float x3 = x[i * N + 3];
+
+                float x0_1 = xx[i * N + 0];
+                float x1_1 = xx[i * N + 1];
+                float x2_1 = xx[i * N + 2];
+                float x3_1 = xx[i * N + 3];
+
+                accumu0 += k0 * x0;
+                accumu1 += k4 * x1;
+                accumu2 += k8 * x2;
+                accumu3 += k12 * x3;
+
+                accumu4 += k4 * x0;
+                accumu5 += k0 * x1;
+                accumu6 += k12 * x2;
+                accumu7 += k8 * x3;
+
+                accumu8 += k8 * x0;
+                accumu9 += k12 * x1;
+                accumu10 += k0 * x2;
+                accumu11 += k4 * x3;
+
+                accumu12 += k12 * x0;
+                accumu13 += k8 * x1;
+                accumu14 += k4 * x2;
+                accumu15 += k0 * x3;
+
+                accumu0_1 += k0 * x0_1;
+                accumu1_1 += k4 * x1_1;
+                accumu2_1 += k8 * x2_1;
+                accumu3_1 += k12 * x3_1;
+
+                accumu4_1 += k4 * x0_1;
+                accumu5_1 += k0 * x1_1;
+                accumu6_1 += k12 * x2_1;
+                accumu7_1 += k8 * x3_1;
+
+                accumu8_1 += k8 * x0_1;
+                accumu9_1 += k12 * x1_1;
+                accumu10_1 += k0 * x2_1;
+                accumu11_1 += k4 * x3_1;
+
+                accumu12_1 += k12 * x0_1;
+                accumu13_1 += k8 * x1_1;
+                accumu14_1 += k4 * x2_1;
+                accumu15_1 += k0 * x3_1;
+            }
+
+            float accumulator0 = accumu0 + accumu1 * g0 + accumu2 * g1 - accumu3 * g01;
+            float accumulator1 = accumu4 + accumu5 - accumu6 * g1 + accumu7 * g1;
+            float accumulator2 = accumu8 + accumu9 * g0 + accumu10 - accumu11 * g0;
+            float accumulator3 = accumu12 + accumu13 - accumu14 + accumu15;
+
+            float accumulator0_1 = accumu0_1 + accumu1_1 * g0 + accumu2_1 * g1 - accumu3_1 * g01;
+            float accumulator1_1 = accumu4_1 + accumu5_1 - accumu6_1 * g1 + accumu7_1 * g1;
+            float accumulator2_1 = accumu8_1 + accumu9_1 * g0 + accumu10_1 - accumu11_1 * g0;
+            float accumulator3_1 = accumu12_1 + accumu13_1 - accumu14_1 + accumu15_1;
+
+            if (bias_ptr != nullptr) {
+                accumulator0 += bias_ptr[0 * O + o];
+                accumulator1 += bias_ptr[1 * O + o];
+                accumulator2 += bias_ptr[2 * O + o];
+                accumulator3 += bias_ptr[3 * O + o];
+
+                accumulator0_1 += bias_ptr[0 * O + o];
+                accumulator1_1 += bias_ptr[1 * O + o];
+                accumulator2_1 += bias_ptr[2 * O + o];
+                accumulator3_1 += bias_ptr[3 * O + o];
+            }
+            out_ptr[b * N * O + N * o + 0] = accumulator0;
+            out_ptr[b * N * O + N * o + 1] = accumulator1;
+            out_ptr[b * N * O + N * o + 2] = accumulator2;
+            out_ptr[b * N * O + N * o + 3] = accumulator3;
+            out_ptr[(b + 1) * N * O + N * o + 0] = accumulator0_1;
+            out_ptr[(b + 1) * N * O + N * o + 1] = accumulator1_1;
+            out_ptr[(b + 1) * N * O + N * o + 2] = accumulator2_1;
+            out_ptr[(b + 1) * N * O + N * o + 3] = accumulator3_1;
+        }
+    }
+    for (; b < B; b++) {
+        float *out = out_ptr + b * N * O;
+        for (int o = 0; o < O; o++) {
+            float accumu0 = 0.0f;
+            float accumu1 = 0.0f;
+            float accumu2 = 0.0f;
+            float accumu3 = 0.0f;
+
+            float accumu4 = 0.0f;
+            float accumu5 = 0.0f;
+            float accumu6 = 0.0f;
+            float accumu7 = 0.0f;
+
+            float accumu8 = 0.0f;
+            float accumu9 = 0.0f;
+            float accumu10 = 0.0f;
+            float accumu11 = 0.0f;
+
+            float accumu12 = 0.0f;
+            float accumu13 = 0.0f;
+            float accumu14 = 0.0f;
+            float accumu15 = 0.0f;
+
+            const float *x = x_ptr + b * N * I;
+            for (int i = 0; i < I; i++) {
+                float k0 = w0[o * I + i];
+                float k4 = w1[o * I + i];
+                float k8 = w2[o * I + i];
+                float k12 = w3[o * I + i];
+
+                float x0 = x[i * N + 0];
+                float x1 = x[i * N + 1];
+                float x2 = x[i * N + 2];
+                float x3 = x[i * N + 3];
+
+                accumu0 += k0 * x0;
+                accumu1 += k4 * x1;
+                accumu2 += k8 * x2;
+                accumu3 += k12 * x3;
+
+                accumu4 += k4 * x0;
+                accumu5 += k0 * x1;
+                accumu6 += k12 * x2;
+                accumu7 += k8 * x3;
+
+                accumu8 += k8 * x0;
+                accumu9 += k12 * x1;
+                accumu10 += k0 * x2;
+                accumu11 += k4 * x3;
+
+                accumu12 += k12 * x0;
+                accumu13 += k8 * x1;
+                accumu14 += k4 * x2;
+                accumu15 += k0 * x3;
+            }
+            float accumulator0 = accumu0 + accumu1 * g0 + accumu2 * g1 - accumu3 * g01;
+            float accumulator1 = accumu4 + accumu5 - accumu6 * g1 + accumu7 * g1;
+            float accumulator2 = accumu8 + accumu9 * g0 + accumu10 - accumu11 * g0;
+            float accumulator3 = accumu12 + accumu13 - accumu14 + accumu15;
+            if (bias_ptr != nullptr) {
+                accumulator0 += bias_ptr[0 * O + o];
+                accumulator1 += bias_ptr[1 * O + o];
+                accumulator2 += bias_ptr[2 * O + o];
+                accumulator3 += bias_ptr[3 * O + o];
+            }
+            out[N * o + 0] = accumulator0;
+            out[N * o + 1] = accumulator1;
+            out[N * o + 2] = accumulator2;
+            out[N * o + 3] = accumulator3;
+        }
+    }
+}
+
 void _clifford_linear_2d_forward_vectorized(const int B, const int I, const int N, const int O,
                                             const float *x_ptr, const float *w_ptr,
                                             const float *g_ptr, const float *bias_ptr,
@@ -210,38 +427,55 @@ void _clifford_linear_2d_forward_vectorized(const int B, const int I, const int 
                 accumu15 = _mm256_fmadd_ps(k0, x3, accumu15);
             }
 
-            float accumu0_f = accumu0[0] + accumu0[1] + accumu0[2] + accumu0[3] + accumu0[4] +
-                              accumu0[5] + accumu0[6] + accumu0[7];
-            float accumu1_f = accumu1[0] + accumu1[1] + accumu1[2] + accumu1[3] + accumu1[4] +
-                              accumu1[5] + accumu1[6] + accumu1[7];
-            float accumu2_f = accumu2[0] + accumu2[1] + accumu2[2] + accumu2[3] + accumu2[4] +
-                              accumu2[5] + accumu2[6] + accumu2[7];
-            float accumu3_f = accumu3[0] + accumu3[1] + accumu3[2] + accumu3[3] + accumu3[4] +
-                              accumu3[5] + accumu3[6] + accumu3[7];
-            float accumu4_f = accumu4[0] + accumu4[1] + accumu4[2] + accumu4[3] + accumu4[4] +
-                              accumu4[5] + accumu4[6] + accumu4[7];
-            float accumu5_f = accumu5[0] + accumu5[1] + accumu5[2] + accumu5[3] + accumu5[4] +
-                              accumu5[5] + accumu5[6] + accumu5[7];
-            float accumu6_f = accumu6[0] + accumu6[1] + accumu6[2] + accumu6[3] + accumu6[4] +
-                              accumu6[5] + accumu6[6] + accumu6[7];
-            float accumu7_f = accumu7[0] + accumu7[1] + accumu7[2] + accumu7[3] + accumu7[4] +
-                              accumu7[5] + accumu7[6] + accumu7[7];
-            float accumu8_f = accumu8[0] + accumu8[1] + accumu8[2] + accumu8[3] + accumu8[4] +
-                              accumu8[5] + accumu8[6] + accumu8[7];
-            float accumu9_f = accumu9[0] + accumu9[1] + accumu9[2] + accumu9[3] + accumu9[4] +
-                              accumu9[5] + accumu9[6] + accumu9[7];
-            float accumu10_f = accumu10[0] + accumu10[1] + accumu10[2] + accumu10[3] + accumu10[4] +
-                               accumu10[5] + accumu10[6] + accumu10[7];
-            float accumu11_f = accumu11[0] + accumu11[1] + accumu11[2] + accumu11[3] + accumu11[4] +
-                               accumu11[5] + accumu11[6] + accumu11[7];
-            float accumu12_f = accumu12[0] + accumu12[1] + accumu12[2] + accumu12[3] + accumu12[4] +
-                               accumu12[5] + accumu12[6] + accumu12[7];
-            float accumu13_f = accumu13[0] + accumu13[1] + accumu13[2] + accumu13[3] + accumu13[4] +
-                               accumu13[5] + accumu13[6] + accumu13[7];
-            float accumu14_f = accumu14[0] + accumu14[1] + accumu14[2] + accumu14[3] + accumu14[4] +
-                               accumu14[5] + accumu14[6] + accumu14[7];
-            float accumu15_f = accumu15[0] + accumu15[1] + accumu15[2] + accumu15[3] + accumu15[4] +
-                               accumu15[5] + accumu15[6] + accumu15[7];
+            accumu0 = _mm256_hadd_ps(accumu0, accumu0);
+            accumu0 = _mm256_hadd_ps(accumu0, accumu0);
+            accumu1 = _mm256_hadd_ps(accumu1, accumu1);
+            accumu1 = _mm256_hadd_ps(accumu1, accumu1);
+            accumu2 = _mm256_hadd_ps(accumu2, accumu2);
+            accumu2 = _mm256_hadd_ps(accumu2, accumu2);
+            accumu3 = _mm256_hadd_ps(accumu3, accumu3);
+            accumu3 = _mm256_hadd_ps(accumu3, accumu3);
+            accumu4 = _mm256_hadd_ps(accumu4, accumu4);
+            accumu4 = _mm256_hadd_ps(accumu4, accumu4);
+            accumu5 = _mm256_hadd_ps(accumu5, accumu5);
+            accumu5 = _mm256_hadd_ps(accumu5, accumu5);
+            accumu6 = _mm256_hadd_ps(accumu6, accumu6);
+            accumu6 = _mm256_hadd_ps(accumu6, accumu6);
+            accumu7 = _mm256_hadd_ps(accumu7, accumu7);
+            accumu7 = _mm256_hadd_ps(accumu7, accumu7);
+            accumu8 = _mm256_hadd_ps(accumu8, accumu8);
+            accumu8 = _mm256_hadd_ps(accumu8, accumu8);
+            accumu9 = _mm256_hadd_ps(accumu9, accumu9);
+            accumu9 = _mm256_hadd_ps(accumu9, accumu9);
+            accumu10 = _mm256_hadd_ps(accumu10, accumu10);
+            accumu10 = _mm256_hadd_ps(accumu10, accumu10);
+            accumu11 = _mm256_hadd_ps(accumu11, accumu11);
+            accumu11 = _mm256_hadd_ps(accumu11, accumu11);
+            accumu12 = _mm256_hadd_ps(accumu12, accumu12);
+            accumu12 = _mm256_hadd_ps(accumu12, accumu12);
+            accumu13 = _mm256_hadd_ps(accumu13, accumu13);
+            accumu13 = _mm256_hadd_ps(accumu13, accumu13);
+            accumu14 = _mm256_hadd_ps(accumu14, accumu14);
+            accumu14 = _mm256_hadd_ps(accumu14, accumu14);
+            accumu15 = _mm256_hadd_ps(accumu15, accumu15);
+            accumu15 = _mm256_hadd_ps(accumu15, accumu15);
+
+            float accumu0_f = accumu0[0] + accumu0[4];
+            float accumu1_f = accumu1[0] + accumu1[4];
+            float accumu2_f = accumu2[0] + accumu2[4];
+            float accumu3_f = accumu3[0] + accumu3[4];
+            float accumu4_f = accumu4[0] + accumu4[4];
+            float accumu5_f = accumu5[0] + accumu5[4];
+            float accumu6_f = accumu6[0] + accumu6[4];
+            float accumu7_f = accumu7[0] + accumu7[4];
+            float accumu8_f = accumu8[0] + accumu8[4];
+            float accumu9_f = accumu9[0] + accumu9[4];
+            float accumu10_f = accumu10[0] + accumu10[4];
+            float accumu11_f = accumu11[0] + accumu11[4];
+            float accumu12_f = accumu12[0] + accumu12[4];
+            float accumu13_f = accumu13[0] + accumu13[4];
+            float accumu14_f = accumu14[0] + accumu14[4];
+            float accumu15_f = accumu15[0] + accumu15[4];
 
             for (; i < I; i++) {
                 float k0 = w0[o * I + i];
@@ -307,5 +541,6 @@ void _clifford_linear_2d_forward(const int B, const int I, const int N, const in
 std::map<std::string, f_linear> map_clifford_linear_2d_forward = {
     {"baseline", _clifford_linear_2d_forward_baseline},
     {"first_optimization", _clifford_linear_2d_forward_first_optimization},
+    {"unrolling_2b", _clifford_linear_2d_forward_2b},
     {"vectorized", _clifford_linear_2d_forward_vectorized},
 };
