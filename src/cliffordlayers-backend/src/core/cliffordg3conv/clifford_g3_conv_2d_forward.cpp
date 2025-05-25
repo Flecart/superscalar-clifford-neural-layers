@@ -492,7 +492,7 @@ void _clifford_g3_conv_2d_vectorized(const int B, const int CI, const int LI1, c
                             int k2 = k2_min;
                             for (; k2 <= k2_max - 7; k2 += 8) {
                                 // gather input values into arrays & registers
-                                float x0_arr[8], x1_arr[8], x2_arr[8];
+                                alignas(32) float x0_arr[8], x1_arr[8], x2_arr[8];
                                 int read_x_idx =
                                     b * CI * LI12N + ci * LI12N + li1 * LI2 * N + base2 * N;
                                 for (int n = 0; n < 8; ++n) {
