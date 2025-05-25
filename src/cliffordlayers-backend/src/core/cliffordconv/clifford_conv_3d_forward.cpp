@@ -1576,7 +1576,7 @@ void _clifford_conv_3d_forward_unrolling_2b_associativity(
     }
 }
 
-void _clifford_conv_3d_forward_vector_temp(
+void _clifford_conv_3d_forward_vector(
     const int b, const int ci, const int li1, const int li2, const int li3, const int n,
     const int co, const int lo1, const int lo2, const int lo3, const int k1, const int k2,
     const int k3, const int stride1, const int stride2, const int stride3, const int padding1,
@@ -1634,6 +1634,8 @@ return  _clifford_conv_3d_forward_unrolling_2b_associativity(B, CI, LI, N, CO, L
         static const __m256i perm_indices_b6 = _mm256_setr_epi32(6, 7, 3, 2, 5, 4, 0, 1);
         static const __m256i perm_indices_b7 = _mm256_setr_epi32(7, 6, 5, 4, 3, 2, 1, 0);
 
+        __m256i indices = _mm256_setr_epi32(0, 1, 2, 3, 4, 5, 6, 7);
+
         int k1_start, k1_end, k2_start, k2_end, k3_start, k3_end;
         int li1_idx, li2_idx, li3_idx;
 
@@ -1646,16 +1648,8 @@ return  _clifford_conv_3d_forward_unrolling_2b_associativity(B, CI, LI, N, CO, L
             for (int co_idx = 0; co_idx < co; co_idx++) {
                 __m256 init_sum0 = _mm256_setzero_ps();
                 if (bias_ptr != nullptr) {
-                    init_sum0 = _mm256_setr_ps(
-                        bias_ptr[0 * bias_stride_n + co_idx],
-                        bias_ptr[1 * bias_stride_n + co_idx],
-                        bias_ptr[2 * bias_stride_n + co_idx],
-                        bias_ptr[3 * bias_stride_n + co_idx],
-                        bias_ptr[4 * bias_stride_n + co_idx],
-                        bias_ptr[5 * bias_stride_n + co_idx],
-                        bias_ptr[6 * bias_stride_n + co_idx],
-                        bias_ptr[7 * bias_stride_n + co_idx]
-                    );
+                    __m256i element_offsets = _mm256_mullo_epi32(indices, _mm256_set1_epi32(bias_stride_n));
+                    init_sum0 = _mm256_i32gather_ps(bias_ptr + co_idx, element_offsets, 4);
                 }
                 for (int lo1_idx = 0; lo1_idx < lo1; lo1_idx++) {
                     for (int lo2_idx = 0; lo2_idx < lo2; lo2_idx++) {
@@ -1769,196 +1763,6 @@ return  _clifford_conv_3d_forward_unrolling_2b_associativity(B, CI, LI, N, CO, L
 #endif
 }
 
-void _clifford_conv_3d_forward_vector(
-    const int b, const int ci, const int li1, const int li2, const int li3, const int n,
-    const int co, const int lo1, const int lo2, const int lo3, const int k1, const int k2,
-    const int k3, const int stride1, const int stride2, const int stride3, const int padding1,
-    const int padding2, const int padding3, const int dilation1, const int dilation2,
-    const int dilation3, const int groups, const float *x_ptr, const float *w_ptr,
-    const float *g_ptr, const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
-
-#ifndef __x86_64__
-return  _clifford_conv_3d_forward_unrolling_2b_associativity(B, CI, LI, N, CO, LO, K, stride, padding, dilation,
-                                        groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr,
-                                        out_ptr);
-#else
-    const int x_stride_li3 = n;
-    const int x_stride_li2 = n * li3;
-    const int x_stride_li1 = n * li3 * li2;
-    const int x_stride_ci = n * li3 * li2 * li1;
-    const int x_stride_b = n * li3 * li2 * li1 * ci;
-
-    const int w_stride_k2 = k3;
-    const int w_stride_k1 = k3 * k2;
-    const int w_stride_ci = k3 * k2 * k1;
-    const int w_stride_co = k3 * k2 * k1 * ci;
-    const int w_stride_n = k3 * k2 * k1 * ci * co;
-
-    const int bias_stride_n = co;
-
-    const int out_stride_lo3 = n;
-    const int out_stride_lo2 = n * lo3;
-    const int out_stride_lo1 = n * lo3 * lo2;
-    const int out_stride_co = n * lo3 * lo2 * lo1;
-    const int out_stride_b = n * lo3 * lo2 * lo1 * co;
-
-    const float g1 = g_ptr[0];
-    const float g2 = g_ptr[1];
-    const float g3 = g_ptr[2];
-    const float g12 = g1 * g2;
-    const float g13 = g1 * g3;
-    const float g23 = g2 * g3;
-    const float g123 = g1 * g2 * g3;
-    __m256 m_1 = _mm256_setr_ps( g1,1, g1, g1,1,1, g1,1);
-    __m256 m_2 = _mm256_setr_ps( g2,- g2,1, g2,-1,- g2,1,-1);
-    __m256 m_3 = _mm256_setr_ps( g3,- g3,- g3,1, g3,-1,-1,1);
-    __m256 m_4 = _mm256_setr_ps(-g12,g2,-g1,-g12,1, g2,- g1,1);
-    __m256 m_5 = _mm256_setr_ps(- g13, g3, g13,- g1,- g3,1, g1,-1);
-    __m256 m_6 = _mm256_setr_ps(- g23,- g23, g3,- g2, g3,- g2,1,1);
-    __m256 m_7 = _mm256_setr_ps(-g123,-g23,g13,-g12, g3,- g2, g1,1);
-
-
-
-    int k1_start, k1_end, k2_start, k2_end, k3_start, k3_end;
-    int li1_idx, li2_idx, li3_idx;
-
-    int a_b0_base_idx, a_b1_base_idx;
-    int b_base_idx;
-    int out_b0_base_idx, out_b1_base_idx;
-
-    int b_idx = 0;
-    for (; b_idx < b; b_idx++) {
-        for (int co_idx = 0; co_idx < co; co_idx++) {
-            __m256 init_sum0 = _mm256_setzero_ps();
-            if (bias_ptr != nullptr) {
-                init_sum0 = _mm256_setr_ps(
-                    bias_ptr[0 * bias_stride_n + co_idx],
-                    bias_ptr[1 * bias_stride_n + co_idx],
-                    bias_ptr[2 * bias_stride_n + co_idx],
-                    bias_ptr[3 * bias_stride_n + co_idx],
-                    bias_ptr[4 * bias_stride_n + co_idx],
-                    bias_ptr[5 * bias_stride_n + co_idx],
-                    bias_ptr[6 * bias_stride_n + co_idx],
-                    bias_ptr[7 * bias_stride_n + co_idx]
-                );
-            }
-            for (int lo1_idx = 0; lo1_idx < lo1; lo1_idx++) {
-                for (int lo2_idx = 0; lo2_idx < lo2; lo2_idx++) {
-                    for (int lo3_idx = 0; lo3_idx < lo3; lo3_idx++) {
-
-                        __m256 sum_0 = init_sum0;
-                        __m256 sum_1 = _mm256_setzero_ps();
-                        __m256 sum_2 = _mm256_setzero_ps();
-                        __m256 sum_3 = _mm256_setzero_ps();
-                        __m256 sum_4 = _mm256_setzero_ps();
-                        __m256 sum_5 = _mm256_setzero_ps();
-                        __m256 sum_6 = _mm256_setzero_ps();
-                        __m256 sum_7 = _mm256_setzero_ps();
-                        k1_start =
-                            std::max(0, (padding1 - lo1_idx * stride1 + dilation1 - 1) / dilation1);
-                        k1_end = std::min(
-                            k1, (li1 + padding1 - lo1_idx * stride1 + dilation1 - 1) / dilation1);
-                        k2_start =
-                            std::max(0, (padding2 - lo2_idx * stride2 + dilation2 - 1) / dilation2);
-                        k2_end = std::min(
-                            k2, (li2 + padding2 - lo2_idx * stride2 + dilation2 - 1) / dilation2);
-                        k3_start =
-                            std::max(0, (padding3 - lo3_idx * stride3 + dilation3 - 1) / dilation3);
-                        k3_end = std::min(
-                            k3, (li3 + padding3 - lo3_idx * stride3 + dilation3 - 1) / dilation3);
-                        for (int ci_idx = 0; ci_idx < ci; ci_idx++) {
-                            for (int k1_idx = k1_start; k1_idx < k1_end; k1_idx++) {
-                                li1_idx = lo1_idx * stride1 + k1_idx * dilation1 - padding1;
-                                for (int k2_idx = k2_start; k2_idx < k2_end; k2_idx++) {
-                                    li2_idx = lo2_idx * stride2 + k2_idx * dilation2 - padding2;
-                                    for (int k3_idx = k3_start; k3_idx < k3_end; k3_idx++) {
-                                        li3_idx = lo3_idx * stride3 + k3_idx * dilation3 - padding3;
-                                        a_b0_base_idx = b_idx * x_stride_b + ci_idx * x_stride_ci +
-                                                        li1_idx * x_stride_li1 +
-                                                        li2_idx * x_stride_li2 +
-                                                        li3_idx * x_stride_li3;
-                                        __m256 loaded_values = _mm256_load_ps(x_ptr + a_b0_base_idx);
-
-                                       b_base_idx = co_idx * w_stride_co + ci_idx * w_stride_ci +
-                                                    k1_idx * w_stride_k1 + k2_idx * w_stride_k2 +
-                                                    k3_idx;
-
-                                       __m256i indices = _mm256_setr_epi32(0, 1, 2, 3, 4, 5, 6, 7);
-                                       __m256i element_offsets = _mm256_mullo_epi32(indices, _mm256_set1_epi32(w_stride_n));
-                                       __m256 loaded_values_b = _mm256_i32gather_ps(w_ptr + b_base_idx, element_offsets, 4);
-
-
-                                       alignas(32) float a_arr[8]; // Ensure 32-byte alignment for __m256
-                                       _mm256_store_ps(a_arr, loaded_values);
-                                       alignas(32) float b_arr[8]; // Ensure 32-byte alignment for __m256
-                                       _mm256_store_ps(b_arr, loaded_values_b );
-
-
-                                       __m256 a_0 = _mm256_set1_ps(a_arr[0]);
-                                       __m256 b_0 = _mm256_setr_ps(b_arr[0],b_arr[1],b_arr[2],b_arr[3],b_arr[4],b_arr[5],b_arr[6],b_arr[7]);
-                                       sum_0 = _mm256_fmadd_ps(b_0,a_0,sum_0);
-
-                                       __m256 a_1 = _mm256_set1_ps(a_arr[1]);
-                                       __m256 b_1 = _mm256_setr_ps(b_arr[1],b_arr[0],b_arr[4],b_arr[5],b_arr[2],b_arr[3],b_arr[7],b_arr[6]);
-                                       sum_1 = _mm256_fmadd_ps(b_1,a_1,sum_1);
-
-                                       __m256 a_2 = _mm256_set1_ps(a_arr[2]);
-                                       __m256 b_2 = _mm256_setr_ps(b_arr[2],b_arr[4],b_arr[0],b_arr[6],b_arr[1],b_arr[7],b_arr[3],b_arr[5]);
-                                       sum_2 = _mm256_fmadd_ps(b_2,a_2,sum_2);
-
-                                       __m256 a_3 = _mm256_set1_ps(a_arr[3]);
-                                       __m256 b_3 = _mm256_setr_ps(b_arr[3],b_arr[5],b_arr[6],b_arr[0],b_arr[7],b_arr[1],b_arr[2],b_arr[4]);
-                                       sum_3 = _mm256_fmadd_ps(b_3,a_3,sum_3);
-
-                                       __m256 a_4 = _mm256_set1_ps(a_arr[4]);
-                                       __m256 b_4 = _mm256_setr_ps(b_arr[4],b_arr[2],b_arr[1],b_arr[7],b_arr[0],b_arr[6],b_arr[5],b_arr[3]);
-                                       sum_4 = _mm256_fmadd_ps(b_4,a_4,sum_4);
-
-                                       __m256 a_5 = _mm256_set1_ps(a_arr[5]);
-                                       __m256 b_5 = _mm256_setr_ps(b_arr[5],b_arr[3],b_arr[7],b_arr[1],b_arr[6],b_arr[0],b_arr[4],b_arr[2]);
-                                       sum_5 = _mm256_fmadd_ps(b_5,a_5,sum_5);
-
-                                       __m256 a_6 = _mm256_set1_ps(a_arr[6]);
-                                       __m256 b_6 = _mm256_setr_ps(b_arr[6],b_arr[7],b_arr[3],b_arr[2],b_arr[5],b_arr[4],b_arr[0],b_arr[1]);
-                                       sum_6 = _mm256_fmadd_ps(b_6,a_6,sum_6);
-
-                                       __m256 a_7 = _mm256_set1_ps(a_arr[7]);
-                                       __m256 b_7 = _mm256_setr_ps(b_arr[7],b_arr[6],b_arr[5],b_arr[4],b_arr[3],b_arr[2],b_arr[1],b_arr[0]);
-                                       sum_7 = _mm256_fmadd_ps(b_7,a_7,sum_7);
-                                    }
-                                }
-                            }
-                        }
-                        sum_1 = _mm256_mul_ps(sum_1,m_1);
-                        sum_2 = _mm256_mul_ps(sum_2,m_2);
-                        sum_3 = _mm256_mul_ps(sum_3,m_3);
-                        sum_4 = _mm256_mul_ps(sum_4,m_4);
-                        sum_5 = _mm256_mul_ps(sum_5,m_5);
-                        sum_6 = _mm256_mul_ps(sum_6,m_6);
-                        sum_7 = _mm256_mul_ps(sum_7,m_7);
-
-                        sum_0 = _mm256_add_ps(sum_0,sum_1);
-                        sum_2 = _mm256_add_ps(sum_2,sum_3);
-                        sum_4 = _mm256_add_ps(sum_4,sum_5);
-                        sum_6 = _mm256_add_ps(sum_6,sum_7);
-
-                        sum_0 = _mm256_add_ps(sum_0,sum_2);
-                        sum_4 = _mm256_add_ps(sum_4,sum_6);
-                        sum_0 = _mm256_add_ps(sum_0,sum_4);
-
-
-                        out_b0_base_idx = b_idx * out_stride_b + co_idx * out_stride_co +
-                                          lo1_idx * out_stride_lo1 + lo2_idx * out_stride_lo2 +
-                                          lo3_idx * out_stride_lo3;
-
-                        _mm256_store_ps(&out_ptr[out_b0_base_idx], sum_0);
-                    }
-                }
-            }
-        }
-    }
-#endif
-}
 
 
 
@@ -2127,7 +1931,7 @@ void _clifford_conv_3d_forward(const int B, const int CI, const int LI1, const i
                                const int dilation3, const int groups, const float *x_ptr,
                                const float *w_ptr, const float *g_ptr, const float *bias_ptr,
                                float *kernel_ptr, float *out_ptr) {
- _clifford_conv_3d_forward_vector_temp(
+ _clifford_conv_3d_forward_vector(
         B, CI, LI1, LI2, LI3, N, CO, LO1, LO2, LO3, K1, K2, K3, stride1, stride2, stride3, padding1,
         padding2, padding3, dilation1, dilation2, dilation3, groups, x_ptr, w_ptr, g_ptr, bias_ptr,
         kernel_ptr, out_ptr);
@@ -2135,10 +1939,9 @@ void _clifford_conv_3d_forward(const int B, const int CI, const int LI1, const i
 
 std::map<std::string, f_signature_clifford_conv_3d_forward> map_clifford_conv_3d_forward = {
     {"baseline", _clifford_conv_3d_forward_baseline},
-    // {"first_optimization", _clifford_conv_3d_forward_first_optimization},
-    // {"unrolled_kernel", _clifford_conv_3d_forward_unroll_kernel},
-    // {"unrolled_kernel_optimized", _clifford_conv_3d_forward_unroll_kernel_optimized},
-    // {"unrolling_2b_associativity", _clifford_conv_3d_forward_unrolling_2b_associativity},
+    {"first_optimization", _clifford_conv_3d_forward_first_optimization},
+    {"unrolled_kernel", _clifford_conv_3d_forward_unroll_kernel},
+    {"unrolled_kernel_optimized", _clifford_conv_3d_forward_unroll_kernel_optimized},
+    {"unrolling_2b_associativity", _clifford_conv_3d_forward_unrolling_2b_associativity},
     {"unrolling_vector", _clifford_conv_3d_forward_vector},
-    {"unrolling_vector_temp", _clifford_conv_3d_forward_vector_temp},
 };
