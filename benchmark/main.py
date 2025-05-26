@@ -86,10 +86,15 @@ if __name__ == "__main__":
 
     for fun, res in results.to_speedup().items():
         print(fun, end=" :\n")
+        maxi = max(res.values())
         for version, val in res.items():
             if fun not in config.n:
                 continue
+            if val == maxi:
+                print("\x1b[6;30;42m", end="")
             print(f"- {version} : ", end="")
+            if val == maxi:
+                print("\x1b[0m", end="")
             print(" " * max((30 - len(f"- {version} : "), 0)), end="")
             print(", ".join([f"{n}: {v:.2f}x" for n, v in zip(config.n[fun], val)]))
 

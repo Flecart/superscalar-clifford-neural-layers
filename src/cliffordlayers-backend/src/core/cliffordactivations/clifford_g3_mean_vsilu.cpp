@@ -313,10 +313,10 @@ void _clifford_g3_mean_vsilu(const float *input, float *output, int total_elemen
 std::map<std::string, f_activation> map_clifford_g3_mean_vsilu = {
     {"baseline", _clifford_g3_mean_vsilu_baseline},
     {"first optimization", _clifford_g3_mean_vsilu_first_optimization},
-    {"unrolling", _clifford_g3_mean_vsilu_unrolling},
-    {"vectorized", _clifford_g3_mean_vsilu_vectorized},
+    // {"unrolling", _clifford_g3_mean_vsilu_unrolling},
+    // {"vectorized", _clifford_g3_mean_vsilu_vectorized},
     {"vectorized_unrolled", _clifford_g3_mean_vsilu_vectorized_unrolled},
-    {"vectorized_8", _clifford_g3_mean_vsilu_vectorized_8},
+    // {"vectorized_8", _clifford_g3_mean_vsilu_vectorized_8},
     {"vectorized_8_unrolled", _clifford_g3_mean_vsilu_vectorized_8_unrolled},
 
 };

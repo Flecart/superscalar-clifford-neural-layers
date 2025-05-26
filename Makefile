@@ -1,5 +1,5 @@
 CXX := g++
-CXXFLAGS := -DNO_BINDS -DCOUNT_FLOPS -O3 -std=c++17 -mavx2 -mfma -I src/cliffordlayers-backend/include/ -g
+CXXFLAGS := -DNO_BINDS -DCOUNT_FLOPS -std=c++17 -mavx2 -mfma -I src/cliffordlayers-backend/include/ -g
 BUILD_DIR := build
 
 # Source files

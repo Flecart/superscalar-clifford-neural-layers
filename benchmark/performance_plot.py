@@ -93,7 +93,7 @@ def roofline_single_plot(results: Results, path: Optional[str] = None) -> None:
             alpha=0.3,
         )
         plt.plot(
-            x, np.ones_like(x) * 16, label="Peak Performance Roofline (SIMD)", color="red", linestyle="--", alpha=0.3
+            x, np.ones_like(x) * 32, label="Peak Performance Roofline (SIMD)", color="red", linestyle="--", alpha=0.3
         )
 
         # Plot the application data line
@@ -203,7 +203,7 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
 
     # Define the x and y axis values for the roofline plot
     x = np.array([2**i for i in range(-3, 7)])
-    y = np.array([2**i for i in range(-3, 5)])  # Performance (GFLOP/s)
+    y = np.array([2**i for i in range(-3, 6)])  # Performance
     linea = np.array([2**i for i in range(-6, 4)])  # Line for application data
 
     # Iterate over each function and its versions in the results
@@ -224,7 +224,7 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
             alpha=0.3,
         )
         roofline_ax.plot(
-            x, np.ones_like(x) * 16, label="Peak Performance Roofline (SIMD)", color="red", linestyle="--", alpha=0.3
+            x, np.ones_like(x) * 32, label="Peak Performance Roofline (SIMD)", color="red", linestyle="--", alpha=0.3
         )
         roofline_ax.plot(linea, linea * 8, label="Memory Bandwidth Roofline", color="blue")
         roofline_ax.set_xscale("log")
@@ -253,6 +253,10 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
                 operational_intensity = flops / bytes_ if bytes_ > 0 else 0
                 performance = flops / cycles if cycles > 0 else 0
 
+                print(
+                    f"{func_name}({version_name}, param={param}): "
+                    f"Operational Intensity={operational_intensity}, Performance={performance}"
+                )
                 color = f"C{j}"
                 if i > 0:
                     roofline_ax.plot(

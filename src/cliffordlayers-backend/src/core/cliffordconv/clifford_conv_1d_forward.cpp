@@ -1836,21 +1836,23 @@ void _clifford_conv_1d_forward(const int B, const int CI, const int LI, const in
                                const int dilation, const int groups, const float *x_ptr,
                                const float *w_ptr, const float *g_ptr, const float *bias_ptr,
                                float *kernel_ptr, float *out_ptr) {
+
     _clifford_conv_1d_forward_unrolling_4b_associativity_vector(B, CI, LI, N, CO, LO, K, stride, padding, dilation,
-                                            groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr,
-                                            out_ptr);
+            groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr,
+            out_ptr);
 }
 
 std::map<std::string, f_signature_clifford_conv_1d_forward> map_clifford_conv_1d_forward = {
     {"baseline", _clifford_conv_1d_forward_baseline},
     {"first_optimization", _clifford_conv_1d_forward_first_optimization},
-    {"unrolling_2b", _clifford_conv_1d_forward_unrolling_2b},
-    {"unrolling_2b_associativity", _clifford_conv_1d_forward_unrolling_2b_associativity},
+    // {"unrolling_2b", _clifford_conv_1d_forward_unrolling_2b},
+    // {"unrolling_2b_associativity", _clifford_conv_1d_forward_unrolling_2b_associativity},
     {"unrolling_4b_associativity", _clifford_conv_1d_forward_unrolling_4b_associativity},
     {"unrolling_4b_associativity_vector", _clifford_conv_1d_forward_unrolling_4b_associativity_vector},
-    {"unrolling_2ci", _clifford_conv_1d_forward_unrolling_2ci},
-    {"unrolling_2b_2ci", _clifford_conv_1d_forward_unrolling_2b_2ci},
-    {"unrolling_2co", _clifford_conv_1d_forward_unrolling_2co},
-    {"unrolling_4co", _clifford_conv_1d_forward_unrolling_4co},
-    {"8co", _clifford_conv_1d_forward_unrolling_8co},
-    {"first_optimization_mem", _clifford_conv_1d_forward_first_optimization_mem}};
+    // {"unrolling_2ci", _clifford_conv_1d_forward_unrolling_2ci},
+    // {"unrolling_2b_2ci", _clifford_conv_1d_forward_unrolling_2b_2ci},
+    // {"unrolling_2co", _clifford_conv_1d_forward_unrolling_2co},
+    // {"unrolling_4co", _clifford_conv_1d_forward_unrolling_4co},
+    // {"8co", _clifford_conv_1d_forward_unrolling_8co},
+    // {"first_optimization_mem", _clifford_conv_1d_forward_first_optimization_mem}
+};

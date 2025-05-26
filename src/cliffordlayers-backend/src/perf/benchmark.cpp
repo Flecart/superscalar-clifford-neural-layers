@@ -28,13 +28,26 @@ BenchmarkResults benchmark(int runs, std::function<void()> fun) {
     pea.config = (0x02 << 8) | 0xC7; // EventSel=0xC7, UMask=0x02
     pea.exclude_kernel = 1; // Exclude kernel mode
     pea.exclude_hv = 1;     // Exclude hypervisor mode
+    pea.read_format = PERF_FORMAT_GROUP | PERF_FORMAT_ID; // <--- ADDED THIS
+
+    struct perf_event_attr pea_packed_single;
+    memset(&pea_packed_single, 0, sizeof(struct perf_event_attr));
+    pea_packed_single.type = PERF_TYPE_RAW;
+    pea_packed_single.size = sizeof(struct perf_event_attr);
+    pea_packed_single.config = (0x20 << 8) | 0xC7; // EventSel=0xC7, UMask=0x20
+    pea_packed_single.exclude_kernel = 1; // Exclude kernel mode
+    pea_packed_single.exclude_hv = 1;     // Exclude hypervisor mode
+    pea_packed_single.read_format = PERF_FORMAT_GROUP | PERF_FORMAT_ID;
 
     for (int run = 0; run < runs; run++) {
         int fd = syscall(__NR_perf_event_open, &pea, 0, -1, -1, 0);
         if (fd == -1) {
             perror("perf_event_open");
         }
-
+        int fd_packed_single = syscall(__NR_perf_event_open, &pea_packed_single, 0, -1, fd, 0);
+        if (fd_packed_single == -1) {
+            perror("perf_event_open for FP_ARITH_INST_RETIRED.256B_PACKED_SINGLE");
+        }
         ioctl(fd, PERF_EVENT_IOC_RESET, 0);
         ioctl(fd, PERF_EVENT_IOC_ENABLE, 0);
 
@@ -43,15 +56,18 @@ BenchmarkResults benchmark(int runs, std::function<void()> fun) {
         cycles[run] = stop_tsc(start);
 
         ioctl(fd, PERF_EVENT_IOC_DISABLE, 0);
-
-        uint64_t count;
-        if (read(fd, &count, sizeof(count)) == -1) {
-            perror("read");
+        uint64_t buffer[1 + 2 * 2]; // 1 for total_count, 2 for each event (id, value)
+        if (read(fd, buffer, sizeof(buffer)) == -1) {
+            perror("read perf events");
             close(fd);
+            close(fd_packed_single);
+            exit(EXIT_FAILURE);
         }
 
-        flop[run] = count;
+        flop[run] = buffer[1]+ buffer[3] * 8 ;
+
         close(fd);
+        close(fd_packed_single);
     }
 #else
     myInt64 start = 0;

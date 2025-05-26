@@ -77,6 +77,7 @@ def flops_analyze_save(res: Results):
     results = []
     for fun, dict_obj in res.flops.items():
         for version, flops in dict_obj.items():
+            print(version, flops)
             type_name, coefficients = analyze(flops, res.config.n[fun])
             if None not in coefficients:
                 results.append(

@@ -13,7 +13,7 @@ if platform.system() == "Linux":
     compiler = setuptools.distutils.ccompiler.new_compiler()
     if compiler.compiler_type == "unix":
         compiler = compiler.compiler[0]
-        compile_args = ["-O3", "-march=native", "-ffast-math", "-fno-tree-vectorize", "-mfma","-mavx2"]
+        compile_args = ["-O3", "-march=native", "-ffast-math", "-fno-tree-vectorize", "-mfma", "-mavx2"]
         if "clang" in compiler:
             compile_args = ["-fno-slp-vectorize"]
         # add avx512 flags
@@ -39,6 +39,8 @@ for binding in (base_dir / "bindings").iterdir():
     if binding.stem in ("cliffordlinear", "cliffordconv", "cliffordg3conv"):
         core.append(str(base_dir / "core" / "cliffordkernels.cpp"))
 
+    core = [file for file in core if not file.endswith(".py")]
+
     ext_module.append(
         CppExtension(
             name="cliffordlayers._backend._" + binding.stem,
@@ -52,6 +54,8 @@ all_core = list(
     str(file) for core_sub in (base_dir / "core").iterdir() if core_sub.is_dir() for file in core_sub.iterdir()
 )
 all_core += list(str(core_sub) for core_sub in (base_dir / "core").iterdir() if core_sub.is_file())
+all_core = [file for file in all_core if not file.endswith(".py")]
+
 perf_file = list(str(file) for file in (base_dir / "perf").iterdir())
 perf_file = [file for file in perf_file if not file.endswith("main.cpp")]
 ext_module.append(
