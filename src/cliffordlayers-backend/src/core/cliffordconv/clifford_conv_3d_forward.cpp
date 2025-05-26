@@ -1585,9 +1585,13 @@ void _clifford_conv_3d_forward_vector(
     const float *g_ptr, const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
 
 #ifndef __x86_64__
-return  _clifford_conv_3d_forward_unrolling_2b_associativity(b, ci, li, n, co, lo, k, stride, padding, dilation,
-                                        groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr,
-                                        out_ptr);
+
+return  _clifford_conv_3d_forward_unrolling_2b_associativity(b,  ci,  li1,  li2,  li3,  n,
+co,  lo1,  lo2,  lo3,  k1,  k2,
+k3,  stride1,  stride2,  stride3,  padding1,
+padding2,  padding3,  dilation1,  dilation2,
+dilation3,  groups, x_ptr, w_ptr,
+g_ptr, bias_ptr, kernel_ptr, out_ptr);
 #else
         const int x_stride_li3 = n;
         const int x_stride_li2 = n * li3;
@@ -1930,9 +1934,12 @@ void _clifford_conv_3d_forward_first_optimization(
         const float *g_ptr, const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
 
     #ifndef __x86_64__
-    return  _clifford_conv_3d_forward_unrolling_2b_associativity(b, ci, li, n, co, lo, k, stride, padding, dilation,
-                                            groups, x_ptr, w_ptr, g_ptr, bias_ptr, kernel_ptr,
-                                            out_ptr);
+    return  _clifford_conv_3d_forward_unrolling_2b_associativity(b,  ci,  li1,  li2,  li3,  n,
+    co,  lo1,  lo2,  lo3,  k1,  k2,
+    k3,  stride1,  stride2,  stride3,  padding1,
+    padding2,  padding3,  dilation1,  dilation2,
+    dilation3,  groups, x_ptr, w_ptr,
+   g_ptr, bias_ptr, kernel_ptr, out_ptr);
     #else
             const int x_stride_li3 = n;
             const int x_stride_li2 = n * li3;
