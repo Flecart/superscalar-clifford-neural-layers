@@ -178,7 +178,7 @@ void _clifford_linear_1d_forward_vectorized_unroll_2b(const int B, const int I, 
     const float g0 = g_ptr[0];
     const __m256 zero = _mm256_setzero_ps();
     int b = 0;
-    for (; b < B; b += 2) {
+    for (; b < B - 1; b += 2) {
         for (int o = 0; o < O; o++) {
             __m256 accum0 = zero;
             __m256 accum1 = zero;
