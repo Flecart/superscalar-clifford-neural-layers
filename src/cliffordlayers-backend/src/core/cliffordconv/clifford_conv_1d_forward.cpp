@@ -219,10 +219,10 @@ void _clifford_conv_1d_forward_other_vectorized(
             }
         }
     }
-#else {
+#else
     _clifford_conv_1d_forward_other_optimization(B, CI, LI, N, CO, LO, K, stride, padding, dilation,
                                                  groups, x_ptr, w_ptr, g_ptr, bias_ptr, _, out_ptr);
-}
+
 #endif
 }
 
@@ -495,10 +495,10 @@ void _clifford_conv_1d_forward_other_vectorized_unroll_4ci(
             }
         }
     }
-#else {
+#else
     _clifford_conv_1d_forward_other_optimization(B, CI, LI, N, CO, LO, K, stride, padding, dilation,
                                                  groups, x_ptr, w_ptr, g_ptr, bias_ptr, _, out_ptr);
-}
+
 #endif
 }
 
@@ -759,10 +759,10 @@ void _clifford_conv_1d_forward_other_vectorized_unroll_2b(
         }
     }
 
-#else {
+#else
     _clifford_conv_1d_forward_other_optimization(B, CI, LI, N, CO, LO, K, stride, padding, dilation,
                                                  groups, x_ptr, w_ptr, g_ptr, bias_ptr, _, out_ptr);
-}
+
 #endif
 }
 
@@ -1137,10 +1137,9 @@ void _clifford_conv_1d_forward_other_vectorized_unroll_4b(
         }
     }
 
-#else {
+#else
     _clifford_conv_1d_forward_other_optimization(B, CI, LI, N, CO, LO, K, stride, padding, dilation,
                                                  groups, x_ptr, w_ptr, g_ptr, bias_ptr, _, out_ptr);
-}
 #endif
 }
 
