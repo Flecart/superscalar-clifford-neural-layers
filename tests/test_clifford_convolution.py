@@ -40,6 +40,19 @@ def test_1d_clifford_convolution():
     torch.testing.assert_close(output_clifford_conv, output_clifford_conv_true)
 
 
+def test_1d_clifford_convolution_big_kernel():
+    # so that vectorization code is tested.
+    in_channels = 8
+    out_channels = 16
+    x = torch.randn(1, in_channels, 128, 2)
+    clifford_conv = CliffordConv1d(g=[-1], in_channels=in_channels, out_channels=out_channels, kernel_size=10)
+    output_clifford_conv = clifford_conv.forward_torch(x)
+    output_clifford_conv_true = clifford_conv(x)
+
+    assert output_clifford_conv.shape == output_clifford_conv_true.shape
+    torch.testing.assert_close(output_clifford_conv, output_clifford_conv_true)
+
+
 def test_1d_clifford_convolution_2():
     in_channels = 5
     out_channels = 15

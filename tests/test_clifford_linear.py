@@ -39,8 +39,6 @@ def test_clifford_linear_vs_clifford_convolution_1d():
     )
     clifford_linear.bias = nn.Parameter(clifford_conv.bias)
     output_clifford_linear = clifford_linear(x)
-    print(output_clifford_conv[0])
-    print(output_clifford_linear[0])
     torch.testing.assert_close(output_clifford_conv.squeeze(), output_clifford_linear)
 
 

@@ -121,7 +121,7 @@ DataCreation data_linear(int n, int N, f_linear call_fun) {
 
 DataCreation data_conv_1d_forward(int n, f_signature_clifford_conv_1d_forward call_fun) {
     const int B = n;
-    const int CI = 8, LI = 100, N = 2, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1,
+    const int CI = 8, LI = 100, N = 2, CO = 10, K = 16, stride = 1, padding = 0, dilation = 1,
               groups = 1;
     int LO = (LI + 2 * padding - (dilation * (K - 1) + 1)) / stride + 1;
 
