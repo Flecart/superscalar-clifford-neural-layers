@@ -761,7 +761,7 @@ void _clifford_conv_2d_forward_unrolling_2b_associativity_vector(
     float g1 = g_ptr[0];
     float g2 = g_ptr[1];
     float g12 = g1 * g2;
-    __m256  m_a1 = _mm256_setr_ps(1,g1,1,g1 ,1,g1,1,g1);
+    __m256  m_a1 = _mm256_setr_ps(g1,1,g1 ,1,g1,1,g1,1);
     __m256  m_a2 = _mm256_setr_ps( g2, -g2,1,-1 ,g2, -g2,1,-1 );
     __m256  m_a3 = _mm256_setr_ps( - g12,g2,-g1,1, - g12,g2,-g1,1 );
 
@@ -829,12 +829,17 @@ void _clifford_conv_2d_forward_unrolling_2b_associativity_vector(
             for (int lo1_idx = 0; lo1_idx < LO1; lo1_idx++) {
                 for (int lo2_idx = 0; lo2_idx < LO2; lo2_idx++) {
                     __m256 sum_a0;
-                    sum_a0 = _mm256_setzero_ps();
+
+                    if(bias_ptr!=nullptr){
+                        sum_a0 = bias;
+                    }else{
+                        sum_a0 = _mm256_setzero_ps();
+
+                    }
                     __m256 sum_a1 = _mm256_setzero_ps();
                     __m256 sum_a2 = _mm256_setzero_ps();
                     __m256 sum_a3 = _mm256_setzero_ps();
 
-                    sum0_0_b0 = 0; sum0_1_b0 = 0; sum0_2_b0 = 0; sum0_12_b0 = 0; sum1_0_b0 = 0; sum1_1_b0 = 0; sum1_2_b0 = 0; sum1_12_b0 = 0; sum2_0_b0 = 0; sum2_2_b0 = 0; sum2_1_b0 = 0; sum2_12_b0 = 0; sum12_0_b0 = 0; sum12_1_b0 = 0; sum12_2_b0 = 0; sum12_12_b0 = 0; sum0_0_b1 = 0; sum0_1_b1 = 0; sum0_2_b1 = 0; sum0_12_b1 = 0; sum1_0_b1 = 0; sum1_1_b1 = 0; sum1_2_b1 = 0; sum1_12_b1 = 0; sum2_0_b1 = 0; sum2_2_b1 = 0; sum2_1_b1 = 0; sum2_12_b1 = 0; sum12_0_b1 = 0; sum12_1_b1 = 0; sum12_2_b1 = 0; sum12_12_b1 = 0;
 
                     k1_start =
                         std::max(0, (padding1 - lo1_idx * stride1 + dilation1 - 1) / dilation1);
@@ -887,119 +892,20 @@ void _clifford_conv_2d_forward_unrolling_2b_associativity_vector(
                                 sum_a1=_mm256_fmadd_ps(a1,b_a1,sum_a1);
                                 sum_a2=_mm256_fmadd_ps(a2,b_a2,sum_a2);
                                 sum_a3=_mm256_fmadd_ps(a3,b_a3,sum_a3);
-
-                                a0_b0 = x_ptr[a_b0_base_idx + 0]; a1_b0 = x_ptr[a_b0_base_idx + 1]; a2_b0 = x_ptr[a_b0_base_idx + 2]; a12_b0 = x_ptr[a_b0_base_idx + 3];
-                                a0_b1 = x_ptr[a_b1_base_idx + 0]; a1_b1 = x_ptr[a_b1_base_idx + 1]; a2_b1 = x_ptr[a_b1_base_idx + 2]; a12_b1 = x_ptr[a_b1_base_idx + 3];
-                                b0 = w_ptr[0 * w_stride_n + b_base_idx]; b1 = w_ptr[1 * w_stride_n + b_base_idx]; b2 = w_ptr[2 * w_stride_n + b_base_idx]; b12 = w_ptr[3 * w_stride_n + b_base_idx];
-
-                                sum0_0_b0 += a0_b0 * b0; sum0_1_b0 += a0_b0 * b1; sum0_2_b0 += a0_b0 * b2; sum0_12_b0 += a0_b0 * b12;
-                                sum1_0_b0 += a1_b0 * b0; sum1_1_b0 += a1_b0 * b1; sum1_2_b0 += a1_b0 * b2; sum1_12_b0 += a1_b0 * b12;
-                                sum2_0_b0 += a2_b0 * b0; sum2_2_b0 += a2_b0 * b2; sum2_1_b0 += a2_b0 * b1; sum2_12_b0 += a2_b0 * b12;
-                                sum12_0_b0 += a12_b0 * b0; sum12_1_b0 += a12_b0 * b1; sum12_2_b0 += a12_b0 * b2; sum12_12_b0 += a12_b0 * b12;
-
-                                sum0_b0 = sum0_0_b0 + g1 * sum1_1_b0 + g2 * sum2_2_b0 - g1 * g2 * sum12_12_b0;
-                                sum1_b0 = sum0_1_b0 + sum1_0_b0 - g2 * sum2_12_b0 + g2 * sum12_2_b0;
-                                sum2_b0 = sum0_2_b0 + g1 * sum1_12_b0 + sum2_0_b0 - g1 * sum12_1_b0;
-                                sum12_b0 = sum0_12_b0 + sum1_2_b0 - sum2_1_b0 + sum12_0_b0;
-
-                                sum0_0_b1 += a0_b1 * b0; sum0_1_b1 += a0_b1 * b1; sum0_2_b1 += a0_b1 * b2; sum0_12_b1 += a0_b1 * b12; sum1_0_b1 += a1_b1 * b0; sum1_1_b1 += a1_b1 * b1; sum1_2_b1 += a1_b1 * b2; sum1_12_b1 += a1_b1 * b12; sum2_0_b1 += a2_b1 * b0; sum2_2_b1 += a2_b1 * b2; sum2_1_b1 += a2_b1 * b1; sum2_12_b1 += a2_b1 * b12; sum12_0_b1 += a12_b1 * b0; sum12_1_b1 += a12_b1 * b1; sum12_2_b1 += a12_b1 * b2; sum12_12_b1 += a12_b1 * b12;
                             }
                         }
                     }
-                    auto check_and_print = [&](const char* label, float expected, float actual) {
-                        if (epsilon < std::abs(expected - actual)) {
-                            std::cout << label << ": expected " << expected << ", actual " << actual
-                                        << ", difference " << std::abs(expected - actual) << std::endl;
-                        }
-
-                    };
-                    check_and_print("sum_a0 [0]",sum_a0[0],sum0_0_b1);
-                    check_and_print("sum_a0 [1]",sum_a0[1],sum0_1_b1);
-                    check_and_print("sum_a0 [2]",sum_a0[2],sum0_2_b1);
-                    check_and_print("sum_a0 [3]",sum_a0[3],sum0_12_b1);
-                    check_and_print("sum_a0 [4]",sum_a0[4],sum0_0_b0);
-                    check_and_print("sum_a0 [5]",sum_a0[5],sum0_1_b0);
-                    check_and_print("sum_a0 [6]",sum_a0[6],sum0_2_b0);
-                    check_and_print("sum_a0 [7]",sum_a0[7],sum0_12_b0);
-
-                    check_and_print("sum_a1 [0]",sum_a1[0],sum1_1_b1);
-                    check_and_print("sum_a1 [1]",sum_a1[1],sum1_0_b1);
-                    check_and_print("sum_a1 [2]",sum_a1[2],sum1_12_b1);
-                    check_and_print("sum_a1 [3]",sum_a1[3],sum1_2_b1);
-                    check_and_print("sum_a1 [4]",sum_a1[4],sum1_1_b0);
-                    check_and_print("sum_a1 [5]",sum_a1[5],sum1_0_b0);
-                    check_and_print("sum_a1 [6]",sum_a1[6],sum1_12_b0);
-                    check_and_print("sum_a1 [7]",sum_a1[7],sum1_2_b0);
-
-                    check_and_print("sum_a2 [0]",sum_a2[0],sum2_2_b1);
-                    check_and_print("sum_a2 [1]",sum_a2[1],sum2_12_b1);
-                    check_and_print("sum_a2 [2]",sum_a2[2],sum2_0_b1);
-                    check_and_print("sum_a2 [3]",sum_a2[3],sum2_1_b1);
-                    check_and_print("sum_a2 [4]",sum_a2[4],sum2_2_b0);
-                    check_and_print("sum_a2 [5]",sum_a2[5],sum2_12_b0);
-                    check_and_print("sum_a2 [6]",sum_a2[6],sum2_0_b0);
-                    check_and_print("sum_a2 [7]",sum_a2[7],sum2_1_b0);
-
-                    check_and_print("sum_a12 [0]",sum_a3[0],sum12_12_b1);
-                    check_and_print("sum_a12 [1]",sum_a3[1],sum12_2_b1);
-                    check_and_print("sum_a12 [2]",sum_a3[2],sum12_1_b1);
-                    check_and_print("sum_a12 [3]",sum_a3[3],sum12_0_b1);
-                    check_and_print("sum_a12 [4]",sum_a3[4],sum12_12_b0);
-                    check_and_print("sum_a12 [5]",sum_a3[5],sum12_2_b0);
-                    check_and_print("sum_a12 [6]",sum_a3[6],sum12_1_b0);
-                    check_and_print("sum_a12 [7]",sum_a3[7],sum12_0_b0);
-
                     sum_a0 = _mm256_fmadd_ps(sum_a1,m_a1,sum_a0);
                     sum_a2 = _mm256_mul_ps(sum_a2,m_a2);
                     sum_a3 = _mm256_mul_ps(sum_a3,m_a3);
                     sum_a0 = _mm256_add_ps(sum_a2,sum_a0);
                     sum_a0 = _mm256_add_ps(sum_a3,sum_a0);
 
-                    sum0_b0 = sum0_0_b0 + g1 * sum1_1_b0 + g2 * sum2_2_b0 - g1 * g2 * sum12_12_b0;
-                    sum1_b0 = sum0_1_b0 + sum1_0_b0 - g2 * sum2_12_b0 + g2 * sum12_2_b0;
-                    sum2_b0 = sum0_2_b0 + g1 * sum1_12_b0 + sum2_0_b0 - g1 * sum12_1_b0;
-                    sum12_b0 = sum0_12_b0 + sum1_2_b0 - sum2_1_b0 + sum12_0_b0;
-                    sum0_b1 = sum0_0_b1 + g1 * sum1_1_b1 + g2 * sum2_2_b1 - g1 * g2 * sum12_12_b1;
-                    sum1_b1 = sum0_1_b1 + sum1_0_b1 - g2 * sum2_12_b1 + g2 * sum12_2_b1;
-                    sum2_b1 = sum0_2_b1 + g1 * sum1_12_b1 + sum2_0_b1 - g1 * sum12_1_b1;
-                    sum12_b1 = sum0_12_b1 + sum1_2_b1 - sum2_1_b1 + sum12_0_b1;
-
-                    check_and_print("sum_a0",sum_a0[0],sum0_b1);
-                    check_and_print("sum_a1",sum_a0[1],sum1_b1);
-                    check_and_print("sum_a2",sum_a0[2],sum2_b1);
-                    check_and_print("sum_a3",sum_a0[3],sum12_b1);
-                    check_and_print("sum_a4",sum_a0[4],sum0_b0);
-                    check_and_print("sum_a5",sum_a0[5],sum1_b0);
-                    check_and_print("sum_a6",sum_a0[6],sum2_b0);
-                    check_and_print("sum_a7",sum_a0[7],sum12_b0);
-
-                    if(bias_ptr!=nullptr){
-                        sum_a0 = _mm256_add_ps(bias,sum_a0);
-                    }
-                    sum0_b0 += bias0;
-                    sum1_b0 += bias1;
-                    sum2_b0 += bias2;
-                    sum12_b0 += bias12;
-                    sum0_b1 += bias0;
-                    sum1_b1 += bias1;
-                    sum2_b1 += bias2;
-                    sum12_b1 += bias12;
-
-
                     out_b0_base_idx = b_idx * out_stride_b + co_idx * out_stride_co +
                                         lo1_idx * out_stride_lo1 + lo2_idx * out_stride_lo2;
                     _mm_store_ps(&out_ptr[out_b0_base_idx], _mm256_extractf128_ps(sum_a0, 1));
                     out_b1_base_idx = out_b0_base_idx + out_stride_b;
                     _mm_store_ps(&out_ptr[out_b1_base_idx], _mm256_extractf128_ps(sum_a0, 0));
-
-                    check_and_print("out_ptr[out_b0_base_idx + 0]", sum0_b0, out_ptr[out_b0_base_idx + 0]);
-                    check_and_print("out_ptr[out_b0_base_idx + 1]", sum1_b0, out_ptr[out_b0_base_idx + 1]);
-                    check_and_print("out_ptr[out_b0_base_idx + 2]", sum2_b0, out_ptr[out_b0_base_idx + 2]);
-                    check_and_print("out_ptr[out_b0_base_idx + 3]", sum12_b0, out_ptr[out_b0_base_idx + 3]);
-                    check_and_print("out_ptr[out_b1_base_idx + 0]", sum0_b1, out_ptr[out_b1_base_idx + 0]);
-                    check_and_print("out_ptr[out_b1_base_idx + 1]", sum1_b1, out_ptr[out_b1_base_idx + 1]);
-                    check_and_print("out_ptr[out_b1_base_idx + 2]", sum2_b1, out_ptr[out_b1_base_idx + 2]);
-                    check_and_print("out_ptr[out_b1_base_idx + 3]", sum12_b1, out_ptr[out_b1_base_idx + 3]);
                 }
             }
         }
