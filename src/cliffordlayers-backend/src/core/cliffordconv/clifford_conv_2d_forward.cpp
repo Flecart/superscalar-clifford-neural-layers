@@ -3,7 +3,6 @@
 
 #ifdef __x86_64__
 #include "immintrin.h"
-#include <iostream>
 #endif
 
 void _clifford_conv_2d_forward_baseline(const int B, const int CI, const int LI1, const int LI2,
@@ -741,6 +740,16 @@ void _clifford_conv_2d_forward_unrolling_2b_associativity_vector(
     const int padding1, const int padding2, const int dilation1, const int dilation2,
     const int groups, const float *x_ptr, const float *w_ptr, const float *g_ptr,
     const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
+
+        #ifndef __x86_64__
+        return
+         _clifford_conv_2d_forward_unroll_compute_optimized(
+              B,   CI,   LI1,   LI2,   N,   CO,
+              LO1,   LO2,   K1,   K2,   stride1,   stride2,
+              padding1,   padding2,   dilation1,   dilation2,
+              groups,  x_ptr,  w_ptr,  g_ptr,
+             bias_ptr, kernel_ptr, out_ptr);
+        #else
     const int x_stride_li2 = N;
     const int x_stride_li1 = N * LI2;
     const int x_stride_ci = N * LI2 * LI1;
@@ -999,6 +1008,7 @@ void _clifford_conv_2d_forward_unrolling_2b_associativity_vector(
             }
         }
     }
+    #endif
 }
 
 void _clifford_conv_2d_forward_unrolling_2b_associativity(
