@@ -1,0 +1,17 @@
+-r
+/home/flecart/Desktop/master/asl/advi_results/e000/trc000
+-quiet
+-cs-file
+/home/flecart/Desktop/master/asl/advi_results/e000/callstacks.def
+--cs-mode=no-count-loops,no-count-flops,stl-profiling,stack-stitching
+--target-loops=n
+--count-flops
+--jit-profiling
+--benchmarks=dram,mcdram,cpu_cache,flop_peak,int,
+--target-gpu=0:0:2.0
+--
+build/clifford_exec
+clifford_conv_3d_forward
+all
+10
+64

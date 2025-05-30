@@ -1,0 +1,13 @@
+-r
+/home/flecart/Desktop/master/asl/advi_results/e000/mp000
+--tool=map
+--record-stack-frame
+--sample-size=300000
+--record-mem-allocations
+--app-working-dir=/home/flecart/Desktop/master/asl/build
+--
+build/clifford_exec
+clifford_conv_3d_forward
+all
+10
+64

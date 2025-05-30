@@ -2035,7 +2035,7 @@ std::map<std::string, f_signature_clifford_conv_2d_forward> map_clifford_conv_2d
     // {"unroll_compute", _clifford_conv_2d_forward_unroll_compute},
     // {"unroll_compute_optimized", _clifford_conv_2d_forward_unroll_compute_optimized},
     // {"unrolling_2b_associativity", _clifford_conv_2d_forward_unrolling_2b_associativity},
-    {"unrolling_4b_associativity", _clifford_conv_2d_forward_unrolling_2b_associativity},
+    {"unrolling_4b_associativity", _clifford_conv_2d_forward_unrolling_4b_associativity},
     // {"second_optimization", _clifford_conv_2d_forward_second_mem},
     {"vectorized_2b", _clifford_conv_2d_forward_unrolling_2b_associativity_vector},
 };

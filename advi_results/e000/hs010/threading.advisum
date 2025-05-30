@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- <!DOCTYPE IntelParallelAdvisorSummaryCollection SYSTEM  "IntelParallelAdvisorSummaryCollection.dtd"> -->
+
+<IntelParallelAdvisorSummary version=""
+                             kind="DATAKIND_SURVEY_EX" >
+  <hotspot filename="/home/flecart/Desktop/master/asl/src/cliffordlayers-backend/src/perf/main.cpp"
+           line_no="113"
+           routine="main"
+           is_vectorized="0"
+           self_time="0.000000E+00"
+           total_time="2.324000E+01"
+           trip_counts=""
+           func_instance="2"
+           priority="0"/>
+  <hotspot filename="/home/flecart/Desktop/master/asl/src/cliffordlayers-backend/src/perf/benchmark.cpp"
+           line_no="42"
+           routine="benchmark"
+           is_vectorized="0"
+           self_time="0.000000E+00"
+           total_time="2.272000E+01"
+           trip_counts=""
+           func_instance="14"
+           priority="0"/>
+  <hotspot filename="/home/flecart/Desktop/master/asl/src/cliffordlayers-backend/src/core/cliffordconv/clifford_conv_3d_forward.cpp"
+           line_no="57"
+           routine="_clifford_conv_3d_forward_baseline"
+           is_vectorized="0"
+           self_time="0.000000E+00"
+           total_time="1.997999E+01"
+           trip_counts=""
+           func_instance="30"
+           priority="0"/>
+  <hotspot filename="/home/flecart/Desktop/master/asl/src/cliffordlayers-backend/src/core/cliffordconv/clifford_conv_3d_forward.cpp"
+           line_no="56"
+           routine="_clifford_conv_3d_forward_baseline"
+           is_vectorized="0"
+           self_time="0.000000E+00"
+           total_time="1.997999E+01"
+           trip_counts=""
+           func_instance="31"
+           priority="0"/>
+  <hotspot filename="/home/flecart/Desktop/master/asl/src/cliffordlayers-backend/src/core/cliffordconv/clifford_conv_3d_forward.cpp"
+           line_no="59"
+           routine="_clifford_conv_3d_forward_baseline"
+           is_vectorized="0"
+           self_time="3.000003E-02"
+           total_time="1.997999E+01"
+           trip_counts=""
+           func_instance="29"
+           priority="0"/>
+</IntelParallelAdvisorSummary >

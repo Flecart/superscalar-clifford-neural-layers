@@ -1,0 +1,10 @@
+
+=== Start: [2025/05/30 15:29:44] ===
+Peak bandwidth measurement started...
+Peak bandwidth measurement finished.
+Analysis started...
+Result file: /home/flecart/Desktop/master/asl/advi_results/e000/trc000/trc000.advixe
+Application exit code: 0
+Result file: /home/flecart/Desktop/master/asl/advi_results/e000/trc000/trc000.advixe
+Analysis completed
+=== End: [2025/05/30 15:30:46] ===

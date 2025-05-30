@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- <!DOCTYPE IntelParallelAdvisorSummaryCollection SYSTEM  "IntelParallelAdvisorSummaryCollection.dtd"> -->
+
+<IntelParallelAdvisorSummary version=""
+                             kind="DATAKIND_SURVEY_EX" >
+  <hotspot filename="/home/flecart/Desktop/master/asl/src/cliffordlayers-backend/src/core/cliffordconv/clifford_conv_3d_forward.cpp"
+           line_no="67"
+           routine="_clifford_conv_3d_forward_baseline"
+           is_vectorized="0"
+           self_time="1.981998E+01"
+           total_time="1.981998E+01"
+           trip_counts=""
+           func_instance="25"
+           priority="0"/>
+  <hotspot filename="/home/flecart/Desktop/master/asl/src/cliffordlayers-backend/src/core/cliffordconv/clifford_conv_3d_forward.cpp"
+           line_no="1079"
+           routine="_clifford_conv_3d_forward_unrolling_2b_associativity"
+           is_vectorized="0"
+           self_time="1.350000E+00"
+           total_time="1.350000E+00"
+           trip_counts=""
+           func_instance="39"
+           priority="0"/>
+  <hotspot filename="/home/flecart/Desktop/master/asl/src/cliffordlayers-backend/src/core/cliffordconv/clifford_conv_3d_forward.cpp"
+           line_no="1687"
+           routine="_clifford_conv_3d_forward_vector"
+           is_vectorized="0"
+           self_time="1.059999E+00"
+           total_time="1.320001E+00"
+           trip_counts=""
+           func_instance="50"
+           priority="0"/>
+  <hotspot filename="/home/flecart/Desktop/master/asl/src/cliffordlayers-backend/src/core/cliffordconv/clifford_conv_3d_forward.cpp"
+           line_no="66"
+           routine="_clifford_conv_3d_forward_baseline"
+           is_vectorized="0"
+           self_time="1.200092E-01"
+           total_time="1.993999E+01"
+           trip_counts=""
+           func_instance="27"
+           priority="0"/>
+  <hotspot filename="/home/flecart/Desktop/master/asl/src/cliffordlayers-backend/src/core/cliffordkernels.cpp"
+           line_no="164"
+           routine="_get_3d_clifford_kernel"
+           is_vectorized="1"
+           self_time="7.000872E-02"
+           total_time="7.000872E-02"
+           trip_counts=""
+           func_instance="36"
+           priority="0"/>
+</IntelParallelAdvisorSummary >

@@ -1,0 +1,524 @@
+# callstacks file version: 8
+#    rowid	    parent	       rva	 loop	 system	                                function	binary	instance_start_rva	instance_size	instance_end_rva	finst_rowid	roi	is_inlined	jit_method_id	tripcounts_roi	flops_roi	cachesim_roi	data_transfer_roi	projection_roi
+         1	        -1	     14736	    0	      0	                                  _start	/home/flecart/Desktop/master/asl/build/clifford_exec	14736	38	0	1	0	0	0	0	0	0	0	0
+         2	        -1	     14772	    0	      0	                                  _start	/home/flecart/Desktop/master/asl/build/clifford_exec	14736	38	0	1	0	0	0	0	0	0	0	0
+         3	       520	    172682	    1	      1	[Loop at line 347 in __libc_start_main_impl]	/lib/x86_64-linux-gnu/libc.so.6	172651,172784	132,64	0	68	0	0	0	0	0	0	0	0
+         4	         3	    172489	    0	      1	                  __libc_start_call_main	/lib/x86_64-linux-gnu/libc.so.6	172368	164	0	70	0	0	0	0	0	0	0	0
+         5	       251	    560818	    1	      0	              [Loop at line 113 in main]	/home/flecart/Desktop/master/asl/build/clifford_exec	560739	158	560897	2	0	0	0	0	0	0	0	0
+         6	         5	    479670	    0	      0	                      benchmark_function	/home/flecart/Desktop/master/asl/build/clifford_exec	478666	1656	0	4	0	0	0	0	0	0	0	0
+         7	         6	    501517	    0	      0	std::function<DataCreation (int, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&)>::operator()	/home/flecart/Desktop/master/asl/build/clifford_exec	501378	173	0	5	0	0	0	0	0	0	0	0
+         8	         7	    486320	    0	      0	                               _M_invoke	/home/flecart/Desktop/master/asl/build/clifford_exec	486212	142	0	6	0	0	0	0	0	0	0	0
+         9	         8	    490774	    0	      0	__invoke_r<DataCreation, benchmark_function(const std::string&, const std::string&, int, int)::<lambda(int, const std::string&)>&, int, const std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&>	/home/flecart/Desktop/master/asl/build/clifford_exec	490670	138	0	7	0	0	0	0	0	0	0	0
+        10	         9	    494157	    0	      0	__invoke_impl<DataCreation, benchmark_function(const std::string&, const std::string&, int, int)::<lambda(int, const std::string&)>&, int, const std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&>	/home/flecart/Desktop/master/asl/build/clifford_exec	494054	137	0	8	0	0	0	0	0	0	0	0
+        11	        10	    477237	    0	      0	benchmark_function(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&, int, int)::{lambda(intstd::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>> const&)#9}::operator()	/home/flecart/Desktop/master/asl/build/clifford_exec	477138	194	0	9	0	0	0	0	0	0	0	0
+        12	        11	    533229	    0	      0	                    data_conv_3d_forward	/home/flecart/Desktop/master/asl/build/clifford_exec	533046	777	0	10	0	0	0	0	0	0	0	0
+        13	        12	    527838	    0	      0	                      create_rand_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	527781	64	0	11	0	0	0	0	0	0	0	0
+        14	       253	    527724	    1	      0	         [Loop at line 6 in fill_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	527720	57	527777	12	0	0	0	0	0	0	0	0
+        15	        14	    303276	    0	      1	                                    rand	/lib/x86_64-linux-gnu/libc.so.6	303264	15	0	71	0	0	0	0	0	0	0	0
+        16	        15	    303832	    0	      1	                                __random	/lib/x86_64-linux-gnu/libc.so.6	303792	131	0	72	0	0	0	0	0	0	0	0
+        17	       253	    527761	    1	      0	         [Loop at line 6 in fill_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	527720	57	527777	12	0	0	0	0	0	0	0	0
+        18	        15	    303858	    0	      1	                                __random	/lib/x86_64-linux-gnu/libc.so.6	303792	131	0	72	0	0	0	0	0	0	0	0
+        19	        15	    303863	    0	      1	                                __random	/lib/x86_64-linux-gnu/libc.so.6	303792	131	0	72	0	0	0	0	0	0	0	0
+        20	        11	    533246	    0	      0	                    data_conv_3d_forward	/home/flecart/Desktop/master/asl/build/clifford_exec	533046	777	0	10	0	0	0	0	0	0	0	0
+        21	        20	    527838	    0	      0	                      create_rand_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	527781	64	0	11	0	0	0	0	0	0	0	0
+        22	       256	    527724	    1	      0	         [Loop at line 6 in fill_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	527720	57	527777	12	0	0	0	0	0	0	0	0
+        23	        22	    303276	    0	      1	                                    rand	/lib/x86_64-linux-gnu/libc.so.6	303264	15	0	71	0	0	0	0	0	0	0	0
+        24	        23	    303858	    0	      1	                                __random	/lib/x86_64-linux-gnu/libc.so.6	303792	131	0	72	0	0	0	0	0	0	0	0
+        25	        11	    533297	    0	      0	                    data_conv_3d_forward	/home/flecart/Desktop/master/asl/build/clifford_exec	533046	777	0	10	0	0	0	0	0	0	0	0
+        26	        25	    527838	    0	      0	                      create_rand_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	527781	64	0	11	0	0	0	0	0	0	0	0
+        27	       258	    527724	    1	      0	         [Loop at line 6 in fill_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	527720	57	527777	12	0	0	0	0	0	0	0	0
+        28	        27	    303276	    0	      1	                                    rand	/lib/x86_64-linux-gnu/libc.so.6	303264	15	0	71	0	0	0	0	0	0	0	0
+        29	        28	    303852	    0	      1	                                __random	/lib/x86_64-linux-gnu/libc.so.6	303792	131	0	72	0	0	0	0	0	0	0	0
+        30	        28	    303832	    0	      1	                                __random	/lib/x86_64-linux-gnu/libc.so.6	303792	131	0	72	0	0	0	0	0	0	0	0
+        31	        28	    303858	    0	      1	                                __random	/lib/x86_64-linux-gnu/libc.so.6	303792	131	0	72	0	0	0	0	0	0	0	0
+        32	        28	    303849	    0	      1	                                __random	/lib/x86_64-linux-gnu/libc.so.6	303792	131	0	72	0	0	0	0	0	0	0	0
+        33	        32	    305007	    0	      1	                              __random_r	/lib/x86_64-linux-gnu/libc.so.6	304944	140	0	73	0	0	0	0	0	0	0	0
+        34	       258	    527765	    1	      0	         [Loop at line 6 in fill_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	527720	57	527777	12	0	0	0	0	0	0	0	0
+        35	         5	    479779	    0	      0	                      benchmark_function	/home/flecart/Desktop/master/asl/build/clifford_exec	478666	1656	0	4	0	0	0	0	0	0	0	0
+        36	       261	    474993	    1	      0	          [Loop at line 42 in benchmark]	/home/flecart/Desktop/master/asl/build/clifford_exec	474770	470	475240	14	0	0	0	0	0	0	0	0
+        37	        36	    498383	    0	      0	  std::function<void (void)>::operator()	/home/flecart/Desktop/master/asl/build/clifford_exec	498330	57	0	16	0	0	0	0	0	0	0	0
+        38	        37	    541282	    0	      0	                               _M_invoke	/home/flecart/Desktop/master/asl/build/clifford_exec	541247	39	0	17	0	0	0	0	0	0	0	0
+        39	        38	    547447	    0	      0	__invoke_r<void, data_conv_3d_forward(int, f_signature_clifford_conv_3d_forward)::<lambda()>&>	/home/flecart/Desktop/master/asl/build/clifford_exec	547416	35	0	18	0	0	0	0	0	0	0	0
+        40	        39	    551225	    0	      0	__invoke_impl<void, data_conv_3d_forward(int, f_signature_clifford_conv_3d_forward)::<lambda()>&>	/home/flecart/Desktop/master/asl/build/clifford_exec	551194	35	0	19	0	0	0	0	0	0	0	0
+        41	        40	    532890	    0	      0	data_conv_3d_forward(int, std::function<void (int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, float*, float*, float*, float*, float*, float*)>)::{lambda()#1}::operator()	/home/flecart/Desktop/master/asl/build/clifford_exec	532722	186	0	20	0	0	0	0	0	0	0	0
+        42	        41	    556484	    0	      0	std::function<void (int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, float*, float*, float*, float*, float*, float*)>::operator()	/home/flecart/Desktop/master/asl/build/clifford_exec	555718	790	0	21	0	0	0	0	0	0	0	0
+        43	        42	    218893	    0	      0	std::_Function_handler<void (int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, float*, float*, float*, float*, float*, float*), void (*)(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, float const*, float const*, float const*, float const*, float*, float*)>::_M_invoke	/home/flecart/Desktop/master/asl/build/clifford_exec	218130	787	0	22	0	0	0	0	0	0	0	0
+        44	        43	    220453	    0	      0	_ZSt10__invoke_rIvRPFviiiiiiiiiiiiiiiiiiiiiiiPKfS1_S1_S1_PfS2_EJiiiiiiiiiiiiiiiiiiiiiiiS2_S2_S2_S2_S2_S2_EENSt9enable_ifIX16is_invocable_r_vIT_T0_DpT1_EES7_E4typeEOS8_DpOS9_	/home/flecart/Desktop/master/asl/build/clifford_exec	219690	787	0	23	0	0	0	0	0	0	0	0
+        45	        44	    222190	    0	      0	std::__invoke_impl<void, void (*&)(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, float const*, float const*, float const*, float const*, float*, float*), int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, float*, float*, float*, float*, float*, float*>	/home/flecart/Desktop/master/asl/build/clifford_exec	221340	874	0	24	0	0	0	0	0	0	0	0
+        46	       272	    151452	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        47	       272	    151428	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        48	       272	    151432	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        49	       272	    151264	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        50	       272	    151401	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        51	       272	    151315	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        52	       272	    151444	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        53	       272	    151117	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        54	       272	    151292	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        55	       272	    151174	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        56	       272	    151343	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        57	       272	    151144	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        58	       272	    151369	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        59	       272	    151214	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        60	       271	    151087	    1	      0	[Loop at line 66 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151087	397	151484	27	0	0	0	0	0	0	0	0
+        61	       272	    151139	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        62	       270	    151484	    1	      0	[Loop at line 65 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151075	431	151506	28	0	0	0	0	0	0	0	0
+        63	       272	    151123	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        64	       272	    151141	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        65	       269	    151019	    1	      0	[Loop at line 59 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	150977	551	151528	29	0	0	0	0	0	0	0	0
+        66	       272	    151320	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        67	       272	    151397	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        68	       272	    151252	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        69	       272	    151364	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        70	        45	    150731	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+        71	       298	    236705	    1	      0	[Loop at line 164 in _get_3d_clifford_kernel]	/home/flecart/Desktop/master/asl/build/clifford_exec	236146	6678	242824	36	0	0	0	0	0	0	0	0
+        72	       272	    151339	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        73	       272	    151394	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        74	       272	    151111	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        75	       269	    150997	    1	      0	[Loop at line 59 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	150977	551	151528	29	0	0	0	0	0	0	0	0
+        76	       272	    151312	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        77	       272	    151387	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        78	       272	    151456	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        79	       272	    151333	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        80	       298	    237413	    1	      0	[Loop at line 164 in _get_3d_clifford_kernel]	/home/flecart/Desktop/master/asl/build/clifford_exec	236146	6678	242824	36	0	0	0	0	0	0	0	0
+        81	       298	    240023	    1	      0	[Loop at line 164 in _get_3d_clifford_kernel]	/home/flecart/Desktop/master/asl/build/clifford_exec	236146	6678	242824	36	0	0	0	0	0	0	0	0
+        82	       298	    236288	    1	      0	[Loop at line 164 in _get_3d_clifford_kernel]	/home/flecart/Desktop/master/asl/build/clifford_exec	236146	6678	242824	36	0	0	0	0	0	0	0	0
+        83	       272	    151202	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        84	       272	    151288	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        85	       298	    238940	    1	      0	[Loop at line 164 in _get_3d_clifford_kernel]	/home/flecart/Desktop/master/asl/build/clifford_exec	236146	6678	242824	36	0	0	0	0	0	0	0	0
+        86	       272	    151317	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        87	       272	    151285	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        88	       298	    236949	    1	      0	[Loop at line 164 in _get_3d_clifford_kernel]	/home/flecart/Desktop/master/asl/build/clifford_exec	236146	6678	242824	36	0	0	0	0	0	0	0	0
+        89	       272	    151171	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        90	       272	    151366	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        91	       272	    151169	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        92	       272	    151310	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        93	       272	    151303	    1	      0	[Loop at line 67 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151099	369	151468	25	0	0	0	0	0	0	0	0
+        94	       298	    241706	    1	      0	[Loop at line 164 in _get_3d_clifford_kernel]	/home/flecart/Desktop/master/asl/build/clifford_exec	236146	6678	242824	36	0	0	0	0	0	0	0	0
+        95	        15	    303849	    0	      1	                                __random	/lib/x86_64-linux-gnu/libc.so.6	303792	131	0	72	0	0	0	0	0	0	0	0
+        96	        95	    305030	    0	      1	                              __random_r	/lib/x86_64-linux-gnu/libc.so.6	304944	140	0	73	0	0	0	0	0	0	0	0
+        97	        23	    303832	    0	      1	                                __random	/lib/x86_64-linux-gnu/libc.so.6	303792	131	0	72	0	0	0	0	0	0	0	0
+        98	        32	    304944	    0	      1	                              __random_r	/lib/x86_64-linux-gnu/libc.so.6	304944	140	0	73	0	0	0	0	0	0	0	0
+        99	       331	    167828	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       100	       331	    171414	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       101	       331	    167973	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       102	       331	    172444	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       103	       331	    169162	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       104	       331	    167965	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       105	       331	    170073	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       106	       331	    168662	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       107	       331	    171166	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       108	       331	    171474	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       109	       331	    169322	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       110	       331	    170164	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       111	       331	    169207	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       112	       331	    172764	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       113	       331	    172006	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       114	       331	    169438	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       115	       331	    168957	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       116	       331	    170814	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       117	       331	    172156	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       118	       331	    172786	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       119	       331	    170446	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       120	       331	    171496	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       121	       331	    172126	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       122	       331	    170205	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       123	       331	    168295	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       124	       331	    168475	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       125	       331	    167935	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       126	       331	    170626	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       127	       331	    172486	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       128	       331	    172812	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       129	       331	    172024	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       130	       331	    168935	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       131	       331	    171684	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       132	       331	    171316	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       133	       331	    168657	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       134	       331	    171976	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       135	       331	    169710	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       136	       331	    170230	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       137	       331	    168403	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       138	       331	    169908	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       139	       331	    172824	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       140	       331	    170065	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       141	       331	    172636	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       142	       331	    171094	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       143	       331	    172054	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       144	       331	    168833	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       145	       331	    171084	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       146	       331	    170139	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       147	       331	    168916	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       148	       331	    171444	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       149	       331	    169459	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       150	       331	    171324	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       151	       331	    169896	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       152	       331	    171654	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       153	       331	    172164	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       154	       331	    171406	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       155	       331	    171076	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       156	       331	    170896	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       157	       331	    168141	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       158	       331	    172524	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       159	       331	    171466	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       160	       331	    170494	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       161	       331	    171144	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       162	       331	    169215	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       163	       331	    169149	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       164	       331	    168984	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       165	       331	    169203	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       166	       331	    168587	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       167	       331	    171736	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       168	       331	    168702	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       169	       331	    171894	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       170	       331	    171544	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       171	       331	    172794	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       172	       331	    168015	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       173	       331	    170476	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       174	       331	    170904	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       175	       331	    171294	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       176	       331	    172774	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       177	       331	    168439	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       178	       331	    171646	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       179	       331	    172782	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       180	       331	    170197	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       181	       331	    171034	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       182	       331	    168547	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       183	       331	    167951	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       184	       331	    168809	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       185	       331	    169553	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       186	       331	    169129	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       187	       331	    172816	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       188	       331	    168906	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       189	       331	    169900	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       190	       331	    167854	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       191	       331	    171046	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       192	       331	    172464	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       193	       331	    170986	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       194	       331	    170386	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       195	       331	    170434	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       196	       331	    169941	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       197	       331	    168697	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       198	       331	    172284	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       199	       331	    172194	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       200	       331	    172036	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       201	       331	    168511	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       202	       331	    171256	    1	      0	[Loop at line 1079 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167818	5151	172969	39	0	0	0	0	0	0	0	0
+       203	       445	    189869	    0	      0	              _Z15_mm256_store_psPfDv8_f	/home/flecart/Desktop/master/asl/build/clifford_exec	189852	22	0	49	0	1	0	0	0	0	0	0
+       204	       456	    190478	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       205	       456	    190408	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       206	       459	    190542	    0	      0	              _Z15_mm256_store_psPfDv8_f	/home/flecart/Desktop/master/asl/build/clifford_exec	190525	22	0	60	0	1	0	0	0	0	0	0
+       207	       456	    189678	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       208	       456	    190612	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       209	       456	    189652	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       210	       456	    190342	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       211	       456	    191303	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       212	       459	    190546	    0	      0	              _Z15_mm256_store_psPfDv8_f	/home/flecart/Desktop/master/asl/build/clifford_exec	190525	22	0	60	0	1	0	0	0	0	0	0
+       213	       456	    191440	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       214	       456	    190373	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       215	       472	    190190	    0	      0	                        _mm256_set_epi32	/home/flecart/Desktop/master/asl/build/clifford_exec	190152	102	0	61	0	1	0	0	0	0	0	0
+       216	       456	    191256	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       217	       456	    190117	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       218	       477	    190906	    0	      0	            _Z15_mm256_fmadd_psDv8_fS_S_	/home/flecart/Desktop/master/asl/build/clifford_exec	190897	29	0	63	0	1	0	0	0	0	0	0
+       219	       456	    191238	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       220	       481	    190351	    0	      0	                       _mm256_setzero_ps	/home/flecart/Desktop/master/asl/build/clifford_exec	190351	4	0	64	0	1	0	0	0	0	0	0
+       221	       456	    190061	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       222	       456	    189900	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       223	       456	    191496	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       224	       456	    189843	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       225	       456	    190450	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       226	       456	    189690	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       227	       490	    191173	    0	      0	            _Z15_mm256_fmadd_psDv8_fS_S_	/home/flecart/Desktop/master/asl/build/clifford_exec	191173	29	0	65	0	1	0	0	0	0	0	0
+       228	       456	    189659	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       229	       490	    191201	    0	      0	            _Z15_mm256_fmadd_psDv8_fS_S_	/home/flecart/Desktop/master/asl/build/clifford_exec	191173	29	0	65	0	1	0	0	0	0	0	0
+       230	       496	    190288	    0	      0	                       _mm256_set1_epi32	/home/flecart/Desktop/master/asl/build/clifford_exec	190278	41	0	66	0	1	0	0	0	0	0	0
+       231	       445	    189873	    0	      0	              _Z15_mm256_store_psPfDv8_f	/home/flecart/Desktop/master/asl/build/clifford_exec	189852	22	0	49	0	1	0	0	0	0	0	0
+       232	       456	    190686	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       233	       456	    190040	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       234	       456	    189809	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       235	       456	    190971	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       236	       456	    189781	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       237	       506	    190328	    0	      0	                      _mm256_mullo_epi32	/home/flecart/Desktop/master/asl/build/clifford_exec	190319	23	0	67	0	1	0	0	0	0	0	0
+       238	       456	    190834	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       239	       456	    190760	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       240	       456	    189952	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       241	       456	    191339	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       242	       456	    189738	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       243	       456	    191505	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       244	       456	    190255	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       245	       456	    189773	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       246	       459	    190525	    0	      0	              _Z15_mm256_store_psPfDv8_f	/home/flecart/Desktop/master/asl/build/clifford_exec	190525	22	0	60	0	1	0	0	0	0	0	0
+       247	       456	    189874	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       248	        95	    305007	    0	      1	                              __random_r	/lib/x86_64-linux-gnu/libc.so.6	304944	140	0	73	0	0	0	0	0	0	0	0
+       249	        28	    303824	    0	      1	                                __random	/lib/x86_64-linux-gnu/libc.so.6	303792	131	0	72	0	0	0	0	0	0	0	0
+       250	        32	    305030	    0	      1	                              __random_r	/lib/x86_64-linux-gnu/libc.so.6	304944	140	0	73	0	0	0	0	0	0	0	0
+       251	         4	    560739	    0	      0	                                    main	/home/flecart/Desktop/master/asl/build/clifford_exec	557847	4424	0	3	0	0	0	0	0	0	0	0
+       252	         4	    560818	    0	      0	                                    main	/home/flecart/Desktop/master/asl/build/clifford_exec	557847	4424	0	3	0	0	0	0	0	0	0	0
+       253	        13	    527720	    0	      0	                             fill_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	527692	89	0	13	0	0	0	0	0	0	0	0
+       254	        13	    527724	    0	      0	                             fill_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	527692	89	0	13	0	0	0	0	0	0	0	0
+       255	        13	    527761	    0	      0	                             fill_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	527692	89	0	13	0	0	0	0	0	0	0	0
+       256	        21	    527720	    0	      0	                             fill_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	527692	89	0	13	0	0	0	0	0	0	0	0
+       257	        21	    527724	    0	      0	                             fill_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	527692	89	0	13	0	0	0	0	0	0	0	0
+       258	        26	    527720	    0	      0	                             fill_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	527692	89	0	13	0	0	0	0	0	0	0	0
+       259	        26	    527724	    0	      0	                             fill_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	527692	89	0	13	0	0	0	0	0	0	0	0
+       260	        26	    527765	    0	      0	                             fill_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	527692	89	0	13	0	0	0	0	0	0	0	0
+       261	        35	    474770	    0	      0	                               benchmark	/home/flecart/Desktop/master/asl/build/clifford_exec	474330	1238	0	15	0	0	0	0	0	0	0	0
+       262	        35	    474993	    0	      0	                               benchmark	/home/flecart/Desktop/master/asl/build/clifford_exec	474330	1238	0	15	0	0	0	0	0	0	0	0
+       263	        45	    150747	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       264	       263	    150762	    1	      0	[Loop at line 42 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	150747	1027	151774	35	0	0	0	0	0	0	0	0
+       265	       264	    150777	    1	      0	[Loop at line 43 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	150762	987	151749	34	0	0	0	0	0	0	0	0
+       266	       265	    150920	    1	      0	[Loop at line 44 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	150777	947	151724	33	0	0	0	0	0	0	0	0
+       267	       266	    150935	    1	      0	[Loop at line 55 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	150920	782	151702	32	0	0	0	0	0	0	0	0
+       268	       267	    150950	    1	      0	[Loop at line 56 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	150935	745	151680	31	0	0	0	0	0	0	0	0
+       269	       268	    150977	    1	      0	[Loop at line 57 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	150950	708	151658	30	0	0	0	0	0	0	0	0
+       270	       269	    151075	    1	      0	[Loop at line 59 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	150977	551	151528	29	0	0	0	0	0	0	0	0
+       271	       270	    151087	    1	      0	[Loop at line 65 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151075	431	151506	28	0	0	0	0	0	0	0	0
+       272	       271	    151099	    1	      0	[Loop at line 66 in _clifford_conv_3d_forward_baseline]	/home/flecart/Desktop/master/asl/build/clifford_exec	151087	397	151484	27	0	0	0	0	0	0	0	0
+       273	        45	    151452	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       274	        45	    151428	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       275	        45	    151432	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       276	        45	    151264	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       277	        45	    151401	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       278	        45	    151315	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       279	        45	    151444	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       280	        45	    151117	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       281	        45	    151292	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       282	        45	    151174	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       283	        45	    151343	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       284	        45	    151144	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       285	        45	    151369	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       286	        45	    151214	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       287	        45	    151087	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       288	        45	    151139	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       289	        45	    151484	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       290	        45	    151123	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       291	        45	    151141	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       292	        45	    151019	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       293	        45	    151320	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       294	        45	    151397	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       295	        45	    151252	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       296	        45	    151364	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       297	        70	    236131	    0	      0	                 _get_3d_clifford_kernel	/home/flecart/Desktop/master/asl/build/clifford_exec	235628	7225	0	37	0	0	0	0	0	0	0	0
+       298	       297	    236146	    1	      0	[Loop at line 163 in _get_3d_clifford_kernel]	/home/flecart/Desktop/master/asl/build/clifford_exec	236131	6718	242849	38	0	0	0	0	0	0	0	0
+       299	        70	    236705	    0	      0	                 _get_3d_clifford_kernel	/home/flecart/Desktop/master/asl/build/clifford_exec	235628	7225	0	37	0	0	0	0	0	0	0	0
+       300	        45	    151339	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       301	        45	    151394	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       302	        45	    151111	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       303	        45	    150997	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       304	        45	    151312	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       305	        45	    151387	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       306	        45	    151456	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       307	        45	    151333	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       308	        70	    237413	    0	      0	                 _get_3d_clifford_kernel	/home/flecart/Desktop/master/asl/build/clifford_exec	235628	7225	0	37	0	0	0	0	0	0	0	0
+       309	        70	    240023	    0	      0	                 _get_3d_clifford_kernel	/home/flecart/Desktop/master/asl/build/clifford_exec	235628	7225	0	37	0	0	0	0	0	0	0	0
+       310	        70	    236288	    0	      0	                 _get_3d_clifford_kernel	/home/flecart/Desktop/master/asl/build/clifford_exec	235628	7225	0	37	0	0	0	0	0	0	0	0
+       311	        45	    151202	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       312	        45	    151288	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       313	        70	    238940	    0	      0	                 _get_3d_clifford_kernel	/home/flecart/Desktop/master/asl/build/clifford_exec	235628	7225	0	37	0	0	0	0	0	0	0	0
+       314	        45	    151317	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       315	        45	    151285	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       316	        70	    236949	    0	      0	                 _get_3d_clifford_kernel	/home/flecart/Desktop/master/asl/build/clifford_exec	235628	7225	0	37	0	0	0	0	0	0	0	0
+       317	        45	    151171	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       318	        45	    151366	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       319	        45	    151169	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       320	        45	    151310	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       321	        45	    151303	    0	      0	      _clifford_conv_3d_forward_baseline	/home/flecart/Desktop/master/asl/build/clifford_exec	150285	1493	0	26	0	0	0	0	0	0	0	0
+       322	        70	    241706	    0	      0	                 _get_3d_clifford_kernel	/home/flecart/Desktop/master/asl/build/clifford_exec	235628	7225	0	37	0	0	0	0	0	0	0	0
+       323	        45	    165110	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       324	       323	    165125	    1	      0	[Loop at line 909 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	165110	10884	175994	48	0	0	0	0	0	0	0	0
+       325	       324	    165652	    1	      0	[Loop at line 910 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	165125	10841	175966	47	0	0	0	0	0	0	0	0
+       326	       325	    165667	    1	      0	[Loop at line 929 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	165652	10292	175944	46	0	0	0	0	0	0	0	0
+       327	       326	    165682	    1	      0	[Loop at line 930 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	165667	10255	175922	45	0	0	0	0	0	0	0	0
+       328	       327	    167698	    1	      0	[Loop at line 931 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	165682	10218	175900	44	0	0	0	0	0	0	0	0
+       329	       328	    167715	    1	      0	[Loop at line 1074 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167698	5346	173044	43	0	0	0	0	0	0	0	0
+       330	       329	    167765	    1	      0	[Loop at line 1075 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167715	5304	173019	42	0	0	0	0	0	0	0	0
+       331	       330	    167818	    1	      0	[Loop at line 1077 in _clifford_conv_3d_forward_unrolling_2b_associativity]	/home/flecart/Desktop/master/asl/build/clifford_exec	167765	5229	172994	41	0	0	0	0	0	0	0	0
+       332	        45	    167828	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       333	        45	    171414	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       334	        45	    167973	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       335	        45	    172444	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       336	        45	    169162	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       337	        45	    167965	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       338	        45	    170073	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       339	        45	    168662	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       340	        45	    171166	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       341	        45	    171474	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       342	        45	    169322	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       343	        45	    170164	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       344	        45	    169207	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       345	        45	    172764	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       346	        45	    172006	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       347	        45	    169438	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       348	        45	    168957	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       349	        45	    170814	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       350	        45	    172156	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       351	        45	    172786	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       352	        45	    170446	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       353	        45	    171496	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       354	        45	    172126	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       355	        45	    170205	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       356	        45	    168295	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       357	        45	    168475	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       358	        45	    167935	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       359	        45	    170626	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       360	        45	    172486	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       361	        45	    172812	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       362	        45	    172024	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       363	        45	    168935	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       364	        45	    171684	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       365	        45	    171316	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       366	        45	    168657	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       367	        45	    171976	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       368	        45	    169710	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       369	        45	    170230	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       370	        45	    168403	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       371	        45	    169908	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       372	        45	    172824	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       373	        45	    170065	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       374	        45	    172636	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       375	        45	    171094	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       376	        45	    172054	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       377	        45	    168833	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       378	        45	    171084	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       379	        45	    170139	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       380	        45	    168916	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       381	        45	    171444	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       382	        45	    169459	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       383	        45	    171324	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       384	        45	    169896	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       385	        45	    171654	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       386	        45	    172164	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       387	        45	    171406	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       388	        45	    171076	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       389	        45	    170896	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       390	        45	    168141	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       391	        45	    172524	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       392	        45	    171466	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       393	        45	    170494	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       394	        45	    171144	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       395	        45	    169215	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       396	        45	    169149	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       397	        45	    168984	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       398	        45	    169203	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       399	        45	    168587	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       400	        45	    171736	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       401	        45	    168702	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       402	        45	    171894	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       403	        45	    171544	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       404	        45	    172794	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       405	        45	    168015	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       406	        45	    170476	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       407	        45	    170904	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       408	        45	    171294	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       409	        45	    172774	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       410	        45	    168439	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       411	        45	    171646	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       412	        45	    172782	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       413	        45	    170197	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       414	        45	    171034	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       415	        45	    168547	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       416	        45	    167951	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       417	        45	    168809	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       418	        45	    169553	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       419	        45	    169129	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       420	        45	    172816	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       421	        45	    168906	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       422	        45	    169900	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       423	        45	    167854	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       424	        45	    171046	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       425	        45	    172464	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       426	        45	    170986	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       427	        45	    170386	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       428	        45	    170434	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       429	        45	    169941	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       430	        45	    168697	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       431	        45	    172284	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       432	        45	    172194	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       433	        45	    172036	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       434	        45	    168511	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       435	        45	    171256	    0	      0	_clifford_conv_3d_forward_unrolling_2b_associativity	/home/flecart/Desktop/master/asl/build/clifford_exec	164410	18155	0	40	0	0	0	0	0	0	0	0
+       436	        45	    188746	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       437	       436	    188759	    1	      0	[Loop at line 1651 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	188746	4378	193124	59	0	0	0	0	0	0	0	0
+       438	       437	    188951	    1	      0	[Loop at line 1652 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	188759	4346	193105	58	0	0	0	0	0	0	0	0
+       439	       438	    188964	    1	      0	[Loop at line 1658 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	188951	4136	193087	57	0	0	0	0	0	0	0	0
+       440	       439	    188977	    1	      0	[Loop at line 1659 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	188964	4105	193069	56	0	0	0	0	0	0	0	0
+       441	       440	    189516	    1	      0	[Loop at line 1660 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	188977	4074	193051	55	0	0	0	0	0	0	0	0
+       442	       441	    189535	    1	      0	[Loop at line 1682 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189516	2166	191682	54	0	0	0	0	0	0	0	0
+       443	       442	    189587	    1	      0	[Loop at line 1683 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189535	2128	191663	53	0	0	0	0	0	0	0	0
+       444	       443	    189642	    1	      0	[Loop at line 1685 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189587	2048	191635	52	0	0	0	0	0	0	0	0
+       445	       444	    189852	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       446	       444	    189869	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       447	        45	    189869	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       448	        45	    188746	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       449	       448	    188759	    1	      0	[Loop at line 1651 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	188746	4378	193124	59	0	0	0	0	0	0	0	0
+       450	       449	    188951	    1	      0	[Loop at line 1652 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	188759	4346	193105	58	0	0	0	0	0	0	0	0
+       451	       450	    188964	    1	      0	[Loop at line 1658 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	188951	4136	193087	57	0	0	0	0	0	0	0	0
+       452	       451	    188977	    1	      0	[Loop at line 1659 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	188964	4105	193069	56	0	0	0	0	0	0	0	0
+       453	       452	    189516	    1	      0	[Loop at line 1660 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	188977	4074	193051	55	0	0	0	0	0	0	0	0
+       454	       453	    189535	    1	      0	[Loop at line 1682 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189516	2166	191682	54	0	0	0	0	0	0	0	0
+       455	       454	    189587	    1	      0	[Loop at line 1683 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189535	2128	191663	53	0	0	0	0	0	0	0	0
+       456	       455	    189642	    1	      0	[Loop at line 1685 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189587	2048	191635	52	0	0	0	0	0	0	0	0
+       457	        45	    190478	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       458	        45	    190408	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       459	       444	    190525	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       460	       444	    190542	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       461	        45	    190542	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       462	        45	    189678	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       463	        45	    190612	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       464	        45	    189652	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       465	        45	    190342	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       466	        45	    191303	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       467	       444	    190546	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       468	        45	    190546	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       469	        45	    191440	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       470	        45	    190373	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       471	       444	    190152	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       472	       471	    190152	    0	      0	                       _mm256_setr_epi32	/home/flecart/Desktop/master/asl/build/clifford_exec	190152	103	0	62	0	1	0	0	0	0	0	0
+       473	       444	    190190	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       474	        45	    190190	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       475	        45	    191256	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       476	        45	    190117	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       477	       444	    190897	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       478	       444	    190906	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       479	        45	    190906	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       480	        45	    191238	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       481	       444	    190351	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       482	       444	    190351	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       483	        45	    190351	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       484	        45	    190061	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       485	        45	    189900	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       486	        45	    191496	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       487	        45	    189843	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       488	        45	    190450	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       489	        45	    189690	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       490	       444	    191173	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       491	       444	    191173	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       492	        45	    191173	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       493	        45	    189659	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       494	       444	    191201	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       495	        45	    191201	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       496	       444	    190278	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       497	       444	    190288	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       498	        45	    190288	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       499	       444	    189873	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       500	        45	    189873	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       501	        45	    190686	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       502	        45	    190040	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       503	        45	    189809	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       504	        45	    190971	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       505	        45	    189781	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       506	       444	    190319	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       507	       444	    190328	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       508	        45	    190328	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       509	        45	    190834	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       510	        45	    190760	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       511	        45	    189952	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       512	        45	    191339	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       513	        45	    189738	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       514	        45	    191505	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       515	        45	    190255	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       516	        45	    189773	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       517	       444	    190525	    1	      0	[Loop at line 1687 in _clifford_conv_3d_forward_vector]	/home/flecart/Desktop/master/asl/build/clifford_exec	189642	1965	191607	50	0	0	0	0	0	0	0	0
+       518	        45	    190525	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       519	        45	    189874	    0	      0	        _clifford_conv_3d_forward_vector	/home/flecart/Desktop/master/asl/build/clifford_exec	182565	10586	0	51	0	0	0	0	0	0	0	0
+       520	         2	    172651	    0	      1	                  __libc_start_main_impl	/lib/x86_64-linux-gnu/libc.so.6	172544	334	0	69	0	0	0	0	0	0	0	0
+       521	         2	    172682	    0	      1	                  __libc_start_main_impl	/lib/x86_64-linux-gnu/libc.so.6	172544	334	0	69	0	0	0	0	0	0	0	0
+       522	        -1	         0	    0	      0	                [Unknown stack frame(s)]	n/a	0	0	0	75	0	0	0	0	0	0	0	0
