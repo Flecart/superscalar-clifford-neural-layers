@@ -13,7 +13,7 @@ n:
   clifford_linear_2d_forward: *mid
   clifford_linear_3d_forward: *low
   clifford_conv_1d_forward: *high
-  clifford_conv_2d_forward: *mid
+  clifford_conv_2d_forward: *low
   clifford_conv_3d_forward: *low
   clifford_g3_conv_2d_forward: *mid
   clifford_g3_conv_2d_trans_forward: *reallylow
