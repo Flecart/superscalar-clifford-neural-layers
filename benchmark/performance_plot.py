@@ -9,6 +9,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
+plt.style.use("seaborn-v0_8")
 plt.rcParams.update({"font.size": 12})
 
 markers = ["o", "s", "D", "^", "v", "<", ">", "p", "*", "h", "+", "x"]
@@ -201,11 +202,6 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
     performance_data = results.cycles
     speedup_data = results.to_speedup()
 
-    # Define the x and y axis values for the roofline plot
-    x = np.array([2**i for i in range(-3, 7)])
-    y = np.array([2**i for i in range(-3, 6)])  # Performance
-    linea = np.array([2**i for i in range(-6, 4)])  # Line for application data
-
     # Iterate over each function and its versions in the results
     for func_name, versions in performance_data.items():
         params = results.config.n[func_name]
@@ -215,18 +211,90 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
         roofline_ax, speedup_ax = axes
 
         # --- Roofline Plot ---
-        roofline_ax.plot(
-            x,
-            np.ones_like(x) * 4,
-            label="Peak Performance Roofline (No SIMD)",
-            color="hotpink",
-            linestyle="--",
-            alpha=0.3,
-        )
-        roofline_ax.plot(
-            x, np.ones_like(x) * 32, label="Peak Performance Roofline (SIMD)", color="red", linestyle="--", alpha=0.3
-        )
-        roofline_ax.plot(linea, linea * 8, label="Memory Bandwidth Roofline", color="blue")
+
+        # Define the x and y lims
+        x_min = 2**-2
+        x_max = 2**6
+
+        y_min = 2**-2
+        y_max = 2**5
+
+        # Plot performance of each version
+        for j, (version_name, cycle_data) in enumerate(versions.items()):
+            bytes_data = np.array(results.bytes[func_name][version_name])
+            if not f_reader.check_flops(func_name, version_name):
+                print("Skipping ", func_name, version_name, " for no data")
+                continue
+            flops_data = np.array([f_reader.get_flops(func_name, version_name, i) for i in params])
+            cycles_ = np.array(cycle_data)
+
+            assert (
+                len(cycle_data) == len(flops_data) == len(bytes_data) == len(params)
+            ), f"Data length mismatch for {func_name} {version_name}"
+
+            # Calculate operational intensity and performance
+            operational_intensity = flops_data / bytes_data
+            operational_intensity = np.where(bytes_data > 0, operational_intensity, 0)
+            performance = flops_data / cycles_
+            performance = np.where(cycles_ > 0, performance, 0)
+
+            if np.min(operational_intensity) < x_min:
+                x_min = np.min(operational_intensity)
+            if np.max(operational_intensity) > x_max:
+                x_max = np.max(operational_intensity)
+            if np.min(performance) < y_min:
+                y_min = np.min(performance)
+            if np.max(performance) > y_max:
+                y_max = np.max(performance)
+
+            # Plot the points
+            roofline_ax.plot(
+                operational_intensity, 
+                performance, 
+                linestyle="-",
+                color=f"C{j}", 
+                label=f"{version_name}",
+                marker=markers[j % len(markers)],
+            )
+
+            for p, n in enumerate(params):
+                print(
+                    f"{func_name}({version_name}, param={n}): "
+                    f"Operational Intensity={operational_intensity[p]}, Performance={performance[p]}"
+                )
+                if p == 0 or p == len(params) - 1:
+                    roofline_ax.text(
+                        operational_intensity[p] * (0.8 if p == 0 else 1.1),
+                        performance[p],
+                        f"{n}",
+                        fontsize=8,
+                        color=f"C{j}",
+                    )
+
+        # # Set the x and y limits
+        x = np.array([2**i for i in range(int(np.log2(x_min))-1, int(np.log2(x_max)+1.25))])
+        y = np.array([2**i for i in range(int(np.log2(y_min))-1, int(np.log2(y_max)+1.25))])
+        
+        # Peak performance line for no SIMD
+        roofline_ax.plot(x, np.ones_like(x) * 4,
+            color="grey", linewidth=2, zorder=1)
+        roofline_ax.annotate("Peak Performance", xy=(x[0], 4.2),
+            fontsize=10, color="grey",)
+        roofline_ax.annotate("(No SIMD)", xy=(x[0], 3.15),
+            fontsize=10, color="grey",)
+        
+        # Peak performance line for SIMD
+        roofline_ax.plot(x, np.ones_like(x) * 32, 
+            color="dimgrey", linewidth=2, zorder=1)
+        roofline_ax.annotate("Peak Performance (SIMD)", xy=(x[0], 25),
+            fontsize=10, color="dimgrey",)
+
+        # Memory bandwidth line
+        linea = np.array([2**i for i in range(int(np.log2(x_min))-1, 3)])
+        roofline_ax.plot(linea, linea * 8,
+            color="black", alpha=0.7, linewidth=2)
+
+        # Plot parameters
         roofline_ax.set_xscale("log")
         roofline_ax.set_yscale("log")
         roofline_ax.set_xticks(x)
@@ -235,57 +303,11 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
         roofline_ax.set_yticklabels([f"{int(val)}" if val > 1 else f"1/{int(2**-math.log(val, 2))}" for val in y])
         roofline_ax.set_xlabel("Operational Intensity (FLOP/Byte)", fontsize=12)
         roofline_ax.set_ylabel("Performance (FLOP/cycle)", fontsize=12)
-
-        for j, (version_name, cycle_data) in enumerate(versions.items()):
-            bytes_data = results.bytes[func_name][version_name]
-            if not f_reader.check_flops(func_name, version_name):
-                print("Skipping ", func_name, version_name, " for no data")
-                continue
-            flops_data = [f_reader.get_flops(func_name, version_name, i) for i in params]
-
-            assert (
-                len(cycle_data) == len(flops_data) == len(bytes_data) == len(params)
-            ), f"Data length mismatch for {func_name} {version_name}"
-
-            prev_operational_intensity = None
-            prev_performance = None
-            for i, (cycles, flops, bytes_, param) in enumerate(zip(cycle_data, flops_data, bytes_data, params)):
-                operational_intensity = flops / bytes_ if bytes_ > 0 else 0
-                performance = flops / cycles if cycles > 0 else 0
-
-                print(
-                    f"{func_name}({version_name}, param={param}): "
-                    f"Operational Intensity={operational_intensity}, Performance={performance}"
-                )
-                color = f"C{j}"
-                if i > 0:
-                    roofline_ax.plot(
-                        [prev_operational_intensity, operational_intensity],
-                        [prev_performance, performance],
-                        color=color,
-                        linestyle="-",
-                        alpha=0.7,
-                    )
-                roofline_ax.scatter(
-                    operational_intensity, performance, color=color, label=f"{version_name}" if i == 0 else None
-                )
-
-                if i == 0 or i == len(params) - 1:
-                    roofline_ax.text(
-                        operational_intensity * (0.8 if i == 0 else 1.2),
-                        performance,
-                        f"{param}",
-                        fontsize=8,
-                        color=color,
-                    )
-
-                prev_operational_intensity, prev_performance = operational_intensity, performance
-
-        roofline_ax.set_ylim(np.min(y) - 0.01, np.max(y) + 1)
-        roofline_ax.set_xlim(np.min(x) - 0.01, np.max(x) + 1)
-        roofline_ax.set_title(f"Roofline Plot for {func_name}", fontsize=14)
+        # roofline_ax.set_ylim(y[0], y_max+1)
+        # roofline_ax.set_xlim(x[0], x_max)
+        roofline_ax.set_title(f"Roofline plot for {func_name}", fontsize=14)
         roofline_ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, fancybox=True, shadow=True)
-        roofline_ax.grid(True, which="both", ls="--")
+        roofline_ax.grid(True, which="both", ls="--", zorder=0)
 
         # --- Speedup Plot ---
         n_values = np.array(results.config.n[func_name])
@@ -297,17 +319,27 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
             )
             i += 1
 
-        speedup_ax.set_title(f"Speedup Plot for {func_name}", fontsize=14)
+        # Plot parameters
+        speedup_ax.set_title(f"Speedup plot for {func_name}", fontsize=14)
+        speedup_ax.grid(True, which="both", ls="--")
+        speedup_ax.set_ylabel("Speedup", fontsize=12)
         speedup_ax.set_xlabel(r"$n = \text{input size}$")
+        speedup_ax.set_xscale("log", base=2)
         speedup_ax.set_xticks(n_values)
         speedup_ax.set_xticklabels([f"{int(val)}" for val in n_values])
-        speedup_ax.set_ylabel("Speedup", rotation=0, labelpad=25, fontsize=12)
-        speedup_ax.grid(True)
-        speedup_ax.set_xscale("log", base=2)
         speedup_ax.legend(fontsize=10)
+        speedup_ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, fancybox=True, shadow=True)
 
         # Save the combined figure
         plt.tight_layout()
+
+        # Display legend with angle
+        x1_display, y1_display = roofline_ax.transData.transform([(0.5, 4)])[0]
+        x2_display, y2_display = roofline_ax.transData.transform([(4, 32)])[0]
+        angle = np.degrees(np.arctan2(y2_display - y1_display, x2_display - x1_display))
+        roofline_ax.annotate("Memory Bandwidth", xy=(0.5, 5),
+            rotation=angle, fontsize=10, color="black",)
+
         plt.savefig(f"{output_dir}/combined_plot_{func_name}.png")
         plt.close()
 
