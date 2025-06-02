@@ -169,7 +169,7 @@ def roofline_single_plot(results: Results, path: Optional[str] = None) -> None:
         plt.xlim(np.min(x) - 0.01, np.max(x) + 1)
 
         # Adding title and legend
-        plt.title(f"Roofline Plot for {func_name}, n = {','.join([ str(val) for val in  params])}", fontsize=14)
+        plt.title(f"Roofline Plot for {func_name}, n = {','.join([str(val) for val in params])}", fontsize=14)
         plt.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, fancybox=True, shadow=True)
 
         # Show grid on the log scale
@@ -207,7 +207,7 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
         params = results.config.n[func_name]
 
         # Create a new figure with two subplots
-        fig, axes = plt.subplots(1, 2, figsize=(16, 6), dpi=100)
+        _, axes = plt.subplots(1, 2, figsize=(16, 6), dpi=100)
         roofline_ax, speedup_ax = axes
 
         # --- Roofline Plot ---
@@ -238,21 +238,17 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
             performance = flops_data / cycles_
             performance = np.where(cycles_ > 0, performance, 0)
 
-            if np.min(operational_intensity) < x_min:
-                x_min = np.min(operational_intensity)
-            if np.max(operational_intensity) > x_max:
-                x_max = np.max(operational_intensity)
-            if np.min(performance) < y_min:
-                y_min = np.min(performance)
-            if np.max(performance) > y_max:
-                y_max = np.max(performance)
+            x_min = min(x_min, np.min(operational_intensity))
+            x_max = max(x_max, np.max(operational_intensity))
+            y_min = min(y_min, np.min(performance))
+            y_max = max(y_max, np.max(performance))
 
             # Plot the points
             roofline_ax.plot(
-                operational_intensity, 
-                performance, 
+                operational_intensity,
+                performance,
                 linestyle="-",
-                color=f"C{j}", 
+                color=f"C{j}",
                 label=f"{version_name}",
                 marker=markers[j % len(markers)],
             )
@@ -272,27 +268,36 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
                     )
 
         # # Set the x and y limits
-        x = np.array([2**i for i in range(int(np.log2(x_min))-1, int(np.log2(x_max)+1.25))])
-        y = np.array([2**i for i in range(int(np.log2(y_min))-1, int(np.log2(y_max)+1.25))])
-        
+        x = np.array([2**i for i in range(int(np.log2(x_min)) - 1, int(np.log2(x_max) + 1.25))])
+        y = np.array([2**i for i in range(int(np.log2(y_min)) - 1, int(np.log2(y_max) + 1.25))])
+
         # Peak performance line for no SIMD
-        roofline_ax.plot(x, np.ones_like(x) * 4,
-            color="grey", linewidth=2, zorder=1)
-        roofline_ax.annotate("Peak Performance", xy=(x[0], 4.2),
-            fontsize=10, color="grey",)
-        roofline_ax.annotate("(No SIMD)", xy=(x[0], 3.15),
-            fontsize=10, color="grey",)
-        
+        roofline_ax.plot(x, np.ones_like(x) * 4, color="grey", linewidth=2, zorder=1)
+        roofline_ax.annotate(
+            "Peak Performance",
+            xy=(x[0], 4.2),
+            fontsize=10,
+            color="grey",
+        )
+        roofline_ax.annotate(
+            "(No SIMD)",
+            xy=(x[0], 3.15),
+            fontsize=10,
+            color="grey",
+        )
+
         # Peak performance line for SIMD
-        roofline_ax.plot(x, np.ones_like(x) * 32, 
-            color="dimgrey", linewidth=2, zorder=1)
-        roofline_ax.annotate("Peak Performance (SIMD)", xy=(x[0], 25),
-            fontsize=10, color="dimgrey",)
+        roofline_ax.plot(x, np.ones_like(x) * 32, color="dimgrey", linewidth=2, zorder=1)
+        roofline_ax.annotate(
+            "Peak Performance (SIMD)",
+            xy=(x[0], 25),
+            fontsize=10,
+            color="dimgrey",
+        )
 
         # Memory bandwidth line
-        linea = np.array([2**i for i in range(int(np.log2(x_min))-1, 3)])
-        roofline_ax.plot(linea, linea * 8,
-            color="black", alpha=0.7, linewidth=2)
+        linea = np.array([2**i for i in range(int(np.log2(x_min)) - 1, 3)])
+        roofline_ax.plot(linea, linea * 8, color="black", alpha=0.7, linewidth=2)
 
         # Plot parameters
         roofline_ax.set_xscale("log")
@@ -330,17 +335,22 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
         speedup_ax.legend(fontsize=10)
         speedup_ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, fancybox=True, shadow=True)
 
-        # Save the combined figure
         plt.tight_layout()
 
-        # Display legend with angle
+        # Display legend with angle, needs to be done after tight_layout
         x1_display, y1_display = roofline_ax.transData.transform([(0.5, 4)])[0]
         x2_display, y2_display = roofline_ax.transData.transform([(4, 32)])[0]
         angle = np.degrees(np.arctan2(y2_display - y1_display, x2_display - x1_display))
-        roofline_ax.annotate("Memory Bandwidth", xy=(0.5, 5),
-            rotation=angle, fontsize=10, color="black",)
+        roofline_ax.annotate(
+            "Memory Bandwidth",
+            xy=(0.5, 5),
+            rotation=angle,
+            fontsize=10,
+            color="black",
+        )
 
-        plt.savefig(f"{output_dir}/combined_plot_{func_name}.png")
+        # Save the combined figure
+        plt.savefig(f"{output_dir}/combined_plot_{func_name}.pdf")
         plt.close()
 
 
