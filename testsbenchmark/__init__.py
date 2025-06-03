@@ -1,0 +1,11 @@
+from .test_benchmark_clifford_conv_1d_forward import * # test_benchmark_clifford_conv_1d_forward
+from .test_benchmark_clifford_conv_2d_forward import * # test_benchmark_clifford_conv_2d_forward
+from .test_benchmark_clifford_conv_3d_forward import * # test_benchmark_clifford_conv_3d_forward
+from .test_benchmark_clifford_linear_1d_forward import * # test_benchmark_clifford_linear_1d_forward
+from .test_benchmark_clifford_linear_2d_forward import * # test_benchmark_clifford_linear_2d_forward
+from .test_benchmark_clifford_linear_3d_forward import * # test_benchmark_clifford_linear_3d_forward
+from .test_benchmark_clifford_g3_conv_2d_forward import * # test_benchmark_clifford_g3_conv_2d_forward
+from .test_benchmark_clifford_g3_conv_trans_2d_forward import * # test_benchmark_clifford_g3_conv
+from .test_benchmark_clifford_g3_linear_vsilu import * # test_benchmark_clifford_g3_linear_vsilu
+from .test_benchmark_clifford_g3_sum_vsilu import * # test_benchmark_clifford_g3_sum_vsilu
+from .test_benchmark_clifford_g3_mean_vsilu import * # test_benchmark_clifford_g3_mean_vsilu

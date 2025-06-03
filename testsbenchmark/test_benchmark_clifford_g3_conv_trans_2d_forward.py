@@ -4,8 +4,8 @@ from cliffordlayers.nn.modules.gcan import (
 )
 
 
-def test_benchmark_clifford_g3_conv_trans_2d_forward():
-    batch_size = 256
+def test_benchmark_clifford_g3_conv_trans_2d_forward(batch_size=256):
+    batch_size = batch_size
     in_channels = 8
     out_channels = 16
     sequence_length = 32
