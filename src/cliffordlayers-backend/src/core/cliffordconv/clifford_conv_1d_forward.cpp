@@ -2905,9 +2905,9 @@ std::map<std::string, f_signature_clifford_conv_1d_forward> map_clifford_conv_1d
     // {"unrolling_4co", _clifford_conv_1d_forward_unrolling_4co},
     // {"8co", _clifford_conv_1d_forward_unrolling_8co},
     {"other", _clifford_conv_1d_forward_other_optimization},
-    {"other_vectorized", _clifford_conv_1d_forward_other_vectorized},
-    {"other_vectorized_4ci", _clifford_conv_1d_forward_other_vectorized_unroll_4ci},
-    {"other_vectorized_4b", _clifford_conv_1d_forward_other_vectorized_unroll_4b},
-    {"other_vectorized_2b", _clifford_conv_1d_forward_other_vectorized_unroll_2b},
+    {"kernel_vectorized", _clifford_conv_1d_forward_other_vectorized},
+    {"kernel_vectorized_4ci", _clifford_conv_1d_forward_other_vectorized_unroll_4ci},
+    {"kernel_vectorized_4b", _clifford_conv_1d_forward_other_vectorized_unroll_4b},
+    {"kernel_vectorized_2b", _clifford_conv_1d_forward_other_vectorized_unroll_2b},
     // {"first_optimization_mem", _clifford_conv_1d_forward_first_optimization_mem}
 };
