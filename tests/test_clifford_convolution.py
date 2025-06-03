@@ -86,6 +86,19 @@ def test_2d_clifford_convolution():
     torch.testing.assert_close(output_clifford_conv, output_clifford_conv_true)
 
 
+def test_2d_clifford_convolution_big():
+    in_channels = 8
+    x = torch.randn(1, 8, 128, 128, 4)
+    clifford_conv = CliffordConv2d(
+        g=[1, 1], in_channels=in_channels, out_channels=in_channels, kernel_size=8, stride=2, padding=1
+    )
+    output_clifford_conv = clifford_conv.forward_torch(x)
+    output_clifford_conv_true = clifford_conv(x)
+
+    assert output_clifford_conv.shape == output_clifford_conv_true.shape
+    torch.testing.assert_close(output_clifford_conv, output_clifford_conv_true)
+
+
 def test_3d_clifford_convolution():
     in_channels = 8
     x = torch.randn(1, 8, 32, 32, 32, 8)
