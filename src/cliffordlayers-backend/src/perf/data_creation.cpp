@@ -146,9 +146,8 @@ DataCreation data_conv_1d_forward(int n, f_signature_clifford_conv_1d_forward ca
         free(out_ptr);
     };
 
-    long long bytes_created = (B * CI * LI * N + N * CO * CI * K / groups + 1 + N * CO +
-                                B * CO * LO * N) *
-                              sizeof(float);
+    long long bytes_created =
+        (B * CI * LI * N + N * CO * CI * K / groups + 1 + N * CO + B * CO * LO * N) * sizeof(float);
 
     return {cleanup, fun, bytes_created};
 }
@@ -180,9 +179,9 @@ DataCreation data_conv_2d_forward(int n, f_signature_clifford_conv_2d_forward ca
         free(out_ptr);
     };
 
-    long long bytes_created = (B * CI * LI * LI * N + N * CO * CI * K * K / groups + 2 + N * CO +
-                               B * CO * LO * LO * N) *
-                              sizeof(float);
+    long long bytes_created =
+        (B * CI * LI * LI * N + N * CO * CI * K * K / groups + 2 + N * CO + B * CO * LO * LO * N) *
+        sizeof(float);
 
     return {cleanup, fun, bytes_created};
 }
@@ -216,10 +215,9 @@ DataCreation data_conv_3d_forward(int n, f_signature_clifford_conv_3d_forward ca
         free(out_ptr);
     };
 
-    long long bytes_created =
-        (B * CI * LI * LI * LI * N + N * CO * CI * K * K * K / groups + 3 + N * CO +
-         B * CO * LO * LO * LO * N) *
-        sizeof(float);
+    long long bytes_created = (B * CI * LI * LI * LI * N + N * CO * CI * K * K * K / groups + 3 +
+                               N * CO + B * CO * LO * LO * LO * N) *
+                              sizeof(float);
 
     return {cleanup, fun, bytes_created};
 }
@@ -227,7 +225,7 @@ DataCreation data_conv_3d_forward(int n, f_signature_clifford_conv_3d_forward ca
 DataCreation data_conv_clifford_g3_conv_forward(int n,
                                                 f_signature_clifford_g3_conv_2d_forward call_fun) {
     const int B = n;
-    const int CI = 2, LI = 32, N = 3, CO = 4, K = 4, stride = 1, padding = 0, dilation = 1,
+    const int CI = 8, LI = 10, N = 3, CO = 10, K = 10, stride = 1, padding = 0, dilation = 1,
               groups = 1;
     int LO = (LI + 2 * padding - (dilation * (K - 1) + 1)) / stride + 1;
     float *x_ptr = create_rand_vector(B * CI * LI * LI * N);
@@ -248,9 +246,9 @@ DataCreation data_conv_clifford_g3_conv_forward(int n,
         free(out_ptr);
     };
 
-    long long bytes_created = (B * CI * LI * LI * N + N * CO * CI * K * K / groups + N * CO +
-                                B * CO * LO * LO * N) *
-                              sizeof(float);
+    long long bytes_created =
+        (B * CI * LI * LI * N + N * CO * CI * K * K / groups + N * CO + B * CO * LO * LO * N) *
+        sizeof(float);
 
     return {cleanup, fun, bytes_created};
 }
@@ -279,9 +277,9 @@ DataCreation data_conv_clifford_g3_conv_trans_forward(
         free(out_ptr);
     };
 
-    long long bytes_created = (B * CI * LI * LI * N + N * CO * CI * K * K / groups + N * CO +
-                                B * CO * LO * LO * N) *
-                              sizeof(float);
+    long long bytes_created =
+        (B * CI * LI * LI * N + N * CO * CI * K * K / groups + N * CO + B * CO * LO * LO * N) *
+        sizeof(float);
 
     return {cleanup, fun, bytes_created};
 }
