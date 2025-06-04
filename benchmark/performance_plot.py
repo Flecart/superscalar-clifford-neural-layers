@@ -117,10 +117,7 @@ def roofline_single_plot(results: Results, path: Optional[str] = None) -> None:
         for j, (version_name, cycle_data) in enumerate(versions.items()):
             # Extract the corresponding flops and bytes data
             bytes_data = results.bytes[func_name][version_name]
-            if not f_reader.check_flops(func_name, version_name):
-                print("skipping ", func_name, version_name, " for no data")
-                continue
-            flops_data = [f_reader.get_flops(func_name, version_name, i) for i in params]
+            flops_data = np.array(results.flops[func_name][version_name])
 
             # Ensure all lists have the same length
             assert (
@@ -198,7 +195,7 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
     Returns:
         None
     """
-    f_reader = FlopReader()
+    # f_reader = FlopReader()
     Path(output_dir).mkdir(parents=True, exist_ok=True)
 
     # Extract data from results
@@ -225,10 +222,7 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
         # Plot performance of each version
         for j, (version_name, cycle_data) in enumerate(versions.items()):
             bytes_data = np.array(results.bytes[func_name][version_name])
-            if not f_reader.check_flops(func_name, version_name):
-                print("Skipping ", func_name, version_name, " for no data")
-                continue
-            flops_data = np.array([f_reader.get_flops(func_name, version_name, i) for i in params])
+            flops_data = np.array(results.flops[func_name][version_name])
             cycles_ = np.array(cycle_data)
 
             assert (
