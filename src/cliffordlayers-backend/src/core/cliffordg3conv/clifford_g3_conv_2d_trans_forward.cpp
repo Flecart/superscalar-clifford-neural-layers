@@ -563,7 +563,7 @@ void _clifford_g3_conv_2d_trans_forward(const int B, const int CI, const int LI1
                                         const int dilation1, const int dilation2, const int groups,
                                         const float *x_ptr, const float *w_ptr,
                                         const float *bias_ptr, float *kernel_ptr, float *out_ptr) {
-    _clifford_g3_conv_2d_trans_forward_vectorized_w1(
+    _clifford_g3_conv_2d_trans_forward_first_optimization(
         B, CI, LI1, LI2, N, CO, LO1, LO2, K1, K2, stride1, stride2, padding1, padding2, dilation1,
         dilation2, groups, x_ptr, w_ptr, bias_ptr, kernel_ptr, out_ptr);
 }

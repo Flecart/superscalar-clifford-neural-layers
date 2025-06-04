@@ -193,8 +193,8 @@
         "version": "baseline",
         "type": "linear",
         "coefficients": [
-            872100.0,
-            1280.0
+            927504.0,
+            1024.0
         ]
     },
     {
@@ -202,7 +202,43 @@
         "version": "first_optimization",
         "type": "linear",
         "coefficients": [
-            980900.0,
+            1043216.0,
+            0.0
+        ]
+    },
+    {
+        "function": "clifford_conv_1d_forward",
+        "version": "kernel_vectorized",
+        "type": "linear",
+        "coefficients": [
+            973608.0,
+            0.0
+        ]
+    },
+    {
+        "function": "clifford_conv_1d_forward",
+        "version": "kernel_vectorized_2b",
+        "type": "linear",
+        "coefficients": [
+            973608.0,
+            0.0
+        ]
+    },
+    {
+        "function": "clifford_conv_1d_forward",
+        "version": "kernel_vectorized_4b",
+        "type": "linear",
+        "coefficients": [
+            995304.0,
+            0.0
+        ]
+    },
+    {
+        "function": "clifford_conv_1d_forward",
+        "version": "kernel_vectorized_4ci",
+        "type": "linear",
+        "coefficients": [
+            1002536.0,
             0.0
         ]
     },
@@ -211,43 +247,7 @@
         "version": "other",
         "type": "linear",
         "coefficients": [
-            874650.0,
-            0.0
-        ]
-    },
-    {
-        "function": "clifford_conv_1d_forward",
-        "version": "other_vectorized",
-        "type": "linear",
-        "coefficients": [
-            915450.0,
-            0.0
-        ]
-    },
-    {
-        "function": "clifford_conv_1d_forward",
-        "version": "other_vectorized_2b",
-        "type": "linear",
-        "coefficients": [
-            915450.0,
-            0.0
-        ]
-    },
-    {
-        "function": "clifford_conv_1d_forward",
-        "version": "other_vectorized_4b",
-        "type": "linear",
-        "coefficients": [
-            935850.0,
-            0.0
-        ]
-    },
-    {
-        "function": "clifford_conv_1d_forward",
-        "version": "other_vectorized_4ci",
-        "type": "linear",
-        "coefficients": [
-            942650.0,
+            930216.0,
             0.0
         ]
     },
@@ -256,7 +256,7 @@
         "version": "unrolling_2b_associativity",
         "type": "linear",
         "coefficients": [
-            906100.0,
+            963664.0,
             0.0
         ]
     },
@@ -265,7 +265,7 @@
         "version": "unrolling_4b_associativity_vector",
         "type": "linear",
         "coefficients": [
-            873800.0,
+            929312.0,
             0.0
         ]
     },
@@ -274,8 +274,8 @@
         "version": "baseline",
         "type": "linear",
         "coefficients": [
-            256040.0,
-            56001.0
+            3451464.0,
+            897.0
         ]
     },
     {
@@ -283,16 +283,25 @@
         "version": "first_optimization",
         "type": "linear",
         "coefficients": [
-            296040.0,
+            3989704.0,
             1.0
         ]
     },
     {
         "function": "clifford_conv_2d_forward",
-        "version": "unrolling_4b_associativity",
+        "version": "unrolling_2b_associativity",
         "type": "linear",
         "coefficients": [
-            256230.0,
+            3483422.0,
+            1.0
+        ]
+    },
+    {
+        "function": "clifford_conv_2d_forward",
+        "version": "vector",
+        "type": "linear",
+        "coefficients": [
+            4326104.0,
             1.0
         ]
     },
@@ -301,7 +310,7 @@
         "version": "vectorized_2b",
         "type": "linear",
         "coefficients": [
-            256240.0,
+            3485104.0,
             1.0
         ]
     },
@@ -310,8 +319,17 @@
         "version": "baseline",
         "type": "linear",
         "coefficients": [
-            10240080.0,
-            2960004.0
+            1152141952.0,
+            151556.0
+        ]
+    },
+    {
+        "function": "clifford_conv_3d_forward",
+        "version": "unrolling_2b_associativity",
+        "type": "linear",
+        "coefficients": [
+            1155165024.0,
+            4.0
         ]
     },
     {
@@ -319,7 +337,7 @@
         "version": "unrolling_vector",
         "type": "linear",
         "coefficients": [
-            10241120.0,
+            1155797760.0,
             4.0
         ]
     },
@@ -328,7 +346,7 @@
         "version": "unrolling_vector b2",
         "type": "linear",
         "coefficients": [
-            10241120.0,
+            1155797760.0,
             4.0
         ]
     },
@@ -337,7 +355,7 @@
         "version": "2b",
         "type": "linear",
         "coefficients": [
-            296030.0,
+            3993068.0,
             0.0
         ]
     },
@@ -346,8 +364,8 @@
         "version": "baseline",
         "type": "linear",
         "coefficients": [
-            144030.0,
-            376000.0
+            1947756.0,
+            6016.0
         ]
     },
     {
@@ -355,7 +373,7 @@
         "version": "first_optimization",
         "type": "linear",
         "coefficients": [
-            400030.0,
+            5392492.0,
             0.0
         ]
     },
@@ -364,7 +382,7 @@
         "version": "vectorized",
         "type": "linear",
         "coefficients": [
-            503450.0,
+            5735620.0,
             0.0
         ]
     },
@@ -373,7 +391,7 @@
         "version": "vectorized_4b",
         "type": "linear",
         "coefficients": [
-            236570.0,
+            3152068.0,
             0.0
         ]
     },
@@ -382,7 +400,7 @@
         "version": "vectorized_4b_loads",
         "type": "linear",
         "coefficients": [
-            236570.0,
+            3152068.0,
             0.0
         ]
     },
@@ -391,8 +409,8 @@
         "version": "baseline",
         "type": "linear",
         "coefficients": [
-            14410830.0,
-            376000.0
+            2366646.0,
+            6016.0
         ]
     },
     {
@@ -400,8 +418,8 @@
         "version": "first_optimization",
         "type": "linear",
         "coefficients": [
-            14410830.0,
-            304000.0
+            2366646.0,
+            4864.0
         ]
     },
     {
@@ -409,8 +427,8 @@
         "version": "vectorized",
         "type": "linear",
         "coefficients": [
-            51210830.0,
-            320000.0
+            8395958.0,
+            5120.0
         ]
     },
     {
@@ -418,8 +436,8 @@
         "version": "vectorized_w1",
         "type": "linear",
         "coefficients": [
-            22410830.0,
-            320000.0
+            3677366.0,
+            5120.0
         ]
     }
 ]
