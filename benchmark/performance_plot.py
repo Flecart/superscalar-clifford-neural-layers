@@ -214,7 +214,7 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
 
         # Define the x and y lims
         x_min = 2**-2
-        x_max = 2**6
+        x_max = 2**8
 
         y_min = 2**-2
         y_max = 2**5
