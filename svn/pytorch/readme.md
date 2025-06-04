@@ -1,0 +1,1 @@
+In this directory we save plots for comparisona gainst Pytorch. We report to beat pytorch FULLY (in every tested batch size) in 4/11 functions and partially (in some cases) in other 3/11 functions. For the other functions we reach about 0.50x of pytorch performance.
