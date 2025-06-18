@@ -19,35 +19,71 @@ void burnin_loop(int runs, std::function<void()> fun) {
 BenchmarkResults benchmark(int runs, std::function<void()> fun) {
     std::vector<long long> cycles(runs, 0);
     std::vector<long long> flop(runs, 0);
+    long long bytes = 0;
 #ifdef __x86_64__
 #ifdef COUNT_FLOPS
-    struct perf_event_attr pea;
-    memset(&pea, 0, sizeof(struct perf_event_attr));
-    pea.type = PERF_TYPE_RAW;
-    pea.size = sizeof(struct perf_event_attr);
-    pea.config = (0x02 << 8) | 0xC7; // EventSel=0xC7, UMask=0x02
-    pea.exclude_kernel = 1; // Exclude kernel mode
-    pea.exclude_hv = 1;     // Exclude hypervisor mode
-    pea.read_format = PERF_FORMAT_GROUP | PERF_FORMAT_ID; // <--- ADDED THIS
 
-    struct perf_event_attr pea_packed_single;
-    memset(&pea_packed_single, 0, sizeof(struct perf_event_attr));
-    pea_packed_single.type = PERF_TYPE_RAW;
-    pea_packed_single.size = sizeof(struct perf_event_attr);
-    pea_packed_single.config = (0x20 << 8) | 0xC7; // EventSel=0xC7, UMask=0x20
-    pea_packed_single.exclude_kernel = 1; // Exclude kernel mode
-    pea_packed_single.exclude_hv = 1;     // Exclude hypervisor mode
-    pea_packed_single.read_format = PERF_FORMAT_GROUP | PERF_FORMAT_ID;
+    struct perf_event_attr pea_fp_scalar, pea_fp_packed, pea_load, pea_store;
+    memset(&pea_fp_scalar, 0, sizeof(struct perf_event_attr));
+    memset(&pea_fp_packed, 0, sizeof(struct perf_event_attr));
+    memset(&pea_load, 0, sizeof(struct perf_event_attr));
+    memset(&pea_store, 0, sizeof(struct perf_event_attr));
+
+    // Floating point scalar
+    pea_fp_scalar.type = PERF_TYPE_RAW;
+    pea_fp_scalar.size = sizeof(struct perf_event_attr);
+    pea_fp_scalar.config = (0x02 << 8) | 0xC7;
+    pea_fp_scalar.exclude_kernel = 1;
+    pea_fp_scalar.exclude_hv = 1;
+    pea_fp_scalar.read_format = PERF_FORMAT_GROUP | PERF_FORMAT_ID;
+
+    // Floating point 256-bit packed
+    pea_fp_packed.type = PERF_TYPE_RAW;
+    pea_fp_packed.size = sizeof(struct perf_event_attr);
+    pea_fp_packed.config = (0x20 << 8) | 0xC7;
+    pea_fp_packed.exclude_kernel = 1;
+    pea_fp_packed.exclude_hv = 1;
+    pea_fp_packed.read_format = PERF_FORMAT_GROUP | PERF_FORMAT_ID;
+
+    // Load instructions
+    pea_load.type = PERF_TYPE_RAW;
+    pea_load.size = sizeof(struct perf_event_attr);
+    pea_load.config = (0x81 << 8) | 0xD0;
+    pea_load.exclude_kernel = 1;
+    pea_load.exclude_hv = 1;
+    pea_load.read_format = PERF_FORMAT_GROUP | PERF_FORMAT_ID;
+
+    // Store instructions
+    pea_store.type = PERF_TYPE_RAW;
+    pea_store.size = sizeof(struct perf_event_attr);
+    pea_store.config = (0x82 << 8) | 0xD0;
+    pea_store.exclude_kernel = 1;
+    pea_store.exclude_hv = 1;
+    pea_store.read_format = PERF_FORMAT_GROUP | PERF_FORMAT_ID;
+
 
     for (int run = 0; run < runs; run++) {
-        int fd = syscall(__NR_perf_event_open, &pea, 0, -1, -1, 0);
+        int fd = syscall(__NR_perf_event_open, &pea_fp_scalar, 0, -1, -1, 0);
         if (fd == -1) {
             perror("perf_event_open");
+            exit(EXIT_FAILURE);
         }
-        int fd_packed_single = syscall(__NR_perf_event_open, &pea_packed_single, 0, -1, fd, 0);
-        if (fd_packed_single == -1) {
+
+        int fd_fp_packed = syscall(__NR_perf_event_open, &pea_fp_packed, 0, -1, fd, 0);
+        if (fd_fp_packed == -1) {
             perror("perf_event_open for FP_ARITH_INST_RETIRED.256B_PACKED_SINGLE");
         }
+
+        int fd_load = syscall(__NR_perf_event_open, &pea_load, 0, -1, fd, 0);
+        if (fd_load == -1) {
+            perror("perf_event_open for LOADS");
+        }
+
+        int fd_store = syscall(__NR_perf_event_open, &pea_store, 0, -1, fd, 0);
+        if (fd_store == -1) {
+            perror("perf_event_open for STORES");
+        }
+
         ioctl(fd, PERF_EVENT_IOC_RESET, 0);
         ioctl(fd, PERF_EVENT_IOC_ENABLE, 0);
 
@@ -56,18 +92,24 @@ BenchmarkResults benchmark(int runs, std::function<void()> fun) {
         cycles[run] = stop_tsc(start);
 
         ioctl(fd, PERF_EVENT_IOC_DISABLE, 0);
-        uint64_t buffer[1 + 2 * 2]; // 1 for total_count, 2 for each event (id, value)
+        uint64_t buffer[1 + 2 * 4]; // 1 for total_count, 2 for each event (id, value)
         if (read(fd, buffer, sizeof(buffer)) == -1) {
             perror("read perf events");
             close(fd);
-            close(fd_packed_single);
+            close(fd_fp_packed);
+            close(fd_load);
+            close(fd_store);
             exit(EXIT_FAILURE);
         }
 
         flop[run] = buffer[1]+ buffer[3] * 8 ;
+        // uint64_t loads = buffer[5];
+        bytes = buffer[7];
 
         close(fd);
-        close(fd_packed_single);
+        close(fd_fp_packed);
+        close(fd_load);
+        close(fd_store);
     }
 #else
     myInt64 start = 0;
@@ -97,7 +139,7 @@ BenchmarkResults benchmark(int runs, std::function<void()> fun) {
     }
 #endif
 #endif
-BenchmarkResults results = {cycles, flop};
+BenchmarkResults results = {cycles, flop,bytes};
     return results;
 }
 
@@ -177,7 +219,7 @@ BenchmarkResults benchmark_function(const std::string& function_name,
 
     auto res=benchmark(num_runs, function_to_benchmark);
     cleanup_function();
-    res.bytes = packed_functions.bytes_created;
+    // res.bytes = packed_functions.bytes_created;
     return res;
 }
 
