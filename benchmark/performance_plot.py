@@ -102,9 +102,9 @@ def roofline_single_plot(results: Results, path: Optional[str] = None) -> None:
 
         # Plot the application data line
         plt.plot(linea, linea * 17, label="Memory Bandwidth Roofline", color="blue")
-        plt.plot(linea, linea * (71/1.8), label="L3 Bandwidth Roofline", color="blue")
-        plt.plot(linea, linea * (176/1.8), label="L2 Bandwidth Roofline", color="blue")
-        plt.plot(linea, linea * (393/1.8), label="L1 Bandwidth Roofline", color="blue")
+        plt.plot(linea, linea * (71 / 1.8), label="L3 Bandwidth Roofline", color="blue")
+        plt.plot(linea, linea * (176 / 1.8), label="L2 Bandwidth Roofline", color="blue")
+        plt.plot(linea, linea * (393 / 1.8), label="L1 Bandwidth Roofline", color="blue")
 
         # Set the scales of both axes to logarithmic
         plt.xscale("log")
@@ -306,7 +306,7 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
         roofline_ax.set_yticklabels([f"{int(val)}" if val > 1 else f"1/{int(2**-math.log(val, 2))}" for val in y])
         roofline_ax.set_xlabel("Operational Intensity (FLOP/Byte)", fontsize=12)
         roofline_ax.set_ylabel("Performance (FLOP/cycle)", fontsize=12)
-        roofline_ax.set_ylim(y[0], y_max+1)
+        roofline_ax.set_ylim(y[0], y_max + 1)
         roofline_ax.set_xlim(x[0], x_max)
         roofline_ax.set_title(f"Roofline plot for {func_name}", fontsize=14)
         roofline_ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, fancybox=True, shadow=True)
@@ -336,25 +336,26 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
         plt.tight_layout()
 
         # Display annotations for all bandwidths
-        for i,(bandwidth, label, color) in enumerate([
-            (17, "Memory Bandwidth","#000000"),
-            (71 / 1.8,  "L3 Bandwidth","#301934"),
-            (176 / 1.8, "L2 Bandwidth","#1B1212"),
-            (393 / 1.8, "L1 Bandwidth","#353935"),
-        ]):
+        for i, (bandwidth, label, color) in enumerate(
+            [
+                (17, "Memory Bandwidth", "#000000"),
+                (71 / 1.8, "L3 Bandwidth", "#301934"),
+                (176 / 1.8, "L2 Bandwidth", "#1B1212"),
+                (393 / 1.8, "L1 Bandwidth", "#353935"),
+            ]
+        ):
             linea = np.array([2**i for i in range(int(np.log2(x_min)) - 1, 3)])
-            roofline_ax.plot(linea, linea * bandwidth, label=None, color=color, alpha=0.7, linewidth=1.5,zorder=1)
-            x1_display, y1_display = roofline_ax.transData.transform([(0.5, 0.5*bandwidth)])[0]
-            x2_display, y2_display = roofline_ax.transData.transform([(4, 4*bandwidth )])[0]
+            roofline_ax.plot(linea, linea * bandwidth, label=None, color=color, alpha=0.7, linewidth=1.5, zorder=1)
+            x1_display, y1_display = roofline_ax.transData.transform([(0.5, 0.5 * bandwidth)])[0]
+            x2_display, y2_display = roofline_ax.transData.transform([(4, 4 * bandwidth)])[0]
             angle = np.degrees(np.arctan2(y2_display - y1_display, x2_display - x1_display))
             roofline_ax.annotate(
                 label,
-                xy=(1/((i+2)**2) , bandwidth/((i+2)**2)* 0.9 ),
+                xy=(1 / ((i + 2) ** 2), bandwidth / ((i + 2) ** 2) * 0.9),
                 rotation=angle,
                 fontsize=10,
                 color="black",
             )
-
 
         # Save the combined figure
         plt.savefig(f"{output_dir}/combined_plot_{func_name}.png")
