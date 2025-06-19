@@ -220,8 +220,6 @@ void _clifford_g3_sum_vsilu_vectorized_8_unrolled(const float *input, float *out
 #endif
 }
 
-
-
 void _clifford_g3_sum_vsilu_vectorized_unrolled(const float *input, float *output,
                                                 int total_elements, int last_dim_size) {
 #ifdef __x86_64__
@@ -319,7 +317,7 @@ void sum_last_dim_keepdim(const float *input, int total_elements, int last_dim_s
     for (long long i = 0; i < outer_elements; ++i) {
         float current_sum = 0.0f;
         long long input_base_idx = i * last_dim_size;
-        for (int j = 0; j < last_dim_size; ++j) {
+        for (int j = 0; j < last_dim_size; ++j) {  // last_dim_size * outer_elements flops
             current_sum += input[input_base_idx + j];
         }
         for (int j = 0; j < last_dim_size; ++j) {
