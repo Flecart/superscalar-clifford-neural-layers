@@ -268,7 +268,7 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
                     )
 
         # # Set the x and y limits
-        x = np.array([2**i for i in range(int(np.log2(x_min)) - 1, int(np.log2(x_max) + 1.25))])
+        x = np.array([2**i for i in range(int(np.log2(x_min)) - 1, int(np.log2(x_max * 4) + 1.25))])
         y = np.array([2**i for i in range(int(np.log2(y_min)) - 1, int(np.log2(y_max) + 1.25))])
 
         # Peak performance line for no SIMD
