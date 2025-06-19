@@ -2304,7 +2304,7 @@ void _clifford_conv_3d_forward(const int B, const int CI, const int LI1, const i
 
 std::map<std::string, f_signature_clifford_conv_3d_forward> map_clifford_conv_3d_forward = {
     {"baseline", _clifford_conv_3d_forward_baseline},
-    // {"first_optimization", _clifford_conv_3d_forward_first_optimization},
+    {"first_optimization", _clifford_conv_3d_forward_first_optimization},
     // {"unrolled_kernel", _clifford_conv_3d_forward_unroll_kernel},
     // {"unrolled_kernel_optimized", _clifford_conv_3d_forward_unroll_kernel_optimized},
     {"unrolling_2b_associativity", _clifford_conv_3d_forward_unrolling_2b_associativity},

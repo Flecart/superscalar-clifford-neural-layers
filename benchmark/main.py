@@ -6,6 +6,8 @@ from performance_plot import (
     generate_speedup_report_all,
     generate_speedup_report_single,
     roofline_single_plot,
+    max_speedup,
+    generate_roofline_for_report,
     generate_single_report_with_both_graph,
 )
 from config import FUNCTIONS_VERSION
@@ -107,7 +109,7 @@ if __name__ == "__main__":
         if args.save:
             generate_speedup_report_single(results, args.save)
         else:
-            generate_speedup_report_all(results)
+            generate_roofline_for_report(results)
 
     if args.rplot:
         if args.save:

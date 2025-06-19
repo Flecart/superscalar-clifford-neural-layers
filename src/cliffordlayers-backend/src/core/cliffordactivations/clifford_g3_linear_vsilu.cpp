@@ -266,7 +266,7 @@ void _clifford_g3_linear_vsilu(const float *input, const float *conv_weights,
 std::map<std::string, f_activation_linear> map_clifford_g3_linear_vsilu = {
     {"baseline", _clifford_g3_linear_vsilu_baseline},
     {"first optimization", _clifford_g3_linear_vsilu_first_optimization},
-    // {"unrolling", _clifford_g3_linear_vsilu_unrolling},
+    {"unrolling", _clifford_g3_linear_vsilu_unrolling},
     // {"better_ilp", _clifford_g3_linear_vsilu_better_ilp},
     {"vectorized", _clifford_g3_linear_vsilu_vectorized},
 };

@@ -1,5 +1,8 @@
+from ast import Param, Sub
 from typing import Optional
 from pathlib import Path
+
+from torch import func
 from datatypes import Results
 from flops_counting import FlopReader
 
@@ -357,6 +360,291 @@ def generate_single_report_with_both_graph(results: Results, output_dir: str) ->
         plt.savefig(f"{output_dir}/combined_plot_{func_name}.png")
         plt.close()
 
+
+def speed_up_graph(styles,data,title,type):
+    fig, ax = plt.subplots()
+    x_values = set()
+    for xt,yt,name,version in data:
+        ax.set_ylabel("Speedup", rotation=90, labelpad=25, fontsize=12)
+        x = xt[-1] if not styles[name][3] else xt[0]
+        y = yt[-1] if not styles[name][3] else yt[0]
+        xy=(x,y)
+        xytext=(x * styles[name][0], y * styles[name][1])
+        ax.annotate(
+            f"{name}",
+            xy=xy,
+            xytext=xytext,
+            fontsize=10,
+            bbox=dict(boxstyle="round,pad=0.3", edgecolor=styles[name][2], facecolor=styles[name][2], alpha=0.5),
+        )
+        ax.plot(xt, yt, color=styles[name][2],marker="o", linestyle="-")
+        x_values = x_values.union(set(xt))
+
+    ax.set_title(title)
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(sorted(x_values))
+    ax.set_xticklabels([f"{int(val)}" for val in sorted(x_values)])
+    ax.set_xlabel("input size")
+    ax.grid(True)
+
+    # plt.tight_layout()
+
+    # Save or display the report
+    # plt.show()
+    plt.savefig(f"/tmp/speedup_{type}.png")
+
+def max_speedup(results: Results, output_filepath: Optional[str] = None, speedup=True) -> None:
+    """
+    Generate a full report with all performance plots in a single PDF or PNG file.
+    Each page contains two columns of plots.
+
+    Args:
+        results (Results): The results object containing performance data and configuration.
+        output_filepath (str): The file path to save the report (PDF or PNG).
+
+    Returns:
+        None
+    """
+    # Extract data from results
+    performance_data = results.cycles
+    if speedup:
+        performance_data = results.to_speedup()
+
+    # Determine the number of plots and layout
+    def _find_by_type(name_type):
+        data = []
+        for idx, (name, sub_dict) in enumerate(performance_data.items()):
+            max_speedup_sub_name = None
+            max_speedup_array = None
+            max_speedup_value = -float("inf")
+
+            for sub_name, list_result in sub_dict.items():
+                if "unroll" in name_type:
+                    if "vector" in sub_name:
+                        continue
+                elif "first" in name_type :
+                    if "vector" in sub_name:
+                        continue
+                    elif name_type not in sub_name :
+                        continue
+                elif name_type not in sub_name :
+                    continue
+                performance_array = np.array(list_result)
+                current_max_speedup = np.max(performance_array)
+                if current_max_speedup > max_speedup_value:
+                    max_speedup_value = current_max_speedup
+                    max_speedup_sub_name = sub_name
+                    max_speedup_array = performance_array
+
+            if max_speedup_sub_name and max_speedup_array is not None:
+                data.append((results.config.n[name],max_speedup_array,name,max_speedup_sub_name))
+                print(max_speedup_sub_name)
+            else:
+                print(f'{name} not plotted!!!')
+        return data
+
+    speed_up_graph(
+    {
+       "clifford_g3_sum_vsilu":(0.2,0.88, 'blue',False),
+       "clifford_g3_mean_vsilu":(1,0.85, 'green',True),
+       "clifford_g3_linear_vsilu":(1,1.2, 'red',False),
+       "clifford_linear_1d_forward":(0.2,0.94, 'purple',False),
+       "clifford_linear_2d_forward":(1,1.05, 'orange',True),
+       "clifford_linear_3d_forward":(0.5,0.9, 'brown',True),
+       "clifford_conv_1d_forward":(0.2,1.05, 'pink',False),
+       "clifford_conv_2d_forward":(1,0.95, 'cyan',True),
+       "clifford_conv_3d_forward":(0.5,1.05, 'magenta',True),
+       "clifford_g3_conv_2d_forward":(1,1.09, 'yellow',True),
+       "clifford_g3_conv_2d_trans_forward":(1,1.2, 'grey',True),
+   } ,_find_by_type("vect"),"Functions speedup with vectorization","vectorized")
+    speed_up_graph(
+    {
+       "clifford_g3_sum_vsilu":(0.2,0.80, 'blue',False),
+       "clifford_g3_mean_vsilu":(0.5,1.15, 'green',True),
+       "clifford_g3_linear_vsilu":(1,1.1, 'red',True),
+       "clifford_linear_1d_forward":(0.2,0.94, 'purple',False),
+       "clifford_linear_2d_forward":(1,1.05, 'orange',True),
+       "clifford_linear_3d_forward":(0.5,0.90, 'brown',False),
+       "clifford_conv_1d_forward":(0.2,1.05, 'pink',False),
+       "clifford_conv_2d_forward":(1,1.1, 'cyan',True),
+       "clifford_conv_3d_forward":(1,0.9, 'magenta',True),
+       "clifford_g3_conv_2d_forward":(1,1.1, 'yellow',False),
+       "clifford_g3_conv_2d_trans_forward":(1,0.94, 'grey',True),
+   } ,_find_by_type("unroll"),"Function speed with scalar computations","scalar")
+
+
+def generate_roofline_for_report(results: Results) -> None:
+    """
+    Generate a report with both roofline and speedup plots for each function.
+    Each figure contains two subplots: one for the roofline plot and one for the speedup plot.
+
+    Args:
+        results (Results): The results object containing performance data and configuration.
+        output_dir (str): The directory where to save the report.
+
+    Returns:
+        None
+    """
+    performance_data = results.cycles
+    speedup_data = results.to_speedup()
+
+    # Iterate over each function and its versions in the results
+    _, roofline_ax = plt.subplots( figsize=(8, 7), dpi=100)
+    x_min = 2**-2
+    x_max = 2**8
+
+    y_min = 2**-2
+    y_max = 2**5
+    params_all = set()
+    c = [ 'blue', 'green', 'red', 'purple', 'orange', 'brown', 'pink', 'cyan', 'magenta', 'teal', 'grey' ]
+    styles = {
+       "clifford_g3_sum_vsilu":(0.2,0.88, 'blue',False),
+       "clifford_g3_mean_vsilu":(1,0.85, 'green',True),
+       "clifford_g3_linear_vsilu":(1,1.2, 'red',False),
+       "clifford_linear_1d_forward":(0.2,0.94, 'purple',False),
+       "clifford_linear_2d_forward":(1,1.05, 'orange',True),
+       "clifford_linear_3d_forward":(0.5,0.9, 'brown',True),
+       "clifford_conv_1d_forward":(0.2,1.05, 'pink',False),
+       "clifford_conv_2d_forward":(1,0.95, 'cyan',True),
+       "clifford_conv_3d_forward":(0.5,1.05, 'magenta',True),
+       "clifford_g3_conv_2d_forward":(1,1.09, 'yellow',True),
+       "clifford_g3_conv_2d_trans_forward":(1,1.2, 'grey',True),
+   }
+    for i,(func_name, versions) in enumerate(performance_data.items()):
+        params = results.config.n[func_name]
+        params_all = params_all.union(set(params))
+
+        best_cycle = None
+        best_version_name = None
+        best_j = None
+
+        for j, (version_name, cycle_data) in enumerate(versions.items()):
+            cycles_ = np.array(cycle_data)
+            if best_cycle is None or np.min(cycles_) < np.min(best_cycle):
+                best_cycle = cycles_
+                best_version_name = version_name
+                best_j = j
+
+        cycle_data = best_cycle
+        version_name = best_version_name
+        print(func_name,best_version_name)
+        j = best_j
+        bytes_data = np.array(results.bytes[func_name][version_name])
+        flops_data = np.array(results.flops[func_name][version_name])
+        cycles_ = np.array(cycle_data)
+
+        assert (
+            len(cycle_data) == len(flops_data) == len(bytes_data) == len(params)
+        ), f"Data length mismatch for {func_name} {version_name}"
+
+        # Calculate operational intensity and performance
+        operational_intensity = flops_data / bytes_data
+        operational_intensity = np.where(bytes_data > 0, operational_intensity, 0)
+        performance = flops_data / cycles_
+        performance = np.where(cycles_ > 0, performance, 0)
+
+        x_min = min(x_min, np.min(operational_intensity))
+        x_max = max(x_max, np.max(operational_intensity))
+        y_min = min(y_min, np.min(performance))
+        y_max = max(y_max, np.max(performance))
+
+        # Plot the points
+        roofline_ax.plot(
+            operational_intensity,
+            performance,
+            linestyle="-",
+            color=c[i],
+            label=f"{func_name}",
+            marker=markers[j % len(markers)],
+        )
+        cstyle= styles[func_name]
+        xy =(operational_intensity[-1],performance[-1]) if cstyle[2]  (operational_intensity[0],performance[0])
+        xy = (xy[0]*cstyle[0],xy[1]*cstyle[0])
+        roofline_ax.annotate(
+            f"{func_name}",
+            xy=xy,
+            fontsize=10,
+            bbox=dict(boxstyle="round,pad=0.3", edgecolor=c[i], facecolor=c[i], alpha=0.5),
+        )
+
+        # for p, n in enumerate(params):
+        #     print(
+        #         f"{func_name}({version_name}, param={n}): "
+        #         f"Operational Intensity={operational_intensity[p]}, Performance={performance[p]}"
+        #     )
+        #     # if and p == 0 or p == len(params) - 1:
+        #     #     roofline_ax.text(
+        #     #         operational_intensity[p] * (0.7 if p == 0 else 1.3),
+        #     #         performance[p],
+        #     #         f"{n}",
+        #     #         fontsize=8,
+        #     #         color=c[i],
+        #     #     )
+
+    x = np.array([2**i for i in range(int(np.log2(x_min)) - 1, int(np.log2(x_max) + 2.25))])
+    y = np.array([2**i for i in range(int(np.log2(y_min)) - 1, int(np.log2(y_max) + 1.25))])
+
+    # Peak performance line for no SIMD
+    roofline_ax.plot(x, np.ones_like(x) * 4, color="grey", linewidth=2, zorder=1)
+    roofline_ax.annotate(
+        "Peak Performance (No SIMD)",
+        xy=(x[8], 3.15),
+        fontsize=10,
+        color="grey",
+    )
+
+    # Peak performance line for SIMD
+    roofline_ax.plot(x, np.ones_like(x) * 32, color="dimgrey", linewidth=2, zorder=1)
+    roofline_ax.annotate(
+        "Peak Performance (SIMD)",
+        xy=(x[8], 25),
+        fontsize=10,
+        color="dimgrey",
+    )
+
+    # Memory bandwidth line
+
+    # Plot parameters
+    roofline_ax.set_xscale("log")
+    roofline_ax.set_yscale("log")
+    roofline_ax.set_xticks(x)
+    roofline_ax.set_xticklabels([f"{int(val)}" if val > 1 else f"1/{int(2**-math.log(val, 2))}" for val in x])
+    roofline_ax.set_yticks(y)
+    roofline_ax.set_yticklabels([f"{int(val)}" if val > 1 else f"1/{int(2**-math.log(val, 2))}" for val in y])
+    roofline_ax.set_xlabel("Operational Intensity (FLOP/Byte)", fontsize=12)
+    roofline_ax.set_ylabel("Performance (FLOP/cycle)", fontsize=12)
+    roofline_ax.set_ylim(y[0], y_max+1)
+    roofline_ax.set_xlim(x[0], x_max)
+    # roofline_ax.set_title(f"Roofline plot for {func_name}", fontsize=14)
+    roofline_ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, fancybox=True, shadow=True)
+    roofline_ax.grid(True, which="both", ls="--", zorder=0)
+
+
+    # Display annotations for all bandwidths
+    for i,(bandwidth, label, color) in enumerate([
+        (17, "Memory Bandwidth","#000000"),
+        (71 / 1.8,  "L3 Bandwidth","#301934"),
+        (176 / 1.8, "L2 Bandwidth","#1B1212"),
+        (393 / 1.8, "L1 Bandwidth","#353935"),
+    ]):
+        linea = np.array([2**i for i in range(int(np.log2(x_min)) - 1, 3)])
+        roofline_ax.plot(linea, linea * bandwidth, label=None, color=color, alpha=0.7, linewidth=1.5,zorder=1)
+        x1_display, y1_display = roofline_ax.transData.transform([(0.5, 0.5*bandwidth)])[0]
+        x2_display, y2_display = roofline_ax.transData.transform([(4, 4*bandwidth )])[0]
+        angle = np.degrees(np.arctan2(y2_display - y1_display, x2_display - x1_display))
+        roofline_ax.annotate(
+            label,
+            xy=(1/((i+2)**2) , bandwidth/((i+2)**2)* 0.9 ),
+            rotation=angle,
+            fontsize=10,
+            color="black",
+        )
+
+
+    plt.tight_layout()
+    plt.savefig(f"/tmp/report_plot_summary.png")
+    plt.show()
+    plt.close()
 
 def generate_speedup_report_all(results: Results, output_filepath: Optional[str] = None, speedup=True) -> None:
     """
