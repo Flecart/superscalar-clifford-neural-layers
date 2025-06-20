@@ -109,6 +109,7 @@ if __name__ == "__main__":
         if args.save:
             generate_speedup_report_single(results, args.save)
         else:
+            # max_speedup(results)
             generate_roofline_for_report(results)
 
     if args.rplot:

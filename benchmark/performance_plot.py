@@ -499,17 +499,17 @@ def generate_roofline_for_report(results: Results) -> None:
     params_all = set()
     c = [ 'blue', 'green', 'red', 'purple', 'orange', 'brown', 'pink', 'cyan', 'magenta', 'teal', 'grey' ]
     styles = {
-       "clifford_g3_sum_vsilu":(0.2,0.88, 'blue',False),
-       "clifford_g3_mean_vsilu":(1,0.85, 'green',True),
-       "clifford_g3_linear_vsilu":(1,1.2, 'red',False),
-       "clifford_linear_1d_forward":(0.2,0.94, 'purple',False),
-       "clifford_linear_2d_forward":(1,1.05, 'orange',True),
-       "clifford_linear_3d_forward":(0.5,0.9, 'brown',True),
-       "clifford_conv_1d_forward":(0.2,1.05, 'pink',False),
-       "clifford_conv_2d_forward":(1,0.95, 'cyan',True),
-       "clifford_conv_3d_forward":(0.5,1.05, 'magenta',True),
-       "clifford_g3_conv_2d_forward":(1,1.09, 'yellow',True),
-       "clifford_g3_conv_2d_trans_forward":(1,1.2, 'grey',True),
+       "clifford_g3_sum_vsilu":(1.1,1.1, 'blue',False),
+       "clifford_g3_mean_vsilu":(1.1,1.1, 'green',True),
+       "clifford_g3_linear_vsilu":(1.1,1.1, 'red',False),
+       "clifford_linear_1d_forward":(1.1,1.1, 'purple',False),
+       "clifford_linear_2d_forward":(1.1,1.15, 'orange',True),
+       "clifford_linear_3d_forward":(1,0.95, 'brown',True),
+       "clifford_conv_1d_forward":(1.1,1.15, 'pink',False),
+       "clifford_conv_2d_forward":(1,1.1, 'cyan',True),
+       "clifford_conv_3d_forward":(0.5,1.15, 'magenta',True),
+       "clifford_g3_conv_2d_forward":(0.5,0.9, 'yellow',True),
+       "clifford_g3_conv_2d_trans_forward":(1.1,1.1, 'grey',True),
    }
     for i,(func_name, versions) in enumerate(performance_data.items()):
         params = results.config.n[func_name]
@@ -521,10 +521,14 @@ def generate_roofline_for_report(results: Results) -> None:
 
         for j, (version_name, cycle_data) in enumerate(versions.items()):
             cycles_ = np.array(cycle_data)
-            if best_cycle is None or np.min(cycles_) < np.min(best_cycle):
+            if version_name ==  'baseline':
                 best_cycle = cycles_
                 best_version_name = version_name
                 best_j = j
+            # if best_cycle is None or np.min(cycles_) < np.min(best_cycle):
+            #     best_cycle = cycles_
+            #     best_version_name = version_name
+            #     best_j = j
 
         cycle_data = best_cycle
         version_name = best_version_name
@@ -559,14 +563,16 @@ def generate_roofline_for_report(results: Results) -> None:
             marker=markers[j % len(markers)],
         )
         cstyle= styles[func_name]
-        xy =(operational_intensity[-1],performance[-1]) if cstyle[2]  (operational_intensity[0],performance[0])
-        xy = (xy[0]*cstyle[0],xy[1]*cstyle[0])
+        xy =(operational_intensity[-1],performance[-1])
+        if cstyle[3]:
+           xy=(operational_intensity[0],performance[0])
+        xy = (xy[0]*cstyle[0],xy[1]*cstyle[1])
         roofline_ax.annotate(
             f"{func_name}",
             xy=xy,
             fontsize=10,
             bbox=dict(boxstyle="round,pad=0.3", edgecolor=c[i], facecolor=c[i], alpha=0.5),
-        )
+        ).draggable(True)
 
         # for p, n in enumerate(params):
         #     print(
@@ -592,8 +598,8 @@ def generate_roofline_for_report(results: Results) -> None:
         xy=(x[8], 3.15),
         fontsize=10,
         color="grey",
-    )
-
+    ).draggable(True)
+    # roofline_ax.legend()
     # Peak performance line for SIMD
     roofline_ax.plot(x, np.ones_like(x) * 32, color="dimgrey", linewidth=2, zorder=1)
     roofline_ax.annotate(
@@ -601,7 +607,7 @@ def generate_roofline_for_report(results: Results) -> None:
         xy=(x[8], 25),
         fontsize=10,
         color="dimgrey",
-    )
+    ).draggable(True)
 
     # Memory bandwidth line
 
@@ -617,7 +623,7 @@ def generate_roofline_for_report(results: Results) -> None:
     roofline_ax.set_ylim(y[0], y_max+1)
     roofline_ax.set_xlim(x[0], x_max)
     # roofline_ax.set_title(f"Roofline plot for {func_name}", fontsize=14)
-    roofline_ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, fancybox=True, shadow=True)
+    # roofline_ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, fancybox=True, shadow=True)
     roofline_ax.grid(True, which="both", ls="--", zorder=0)
 
 
@@ -629,17 +635,17 @@ def generate_roofline_for_report(results: Results) -> None:
         (393 / 1.8, "L1 Bandwidth","#353935"),
     ]):
         linea = np.array([2**i for i in range(int(np.log2(x_min)) - 1, 3)])
-        roofline_ax.plot(linea, linea * bandwidth, label=None, color=color, alpha=0.7, linewidth=1.5,zorder=1)
-        x1_display, y1_display = roofline_ax.transData.transform([(0.5, 0.5*bandwidth)])[0]
-        x2_display, y2_display = roofline_ax.transData.transform([(4, 4*bandwidth )])[0]
-        angle = np.degrees(np.arctan2(y2_display - y1_display, x2_display - x1_display))
+        roofline_ax.plot(linea, linea * bandwidth, label=None, color=color, alpha=0.7, linewidth=1.5, zorder=1)
+        x1_display, y1_display = roofline_ax.transData.transform((0.5, 0.5 * bandwidth))
+        x2_display, y2_display = roofline_ax.transData.transform((4, 4 * bandwidth))
+        angle = np.degrees(np.arctan((y2_display - y1_display) / (x2_display - x1_display)))
         roofline_ax.annotate(
             label,
-            xy=(1/((i+2)**2) , bandwidth/((i+2)**2)* 0.9 ),
+            xy=(linea[0], bandwidth * 0.9),
             rotation=angle,
             fontsize=10,
             color="black",
-        )
+        ).draggable(True)
 
 
     plt.tight_layout()
